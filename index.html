@@ -647,6 +647,45 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
   opacity:0; pointer-events:none; transition:opacity .15s; z-index:60;}
 .uitip:hover::after,.uitip:focus::after{opacity:1;}
 
+/* ==================================================================
+   v1.72：文章の確認画面を、スクロールせずに見られるようにする
+   ・この画面のときだけ body[data-scr="scrDraft"]（showScreen が付ける）
+   ・上の帯（題名・ボタン・ステップ）を小さくして1段にまとめる
+   ・案内（👉）と下の操作の帯（OK・次の児童へ）を細くする
+   ・本文と「コピー」「文章を手で直す」の列が、1366×768の画面でもスクロールなしで見える
+   ================================================================== */
+body[data-scr="scrDraft"] header.apphead{padding:6px 18px 4px;}
+body[data-scr="scrDraft"] .headrow{gap:6px 12px;}
+body[data-scr="scrDraft"] header h1{font-size:17px; gap:8px;}
+body[data-scr="scrDraft"] header h1::before{width:26px; height:26px; border-radius:8px; font-size:14px;}
+body[data-scr="scrDraft"] header h1 .ver{font-size:11px; padding:1px 7px;}
+body[data-scr="scrDraft"] .headnav{gap:4px;}
+body[data-scr="scrDraft"] .linkbtn{font-size:14px; padding:4px 8px;}
+body[data-scr="scrDraft"] .filebtn{font-size:14px; padding:3px 12px; min-height:32px; border-radius:8px;}
+body[data-scr="scrDraft"] .uihelp{font-size:14px; padding:3px 10px; min-height:32px; border-radius:8px; border-width:1px;}
+body[data-scr="scrDraft"] .uisave{font-size:13px; padding:3px 10px;}
+body[data-scr="scrDraft"] .stepbar{margin-top:4px;}
+body[data-scr="scrDraft"] .stepbar li{padding:25px 4px 0; font-size:12.5px; line-height:1.3;}
+body[data-scr="scrDraft"] .stepbar li::before{width:22px; height:22px; font-size:12px; border-width:2px;}
+body[data-scr="scrDraft"] .stepbar li::after{top:10px; height:3px;}
+body[data-scr="scrDraft"] .stepbar li.cur::before{box-shadow:0 0 0 3px var(--accent-soft);}
+body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
+#scrDraft .whobar{margin:0 0 8px; padding-bottom:6px;}
+#scrDraft .whobar b{font-size:18px;}
+#scrDraft .lead{font-size:14.5px; padding:5px 12px; margin:0 0 8px; border-left-width:4px; border-radius:8px;}
+#scrDraft .out{padding:12px 18px; line-height:1.9; min-height:120px;}
+#outEdit{padding:12px 18px; line-height:1.9;}
+#scrDraft .meterbar{margin-top:8px; padding:5px 12px; font-size:15px;}
+#scrDraft .tools{margin-top:8px;}
+#scrDraft .tools button{min-height:42px; padding:7px 14px;}
+#scrDraft .navrow .btn{min-height:42px; padding:7px 16px; font-size:15px; min-width:120px;}
+#scrDraft .navrow .btn.primary{min-height:44px; font-size:16.5px; min-width:210px; box-shadow:0 2px 6px rgba(39,99,168,.25);}
+#scrDraft #draftKeys{margin-top:6px;}
+@media (min-width:641px){
+  #scrDraft{padding:14px 24px 22px;}
+  #scrDraft > .navrow{margin:12px -24px 0; padding:8px 24px;}
+}
+
 @media (max-width:640px){
   body{font-size:16px;}
   .stepbar li{font-size:12px;}
@@ -1171,9 +1210,10 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "v1.71";
-const APP_DATE    = "2026-11-21";
+const APP_VERSION = "v1.72";
+const APP_DATE    = "2026-12-07";
 const APP_HISTORY = [
+  {v:"v1.72", d:"2026-12-07", note:"文章の確認画面（一人ずつ確認）を、スクロールしなくても本文と「コピー」「文章を手で直す」などのボタンの列が見えるようにした。この画面のときだけ、(1) 上の帯（題名・開く／保存・ステップの表示）を小さくして1段にまとめ、(2) 案内（👉）と、下の操作の帯（← 前の児童／OK・次の児童へ）を細くし、(3) 名前の行・本文の囲み・字数の欄・余白を詰めた。ほかの画面と、文章を作る処理は変えていない。showScreen() が body に data-scr（いまの画面のid）を付け、CSS の body[data-scr=\"scrDraft\"] と #scrDraft で調整している。"},
   {v:"v1.71", d:"2026-11-21", note:"ネットで一度開いた端末なら、あとでネットがつながらなくても開けるようにした（オフライン対応）。(1) リポジトリの先頭に sw.js（Service Worker）を置いた。ネットで開くと、標準版・外国語活動版・特別支援学級版の3つの画面をまとめてブラウザの中に保存する。(2) 画面を開くときはネットの最新版を優先し、取れたら保存し直す。ネットがない・4秒待っても返事がないときは保存した版を出す（HTMLを更新しても sw.js を書き換える必要はない）。(3) 見出しの横に「オフライン可」（緑）の札を出す。ネットが切れると「オフラインで使用中」（だいだい）に変わる。札を押すと説明が出る。ファイルをダブルクリックで開いたとき・対応していないブラウザでは何もしない。(4) 扱うのはアプリの画面だけで、入力内容（児童名・所見）は扱わない。自動保存はネットで開いたときと同じ場所（localStorage）を使うので、オフラインで開いても続きから使える。処理は最後の「オフライン対応」の囲みと sw.js。"},
   {v:"v1.70", d:"2026-11-20", note:"所見文の一部を固定できるようにした（生活面を先に確定し、あとで学習面を足す使い方のため）。(1) 文章の確認画面に「固定」の欄を置き、「生活面を固定する」「学習面を固定する」を押すと、その面の文（課題の文を含む）をそのまま残す。固定した文には灰色の下線を付ける。(2) 固定した面の項目は文章づくりに使わず、成績一覧を読み込み直しても、固定していない面の文だけを作り直す。並びは学習面→生活面→課題のまま。固定した部分に課題があれば、ほかの課題は入れない。(3) 固定しても文章が変わらないよう、固定した時点のもう一方の面の顔ぶれを保つ。成績一覧で項目が変わると自動の判定に戻る。(4) 固定していない面には、めやすか「固定した字数＋めやすの半分」の多いほうを目標に文を入れる（めやすを超えることがある）。(5) 手で直した文章は面の切れ目が分からないため、もう一方の面の項目がないときだけ、全体をその面として固定できる。(6) 所見一覧に「固定：生活面」などの印を出し、「所見文の固定」の欄から文章のある全員をまとめて固定・全員の固定を外すことができる。項目を変えたあと開いていない児童は、文章が変わるため固定しない。(7) 成績一覧の読み込みでは、固定した面の★を外し、固定していない面に★がなければその面にだけおすすめの★を付ける。学級をつくり直すときは、固定した文を出席番号で引き継ぐ。"},
   {v:"v1.69", d:"2026-11-17", note:"作業ファイル（.json）の保存先が分かり、選べるようにした。(1) 画面上の「開く」「保存」の横に「保存先」ボタンを置いた。押すと、いまの保存先のファイル名を出し、「別の場所を選んで保存」で保存する場所（フォルダ）とファイル名を選び直せる。「保存先を外す」もできる。まだ決めていなければ「保存先を選んで保存」を出す。(2) 画面を開き直して最初に「保存」を押したとき、前回の保存先に黙って上書きせず、「このファイルに保存」「別の場所を選んで保存」を選べるようにした。(3) 保存する場所を選ぶ画面を出せないブラウザ（機能がない・設定で止められている）では、従来どおりダウンロードで保存するが、最初の1回に「ダウンロード」フォルダに保存されること・ファイル名・毎回保存場所を選ぶためのブラウザの設定を知らせる。保存したあとは画面下と「保存しました」の知らせに「ダウンロード」フォルダのファイル名を出す。(4) 選ぶ画面を出せなかったときは、エラーにせずダウンロードで保存する（開くときは、ふつうのファイル選択で開く）。"},
@@ -7407,6 +7447,7 @@ function showScreen(id, opt){
   if(a && a.blur && a !== document.body && !$(id).contains(a)) a.blur();
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id === id));
   nav.scr = id;
+  document.body.setAttribute('data-scr', id);   // v1.72：画面ごとの見た目の調整に使う（文章の確認画面を詰める）
   if(id !== 'scrList') nav.banner = '';
   ({ scrStart:renderStart, scrLen:renderLen, scrName:renderName, scrItems:renderItems,
      scrDraft:renderDraft, scrList:renderList }[id] || (()=>{}))();
