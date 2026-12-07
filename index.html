@@ -647,6 +647,11 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
   opacity:0; pointer-events:none; transition:opacity .15s; z-index:60;}
 .uitip:hover::after,.uitip:focus::after{opacity:1;}
 
+/* v1.73：上の帯の「学級をすべて消す」（消す操作なので、だいだいの枠で他のボタンと区別する） */
+.filebtn.wipe{border:2px solid var(--warn); color:var(--warn); background:#fff; font-weight:700;}
+.filebtn.wipe:hover{background:var(--warn-soft);}
+body[data-scr="scrDraft"] .filebtn.wipe{border-width:1px;}
+@media (max-width:640px){ .filebtn.wipe{font-size:13px; padding:4px 10px;} }
 /* ==================================================================
    v1.72：文章の確認画面を、スクロールせずに見られるようにする
    ・この画面のときだけ body[data-scr="scrDraft"]（showScreen が付ける）
@@ -655,7 +660,7 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
    ・本文と「コピー」「文章を手で直す」の列が、1366×768の画面でもスクロールなしで見える
    ================================================================== */
 body[data-scr="scrDraft"] header.apphead{padding:6px 18px 4px;}
-body[data-scr="scrDraft"] .headrow{gap:6px 12px;}
+body[data-scr="scrDraft"] .headrow{gap:6px 12px; max-width:1240px;}   /* v1.73：「学級をすべて消す」を足しても1段に収める */
 body[data-scr="scrDraft"] header h1{font-size:17px; gap:8px;}
 body[data-scr="scrDraft"] header h1::before{width:26px; height:26px; border-radius:8px; font-size:14px;}
 body[data-scr="scrDraft"] header h1 .ver{font-size:11px; padding:1px 7px;}
@@ -711,6 +716,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
         <button type="button" class="filebtn save" id="fileSaveBtn" title="作業ファイルに保存する（Ctrl＋S）">保存</button>
         <button type="button" class="filebtn" id="fileWhereBtn" title="作業ファイルをどこに保存するかを確かめる・変える">保存先</button>
       </span>
+      <button type="button" class="filebtn wipe" id="wipeTopBtn" title="このパソコンに残っている学級の入力（児童名・所見）をすべて消す。共有のパソコンでは作業のあとに押す">学級をすべて消す</button>
       <button type="button" class="uihelp" id="uiHelp" title="使い方の案内を開きます">？ 使い方</button>
     </nav>
   </div>
@@ -745,7 +751,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     <button type="button" class="linkbtn" id="goExamples">文例を見る</button>
   </div>
   <div class="note small">
-    入力した内容は、このパソコンのブラウザの中に自動で保存されます。上の「保存」を押すと、保存する場所（フォルダ）とファイル名を選んで作業ファイル（.json）にも保存でき、一度保存したファイルには、そのあとの変更も自動で上書きされます。どこに保存しているかは、上の「保存先」で確かめたり変えたりできます。<b>共有のパソコンでは、作業のあと「所見一覧」の「くわしい設定」から「学級をすべて消す」を押してください。</b>
+    入力した内容は、このパソコンのブラウザの中に自動で保存されます。上の「保存」を押すと、保存する場所（フォルダ）とファイル名を選んで作業ファイル（.json）にも保存でき、一度保存したファイルには、そのあとの変更も自動で上書きされます。どこに保存しているかは、上の「保存先」で確かめたり変えたりできます。<b>共有のパソコンでは、作業のあと画面上の「学級をすべて消す」を押してください。</b>
   </div>
 </section>
 
@@ -1054,7 +1060,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     <p class="hint">別のパソコンで続けるとき、控えを残すときは作業ファイルを使います。ふだんは画面上の「保存」で、決めたファイルに上書き保存できます。「名前を付けて保存」は、別のファイルに分けて保存したいときに使います。保存先は画面上の「保存先」でも確かめたり変えたりできます。</p>
   </details>
   <div class="note small">
-    <b>共有のパソコンでは、作業が終わったら「学級をすべて消す」を押してください。</b>転記の前に、必ず担任が一人一人の文章を確かめてください。
+    <b>共有のパソコンでは、作業が終わったら画面上（またはここの「くわしい設定」）の「学級をすべて消す」を押してください。</b>転記の前に、必ず担任が一人一人の文章を確かめてください。
   </div>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
   <input type="file" id="c4thFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
@@ -1210,9 +1216,10 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "v1.72";
+const APP_VERSION = "v1.73";
 const APP_DATE    = "2026-12-07";
 const APP_HISTORY = [
+  {v:"v1.73", d:"2026-12-07", note:"「学級をすべて消す」を画面上の帯（開く・保存・保存先の右）にも置いた。どの画面からでも押せる。消す操作なので、だいだい色の枠で他のボタンと区別した。押したときの確認（2回）と消す処理は従来の wipeAll() のまま。所見一覧の「くわしい設定」の同じボタンも残した。はじめの画面と所見一覧の注意書きを「画面上の『学級をすべて消す』」に直した。"},
   {v:"v1.72", d:"2026-12-07", note:"文章の確認画面（一人ずつ確認）を、スクロールしなくても本文と「コピー」「文章を手で直す」などのボタンの列が見えるようにした。この画面のときだけ、(1) 上の帯（題名・開く／保存・ステップの表示）を小さくして1段にまとめ、(2) 案内（👉）と、下の操作の帯（← 前の児童／OK・次の児童へ）を細くし、(3) 名前の行・本文の囲み・字数の欄・余白を詰めた。ほかの画面と、文章を作る処理は変えていない。showScreen() が body に data-scr（いまの画面のid）を付け、CSS の body[data-scr=\"scrDraft\"] と #scrDraft で調整している。"},
   {v:"v1.71", d:"2026-11-21", note:"ネットで一度開いた端末なら、あとでネットがつながらなくても開けるようにした（オフライン対応）。(1) リポジトリの先頭に sw.js（Service Worker）を置いた。ネットで開くと、標準版・外国語活動版・特別支援学級版の3つの画面をまとめてブラウザの中に保存する。(2) 画面を開くときはネットの最新版を優先し、取れたら保存し直す。ネットがない・4秒待っても返事がないときは保存した版を出す（HTMLを更新しても sw.js を書き換える必要はない）。(3) 見出しの横に「オフライン可」（緑）の札を出す。ネットが切れると「オフラインで使用中」（だいだい）に変わる。札を押すと説明が出る。ファイルをダブルクリックで開いたとき・対応していないブラウザでは何もしない。(4) 扱うのはアプリの画面だけで、入力内容（児童名・所見）は扱わない。自動保存はネットで開いたときと同じ場所（localStorage）を使うので、オフラインで開いても続きから使える。処理は最後の「オフライン対応」の囲みと sw.js。"},
   {v:"v1.70", d:"2026-11-20", note:"所見文の一部を固定できるようにした（生活面を先に確定し、あとで学習面を足す使い方のため）。(1) 文章の確認画面に「固定」の欄を置き、「生活面を固定する」「学習面を固定する」を押すと、その面の文（課題の文を含む）をそのまま残す。固定した文には灰色の下線を付ける。(2) 固定した面の項目は文章づくりに使わず、成績一覧を読み込み直しても、固定していない面の文だけを作り直す。並びは学習面→生活面→課題のまま。固定した部分に課題があれば、ほかの課題は入れない。(3) 固定しても文章が変わらないよう、固定した時点のもう一方の面の顔ぶれを保つ。成績一覧で項目が変わると自動の判定に戻る。(4) 固定していない面には、めやすか「固定した字数＋めやすの半分」の多いほうを目標に文を入れる（めやすを超えることがある）。(5) 手で直した文章は面の切れ目が分からないため、もう一方の面の項目がないときだけ、全体をその面として固定できる。(6) 所見一覧に「固定：生活面」などの印を出し、「所見文の固定」の欄から文章のある全員をまとめて固定・全員の固定を外すことができる。項目を変えたあと開いていない児童は、文章が変わるため固定しない。(7) 成績一覧の読み込みでは、固定した面の★を外し、固定していない面に★がなければその面にだけおすすめの★を付ける。学級をつくり直すときは、固定した文を出席番号で引き継ぐ。"},
@@ -6272,6 +6279,7 @@ document.getElementById('c4thFile').addEventListener('change', async e=>{
 });
 
 document.getElementById('wipeBtn').addEventListener('click', wipeAll);
+document.getElementById('wipeTopBtn').addEventListener('click', wipeAll);   // v1.73：上の帯にも置いた
 document.getElementById('impWorkBtn').addEventListener('click', fileOpen);
 document.getElementById('importFile').addEventListener('change', e=>{
   const f = e.target.files[0];
