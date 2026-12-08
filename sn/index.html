@@ -412,6 +412,13 @@ details.cat>summary{font-size:15px;}
 .filetoast{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:50; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
   width:max-content; max-width:92vw; padding:10px 14px; border-radius:10px; background:var(--panel); border:2px solid var(--warn); box-shadow:0 6px 24px rgba(0,0,0,.15); font-size:14px;}
 .filetoast .btn{padding:6px 14px; font-size:13.5px; white-space:nowrap;}
+/* SN v1.32：保存先を確かめる・変える画面（通常版 v1.69・FL v2.1 と同じ） */
+.fwbox{width:min(600px,100%);}
+.fwbody{font-size:15px; line-height:1.75;}
+.fwbody p{margin:8px 0;}
+.fwbody .fwname{display:inline-block; padding:4px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--line); font-weight:700; word-break:break-all;}
+.fwbody .hint{font-size:13px;}
+.fwbtns{display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; margin-top:16px;}
 .savestate.ok{color:var(--accent);}
 .savestate.ng{color:var(--warn, #b06a3a); font-weight:700;}
 .note.small{margin-top:16px;}
@@ -580,6 +587,10 @@ header h1::before{content:"✎"; display:inline-grid; place-items:center; width:
 .uisave.ok{background:var(--ok-soft); color:var(--ok);}
 .uisave.busy{background:var(--accent-soft); color:var(--accent);}
 .uisave.ng{background:var(--warn-soft); color:var(--warn); cursor:pointer;}
+/* SN v1.32：上の帯の「学級をすべて消す」（通常版 v1.73 と同じ。消す操作なので、だいだいの枠で区別する） */
+.filebtn.wipe{border:2px solid var(--warn); color:var(--warn); background:#fff; font-weight:700;}
+.filebtn.wipe:hover{background:var(--warn-soft);}
+@media (max-width:640px){ .filebtn.wipe{font-size:13px; padding:4px 10px;} }
 .uihelp{font:inherit; font-size:15px; font-weight:700; padding:8px 14px; min-height:42px; border-radius:10px; cursor:pointer;
   border:2px solid var(--line); background:var(--panel); color:var(--sub);}
 .uihelp:hover{border-color:var(--accent); color:var(--accent);}
@@ -713,6 +724,46 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
   opacity:0; pointer-events:none; transition:opacity .15s; z-index:60;}
 .uitip:hover::after,.uitip:focus::after{opacity:1;}
 
+body[data-scr="scrDraft"] .filebtn.wipe{border-width:1px;}
+/* ==================================================================
+   SN v1.32：文章の確認画面を（通常版 v1.72 と同じ）、スクロールせずに見られるようにする
+   ・この画面のときだけ body[data-scr="scrDraft"]（showScreen が付ける）
+   ・上の帯（題名・ボタン・ステップ）を小さくして1段にまとめる
+   ・案内（👉）と下の操作の帯（OK・次の欄へ）を細くする
+   ・本文と「コピー」「文章を手で直す」の列が、1366×768の画面でもスクロールなしで見える
+   ================================================================== */
+body[data-scr="scrDraft"] header.apphead{padding:6px 18px 4px;}
+body[data-scr="scrDraft"] .headrow{gap:6px 12px; max-width:1240px;}   /* 通常版 通常版 v1.73：「学級をすべて消す」を足しても1段に収める */
+body[data-scr="scrDraft"] header h1{font-size:17px; gap:8px;}
+body[data-scr="scrDraft"] header h1::before{width:26px; height:26px; border-radius:8px; font-size:14px;}
+body[data-scr="scrDraft"] header h1 .ver{font-size:11px; padding:1px 7px;}
+body[data-scr="scrDraft"] .headnav{gap:4px;}
+body[data-scr="scrDraft"] .linkbtn{font-size:14px; padding:4px 8px;}
+body[data-scr="scrDraft"] .filebtn{font-size:14px; padding:3px 12px; min-height:32px; border-radius:8px;}
+body[data-scr="scrDraft"] .uihelp{font-size:14px; padding:3px 10px; min-height:32px; border-radius:8px; border-width:1px;}
+body[data-scr="scrDraft"] .uisave{font-size:13px; padding:3px 10px;}
+body[data-scr="scrDraft"] .stepbar{margin-top:4px;}
+body[data-scr="scrDraft"] .stepbar li{padding:25px 4px 0; font-size:12.5px; line-height:1.3;}
+body[data-scr="scrDraft"] .stepbar li::before{width:22px; height:22px; font-size:12px; border-width:2px;}
+body[data-scr="scrDraft"] .stepbar li::after{top:10px; height:3px;}
+body[data-scr="scrDraft"] .stepbar li.cur::before{box-shadow:0 0 0 3px var(--accent-soft);}
+body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
+#scrDraft .whobar{margin:0 0 8px; padding-bottom:6px;}
+#scrDraft .whobar b{font-size:18px;}
+#scrDraft .lead{font-size:14.5px; padding:5px 12px; margin:0 0 8px; border-left-width:4px; border-radius:8px;}
+#scrDraft .out{padding:12px 18px; line-height:1.9; min-height:120px;}
+#outEdit{padding:12px 18px; line-height:1.9;}
+#scrDraft .meterbar{margin-top:8px; padding:5px 12px; font-size:15px;}
+#scrDraft .tools{margin-top:8px;}
+#scrDraft .tools button{min-height:42px; padding:7px 14px;}
+#scrDraft .navrow .btn{min-height:42px; padding:7px 16px; font-size:15px; min-width:120px;}
+#scrDraft .navrow .btn.primary{min-height:44px; font-size:16.5px; min-width:210px; box-shadow:0 2px 6px rgba(39,99,168,.25);}
+#scrDraft #draftKeys{margin-top:6px;}
+@media (min-width:641px){
+  #scrDraft{padding:14px 24px 22px;}
+  #scrDraft > .navrow{margin:12px -24px 0; padding:8px 24px;}
+}
+
 @media (max-width:640px){
   body{font-size:16px;}
   .stepbar li{font-size:12px;}
@@ -741,7 +792,9 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
       <span class="filebox">
         <button type="button" class="filebtn" id="fileOpenBtn" title="作業ファイル（.json）を開いて続きをする">開く</button>
         <button type="button" class="filebtn save" id="fileSaveBtn" title="作業ファイルに保存する（Ctrl＋S）">保存</button>
+        <button type="button" class="filebtn" id="fileWhereBtn" title="作業ファイルをどこに保存するかを確かめる・変える">保存先</button>
       </span>
+      <button type="button" class="filebtn wipe" id="wipeTopBtn" title="このパソコンに残っている学級の入力（児童名・所見）をすべて消す。共有のパソコンでは作業のあとに押す">学級をすべて消す</button>
       <button type="button" class="uihelp" id="uiHelp" title="使い方の案内を開きます">？ 使い方</button>
     </nav>
   </div>
@@ -772,7 +825,7 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
     <button type="button" class="linkbtn" id="goOpenFile">作業ファイルを開く</button>
   </div>
   <div class="note small">
-    入力した内容は、このパソコンのブラウザの中に自動で保存されます（通信はしません）。上の「保存」を押すと作業ファイル（.json）にも保存でき、一度保存したファイルには、そのあとの変更も自動で上書きされます。<b>共有のパソコンでは、作業のあと「所見一覧」の「くわしい設定」から「学級をすべて消す」を押してください。</b>
+    入力した内容は、このパソコンのブラウザの中に自動で保存されます（通信はしません）。上の「保存」を押すと、保存する場所（フォルダ）とファイル名を選んで作業ファイル（.json）にも保存でき、一度保存したファイルには、そのあとの変更も自動で上書きされます。どこに保存しているかは、上の「保存先」で確かめたり変えたりできます。<b>共有のパソコンでは、作業のあと画面上の「学級をすべて消す」を押してください。</b>
   </div>
 </section>
 
@@ -1100,10 +1153,10 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
       <button id="impWorkBtn">作業ファイルを開く</button>
       <button id="wipeBtn2" class="danger">学級をすべて消す</button>
     </div>
-    <p class="hint">別のパソコンで続けるとき、控えを残すときは作業ファイルを使います。ふだんは画面上の「保存」で、決めたファイルに上書き保存できます。「名前を付けて保存」は、別のファイルに分けて保存したいときに使います。</p>
+    <p class="hint">別のパソコンで続けるとき、控えを残すときは作業ファイルを使います。ふだんは画面上の「保存」で、決めたファイルに上書き保存できます。「名前を付けて保存」は、別のファイルに分けて保存したいときに使います。保存先は画面上の「保存先」でも確かめたり変えたりできます。</p>
   </details>
   <div class="note small">
-    <b>共有のパソコンでは、作業が終わったら「学級をすべて消す」を押してください。</b>転記の前に、必ず担任が一人一人の文章を確かめてください。
+    <b>共有のパソコンでは、作業が終わったら画面上（またはここの「くわしい設定」）の「学級をすべて消す」を押してください。</b>転記の前に、必ず担任が一人一人の文章を確かめてください。
   </div>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
   <input type="file" id="c4thFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
@@ -1112,6 +1165,14 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
 </main>
 
 <footer class="appfoot"><span class="filestate" id="fileState"></span><span class="savestate ok" id="saveState">自動保存：オン</span></footer>
+<!-- SN v1.32：作業ファイルの保存先を確かめる・変える（通常版 v1.69 と同じ） -->
+<div class="modal" id="fileWhereModal" style="display:none;" role="dialog" aria-labelledby="fileWhereTitle">
+  <div class="modalbox fwbox">
+    <h3 id="fileWhereTitle">作業ファイルの保存先</h3>
+    <div id="fileWhereBody" class="fwbody"></div>
+    <div class="navrow fwbtns" id="fileWhereBtns"></div>
+  </div>
+</div>
 <div class="filetoast" id="fileToast" style="display:none;">
   <span id="fileToastMsg"></span>
   <button type="button" class="btn primary" id="fileToastSave">保存する</button>
@@ -1226,9 +1287,10 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "SN v1.31";
-const APP_DATE    = "2026-11-21";
+const APP_VERSION = "SN v1.32";
+const APP_DATE    = "2026-12-08";
 const APP_HISTORY = [
+  {v:"SN v1.32", d:"2026-12-08", note:"保存・消去などの基本の機能と文章の画面の見やすさを、通常版（v1.72・v1.73）・外国語活動版（FL v2.1）と同じにした。(1) 上の帯の「開く」「保存」の横に「保存先」を置いた。押すと、いまの保存先のファイル名を出し、「別の場所を選んで保存」で保存する場所（フォルダ）とファイル名を選び直せる。「保存先を外す」もできる。(2) 画面を開き直して最初に「保存」を押したとき、前回の保存先に黙って上書きせず、「このファイルに保存」「別の場所を選んで保存」を選べるようにした（ほかのパソコンで保存されていないかの確認は従来どおり）。(3) 保存する場所を選ぶ画面を出せないとき（ブラウザに機能がない・止められている）は「ダウンロード」フォルダに日時入りの名前で保存し、最初の1回だけ、どこに保存されるか・毎回場所を選ぶ設定のしかたを知らせる。(4) 「学級をすべて消す」を上の帯（開く・保存・保存先の右）にも置いた。どの画面からでも押せる。消す操作なので、だいだい色の枠で他のボタンと区別した。確認（2回）と消す処理は従来の wipeAll() のまま。所見一覧の「くわしい設定」の同じボタンも残した。はじめの画面・所見一覧・使い方の案内の説明を合わせた。保存先の記憶とダウンロードの知らせ済みの印は、通常版・FL版と別の名前（shoken_..._file・_dl_told）。(5) 文章の画面（欄ごとの所見）を、ノートパソコンの画面でもスクロールせずに本文と「コピー」「文章を手で直す」などのボタンの列が見えるようにした（通常版 v1.72 と同じ）。この画面のときだけ上の帯（題名・開く／保存・ステップの表示）を小さくして1段にまとめ、下の操作の帯（← 戻る／OK・次の欄へ）を細くし、本文の囲み・字数の欄・余白を詰めた。show() が body に data-scr を付け、CSS の body[data-scr=\"scrDraft\"] と #scrDraft で調整している。"},
   {v:"SN v1.31", d:"2026-11-21", note:"ネットで一度開いた端末なら、あとでネットがつながらなくても開けるようにした（オフライン対応）。(1) リポジトリの先頭に sw.js（Service Worker）を置いた。ネットで開くと、標準版・外国語活動版・特別支援学級版の3つの画面をまとめてブラウザの中に保存する。(2) 画面を開くときはネットの最新版を優先し、取れたら保存し直す。ネットがない・4秒待っても返事がないときは保存した版を出す（HTMLを更新しても sw.js を書き換える必要はない）。(3) 見出しの横に「オフライン可」（緑）の札を出す。ネットが切れると「オフラインで使用中」（だいだい）に変わる。札を押すと説明が出る。ファイルをダブルクリックで開いたとき・対応していないブラウザでは何もしない。(4) 扱うのはアプリの画面だけで、入力内容（児童名・所見）は扱わない。自動保存はネットで開いたときと同じ場所（localStorage）を使うので、オフラインで開いても続きから使える。処理は最後の「オフライン対応」の囲みと sw.js。"},
   {v:"SN v1.30", d:"2026-11-16", note:"「欄ごとにコピー（C4th用）」の「所見をコピー」「番号・名前つきでコピー」をなくし、一人ずつコピーする形だけにした。C4thには1人の欄ずつしか貼り付けられず、まとめてコピーすると1人の欄に全員分が入ってしまうため。その欄を使う児童だけを並べ、コピーした児童に「コピー済み」の印を付ける（欄のボタンにもコピー済みの人数を出す）。空の行の切り替えと番号の抜けの知らせは不要になったので外した。コピーのボタンは番号の左に置き、色を付けて目立たせた（コピー済みは緑）。所見一覧の「全員分コピー」もなくした（C4thには使えないため。CSVで保存は残した）。"},
   {v:"SN v1.29", d:"2026-11-16", note:"所見一覧の「C4th用Excelに書き込む」を「欄ごとにコピー（C4th用）」に替えた。C4thの通知表入力のExcelは欄（教科等）ごとに分かれて出てくるため。欄を選ぶと、全員分の所見を番号順に並べて見られ、「所見をコピー」で1行1人の形でコピーできる（Excelの所見の列の1人目のセルに貼り付ける）。その欄を使わない児童も空の行にする（切り替えあり）。番号の抜け・重なり、まだできていない児童・下書きの児童がいれば知らせる。1人ずつのコピー、番号・名前つきのコピー、「次の欄へ」もある。"},
@@ -3863,7 +3925,7 @@ const APP = {
   tour: [
     ['2つの作り方があります', '<p><b>個別の指導計画から作る</b>：学級全員分の個別の指導計画（Excel）を読み込み、氏名と評価の文を読み取って作ります。</p><p><b>一人ずつ作る</b>：名前を入れて、一人分ずつ作ります。</p>'],
     ['1画面ずつ進みます', '<p>使う欄と支援の手立てを選んだら、欄ごとに「項目を選ぶ→文章を確かめる」を順に進み、最後にその児童の全部の欄をまとめて見ます。</p><p>「← 戻る」やブラウザの戻るボタンで1つ前に戻れます。</p>'],
-    ['保存と確認', '<p>入力は自動で保存されます。途中で閉じても「続きから」で再開できます。</p><p>文章の画面の「文章を手で直す」で、下書きを直接直せます。直した文章は、項目やチェックを変えても消えません。</p><p>下書きは定型文の組み合わせです。<b>その子自身の伸びを捉える個人内評価になるよう、必ず担任が確かめてから通知表に転記してください。</b></p>'],
+    ['保存と確認', '<p>入力は自動で保存されます。途中で閉じても「続きから」で再開できます。</p><p>別のパソコンで続けるとき・控えを残すときは、画面上の「保存」で作業ファイルに保存し、「開く」で続きをします。保存する場所は「保存先」で確かめたり変えたりできます。共有のパソコンでは、作業のあと画面上の「学級をすべて消す」を押してください。</p><p>文章の画面の「文章を手で直す」で、下書きを直接直せます。直した文章は、項目やチェックを変えても消えません。</p><p>下書きは定型文の組み合わせです。<b>その子自身の伸びを捉える個人内評価になるよう、必ず担任が確かめてから通知表に転記してください。</b></p>'],
   ],
 };
 function SHELL_EMPTY(){ return "項目がまだ選ばれていません。「項目を選び直す」から選んでください。"; }
@@ -4485,8 +4547,10 @@ function exportCsv(){
 }
 function exportWork(){
   saveNow();
-  download(`${APP.filePrefix}_作業_${safeName(R.cls)||'学級'}_${stamp()}.json`, JSON.stringify(serialize(), null, 1), 'application/json');
+  const name = `${APP.filePrefix}_作業_${safeName(R.cls)||'学級'}_${stamp()}.json`;
+  download(name, JSON.stringify(serialize(), null, 1), 'application/json');
   setSave(`作業ファイルを書き出しました（${R.students.length}人分）`, true);
+  return name;   // SN v1.32：ダウンロードで保存したファイル名を知らせるため
 }
 function importWork(file, onLoaded){
   const reader = new FileReader();
@@ -4533,6 +4597,7 @@ function show(id, opt){
   if(a && a.blur && a !== document.body && $(id) && !$(id).contains(a)) a.blur();
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id === id));
   SH.scr = id;
+  document.body.setAttribute('data-scr', id);   // SN v1.32：画面ごとの見た目の調整に使う（文章の画面を詰める。通常版 v1.72 と同じ）
   if(id !== 'scrList') SH.banner = '';
   const fn = RENDER[id] || (APP.render && APP.render[id]);
   if(fn) fn();
@@ -5387,6 +5452,7 @@ $('expWorkBtn').addEventListener('click', ()=>fileSave(true));   // 名前を付
 $('impWorkBtn').addEventListener('click', fileOpen);
 $('importFile').addEventListener('change', e=>{ const f = e.target.files[0]; e.target.value = ''; if(f) importWork(f); });
 $('wipeBtn2').addEventListener('click', wipeAll);
+$('wipeTopBtn').addEventListener('click', wipeAll);   // SN v1.32：上の帯にも置いた（通常版 v1.73 と同じ）
 $('clsInput').addEventListener('input', save);
 $('tourNext').addEventListener('click', ()=>{ if(tourAt < APP.tour.length-1){ tourAt++; renderTour(); } else closeTour(); });
 $('tourSkip').addEventListener('click', closeTour);
@@ -5765,22 +5831,31 @@ $('c4thFile').addEventListener('change', async e=>{
 });
 
 /* ==================================================================
-   作業ファイルへの保存（SN v1.20。通常版 v1.50 と同じ仕組み）
-   (1) 画面上部に「開く」「保存」を置き、どの画面からも保存できるようにする（Ctrl＋S も）。
+   作業ファイルへの保存（SN v1.20〜v1.32。通常版 v1.50〜v1.73・FL v2.1 と同じ仕組み）
+   ------------------------------------------------------------------
+   (1) 画面上部に「開く」「保存」「保存先」を置き、どの画面からも保存できるようにする（Ctrl＋S も）。
    (2) Chrome／Edge のファイル保存の機能（File System Access API）を使い、一度選んだ
        ファイル（共有フォルダなども可）に上書き保存する。保存先はブラウザ（IndexedDB）に記憶し、
-       次に開いたときも同じファイルに保存する。使えないブラウザでは従来どおり日時入りのファイルをダウンロードする。
+       次に開いたときも同じファイルに保存する。
    (3) 保存先が決まっていて書き込みが許可されている間は、変更のたびに（2秒待ってまとめて）自動で上書きする。
-   (4) 画面を開き直したあとの最初の保存では、ほかのパソコンでファイルが保存されていないかを確かめる。
-   (5) ファイルに保存していない変更があると「保存」に印を付け、10分たつと知らせ、画面を閉じるときにも確かめる。
-   (6) 「学級をすべて消す」と、ファイルを選ぶ古い方法で読み込んだときは、保存先を外す。
-   保存先の記憶は通常版（shoken_assist_file）と別の名前にする（同じサイトの中で取り違えないため）。
+   (4) 画面を開き直したあとの最初の保存では、どのファイルに保存するかを見せ、
+       ほかのパソコンでファイルが保存されていないかも確かめる。
+   (5) 保存先を選ぶ画面を出せない（ブラウザに機能がない・止められている）ときは、
+       「ダウンロード」フォルダに保存し、最初の1回にどこへ保存されるかを知らせる。
+   (6) ファイルに保存していない変更があると「保存」に印を付け、10分たつと知らせ、画面を閉じるときにも確かめる。
+   (7) 「学級をすべて消す」と、ファイルを選ぶ古い方法で読み込んだときは、保存先を外す。
+   保存先の記憶は通常版（shoken_assist_file）・FL版と別の名前にする（同じサイトの中で取り違えないため）。
    ================================================================== */
 const FS_OK = typeof window.showSaveFilePicker === 'function';
 const FILE_REMIND_MS = 10 * 60 * 1000;   // 保存していない変更を知らせるまでの時間
-const fileSt = { handle:null, name:'', granted:false, checked:false, fp:null, savedAt:0, dirtySince:0, remindedAt:0, timer:null, busy:false };
-const FILE_TYPES = [{ description: APP.appName + 'の作業ファイル', accept:{ 'application/json':['.json'] } }];
+const fileSt = { handle:null, name:'', granted:false, checked:false, fp:null, savedAt:0, dirtySince:0, remindedAt:0, timer:null, busy:false,
+  dlName:'',            // ダウンロードで保存したときのファイル名
+  pickerBlocked:false   // 保存先を選ぶ画面を出せなかった（ブラウザの設定・制限など）
+};
 const FILE_DB = APP.storeKey + '_file';
+const FILE_DL_TOLD_KEY = APP.storeKey + '_dl_told';   // ダウンロードで保存することを一度知らせたか
+const FILE_TYPES = [{ description: APP.appName + 'の作業ファイル', accept:{ 'application/json':['.json'] } }];
+function fsUsable(){ return FS_OK && !fileSt.pickerBlocked; }
 
 /* 保存の中身の「指紋」（保存日時・更新日時は除く）。ファイルに保存したときの指紋と比べて未保存かを決める */
 function fpOf(d){
@@ -5788,7 +5863,7 @@ function fpOf(d){
 }
 function fileFingerprint(){ return fpOf(serialize()); }
 function fileDirty(){ return SH.ready && hasContent() && fileSt.fp !== fileFingerprint(); }
-// SN v1.23：見た目の補助（保存の状態の札）が読むだけの口。動きには関わらない
+// 見た目の補助（保存の状態の札）が読むだけの口。動きには関わらない
 window.UI_FILE = ()=>({ st:fileSt, dirty:fileDirty(), has:hasContent() });
 function fpOfText(text){ try{ return fpOf(JSON.parse(text)); }catch(e){ return null; } }
 
@@ -5832,8 +5907,7 @@ async function filePermission(h, ask){
   }catch(e){ return false; }
 }
 async function fileWrite(h){
-  const data = serialize();
-  const json = JSON.stringify(data, null, 1), fp = fpOf(data);
+  const json = JSON.stringify(serialize(), null, 1), fp = fileFingerprint();
   const w = await h.createWritable();
   await w.write(new Blob([json], { type:'application/json' }));
   await w.close();
@@ -5842,19 +5916,101 @@ async function fileWrite(h){
 }
 function fileSuggestName(){ return `${APP.filePrefix}_作業_${safeName(R.cls) || '学級'}.json`; }
 
-/* 「保存」。asNew＝名前を付けて保存 */
-async function fileSave(asNew){
-  if(fileSt.busy) return;
-  saveNow();
-  if(!FS_OK){
-    exportWork();   // ファイル保存の機能がないブラウザ：日時入りのファイルをダウンロードする
-    fileSt.fp = fileFingerprint(); fileSt.savedAt = Date.now(); fileSt.dirtySince = 0;
-    fileRender();
-    return;
+/* 保存先を確かめる・変える画面。押したボタンの値（閉じたときは null）を返す。
+   mode：'info'（「保存先」ボタン）／'first'（この画面で初めて、前回の保存先に保存するとき）／
+         'dl'（ダウンロードで保存することを初めて知らせるとき）／'blocked'（保存先を選ぶ画面を出せなかったとき） */
+function fileWhereAsk(mode){
+  return new Promise(res=>{
+    const m = $('fileWhereModal'), body = $('fileWhereBody'), btns = $('fileWhereBtns');
+    const DL_HOW = `<p class="hint">保存する場所を毎回選びたいときは、ブラウザの右上の「…」（または「︙」）→「設定」→「ダウンロード」で、`
+      + `<b>ダウンロードの前に保存場所を確認する設定</b>をオンにしてください。そのあとは「保存」を押すたびに、保存する場所を選ぶ画面が出ます。</p>`;
+    const dlName = `${esc(APP.filePrefix)}_作業_${esc(safeName(R.cls) || '学級')}_（日時）.json`;
+    let html, b;
+    if(mode === 'blocked' || mode === 'dl' || (mode === 'info' && !fsUsable())){
+      html = (mode === 'blocked'
+          ? `<p>保存する場所を選ぶ画面を出せませんでした（ブラウザの設定で止められている可能性があります）。</p>`
+          : `<p>このブラウザでは、アプリから保存する場所を選ぶ画面を出せません。</p>`)
+        + `<p>作業ファイルは、ブラウザの<b>ダウンロードの保存先</b>（ふつうは<b>「ダウンロード」フォルダ</b>）に、次の名前で保存されます。</p>`
+        + `<p><span class="fwname">${dlName}</span></p>`
+        + (fileSt.dlName ? `<p class="hint">前回の保存：<span class="fwname">${esc(fileSt.dlName)}</span></p>` : '')
+        + DL_HOW
+        + `<p class="hint">保存したあとで、ファイルをエクスプローラーで好きなフォルダ（共有フォルダなど）へ移してもかまいません。続きをするときは「開く」でそのファイルを選びます。</p>`;
+      b = [['dl', mode === 'info' ? 'いま保存する' : '保存する', 'primary'], [null, mode === 'info' ? '閉じる' : 'やめる', 'ghost']];
+    }else if(mode === 'first'){
+      html = `<p>前回と同じ作業ファイルに上書き保存します。</p>`
+        + `<p><span class="fwname">${esc(fileSt.name)}</span></p>`
+        + `<p class="hint">ブラウザの仕組みで、フォルダの場所は画面に出せません。このファイルは、前に保存先を選んだときのフォルダにあります。</p>`
+        + `<p>別の場所やファイル名にするときは「別の場所を選んで保存」を押してください。</p>`;
+      b = [['same', 'このファイルに保存', 'primary'], ['pick', '別の場所を選んで保存', 'ghost'], [null, 'やめる', 'ghost']];
+    }else if(fileSt.handle){
+      html = `<p>いまの保存先（作業ファイル）：</p>`
+        + `<p><span class="fwname">${esc(fileSt.name)}</span>${fileSt.savedAt ? `　<span class="hint">${hhmm(fileSt.savedAt)} 保存</span>` : ''}</p>`
+        + `<p class="hint">ブラウザの仕組みで、フォルダの場所は画面に出せません。このファイルは、保存先を選んだときのフォルダにあります。</p>`
+        + `<p>「別の場所を選んで保存」を押すと、保存する場所（フォルダ）とファイル名を選び直せます。そのあとの変更は、新しく選んだファイルに保存されます。</p>`;
+      b = [['pick', '別の場所を選んで保存', 'primary'], ['off', '保存先を外す', 'ghost'], [null, '閉じる', 'ghost']];
+    }else{
+      html = `<p>まだ保存先を決めていません。</p>`
+        + `<p>「保存先を選んで保存」を押すと、<b>保存する場所（フォルダ）とファイル名を選ぶ画面</b>が出ます。共有フォルダやUSBメモリも選べます。</p>`
+        + `<p class="hint">一度選ぶと、そのあとの変更は同じファイルに自動で上書きされます。</p>`;
+      b = [['pick', '保存先を選んで保存', 'primary'], [null, '閉じる', 'ghost']];
+    }
+    body.innerHTML = html;
+    btns.innerHTML = '';
+    b.forEach(([v, label, cls])=>{
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'btn ' + cls; e.textContent = label;
+      if(v) e.dataset.v = v;
+      e.addEventListener('click', ()=>close(v));
+      btns.appendChild(e);
+    });
+    function onKey(e){
+      if(e.key === 'Escape'){ e.preventDefault(); close(null); }
+      if((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) e.preventDefault();
+      if(e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopPropagation();
+    }
+    function close(v){
+      m.style.display = 'none';
+      document.removeEventListener('keydown', onKey, true);
+      res(v);
+    }
+    document.addEventListener('keydown', onKey, true);
+    m.style.display = 'flex';
+    const f = btns.querySelector('.primary'); if(f) f.focus();
+  });
+}
+function fileWhereOpen(){ return $('fileWhereModal').style.display !== 'none'; }
+
+/* 保存先を選べないとき（ブラウザに機能がない・止められている）は、ダウンロードで保存する */
+async function fileDownloadSave(blocked){
+  let told = false;
+  try{ told = localStorage.getItem(FILE_DL_TOLD_KEY) === '1'; }catch(e){}
+  if(!told || blocked){
+    const a = await fileWhereAsk(blocked ? 'blocked' : 'dl');
+    if(a !== 'dl') return false;
+    try{ localStorage.setItem(FILE_DL_TOLD_KEY, '1'); }catch(e){}
   }
+  const name = exportWork();
+  fileSt.dlName = name;
+  fileSt.fp = fileFingerprint(); fileSt.savedAt = Date.now(); fileSt.dirtySince = 0;
+  setSave(`「ダウンロード」フォルダに「${name}」を保存しました（${R.students.length}人分）`, true);
+  fileRender();
+  return true;
+}
+
+/* 「保存」。asNew＝名前を付けて保存（保存先を選び直す） */
+async function fileSave(asNew){
+  if(fileSt.busy || fileWhereOpen()) return;
+  saveNow();
+  if(!fsUsable()){ await fileDownloadSave(false); return; }
   fileSt.busy = true;
   try{
     let h = asNew ? null : fileSt.handle;
+    // この画面で初めて、前回の保存先に保存するときは、どのファイルに保存するかを見せて確かめる
+    if(h && !fileSt.checked){
+      const a = await fileWhereAsk('first');
+      if(!a) return;
+      if(a === 'pick') h = null;
+    }
     if(h && !(await filePermission(h, true))) h = null;
     // この画面を開いてから初めて上書きするときは、ほかのパソコンでファイルが保存されていないかを確かめる
     if(h && !fileSt.checked){
@@ -5863,13 +6019,24 @@ async function fileSave(asNew){
       try{ now = fpOfText(await (await h.getFile()).text()); }catch(e){}
       if(now && known && now !== known && now !== fileFingerprint()){
         if(!confirm(`作業ファイル「${h.name}」は、このパソコンで最後に保存したあとに、ほかで保存されています（別のパソコンで続きをした可能性があります）。\n\n`
-          + `このまま上書きすると、そちらの変更は消えます。\n上書きしてよろしいですか。\n\n`
-          + `※ そちらの内容を使うときは「キャンセル」して、「開く」でファイルを開いてください。`)){
-          fileSt.busy = false; return;
+          + `このまま上書きすると、そちらの変更は消えます。\n`
+          + `上書きしてよろしいですか。\n\n※ そちらの内容を使うときは「キャンセル」して、「開く」でファイルを開いてください。`)){
+          return;
         }
       }
     }
-    if(!h) h = await window.showSaveFilePicker({ suggestedName: fileSuggestName(), types: FILE_TYPES });
+    if(!h){
+      try{
+        h = await window.showSaveFilePicker({ suggestedName: fileSuggestName(), types: FILE_TYPES });
+      }catch(e){
+        if(e && e.name === 'AbortError') throw e;
+        // 保存先を選ぶ画面を出せなかった → ダウンロードで保存する（この画面を開いている間は以後もダウンロード）
+        fileSt.pickerBlocked = true;
+        fileSt.busy = false;
+        await fileDownloadSave(true);
+        return;
+      }
+    }
     await fileWrite(h);
     fileConnect(h);
     fileSt.checked = true;
@@ -5886,12 +6053,32 @@ async function fileSave(asNew){
   }
 }
 
+/* 「保存先」ボタン */
+async function fileWhere(){
+  if(fileSt.busy || fileWhereOpen()) return;
+  const a = await fileWhereAsk('info');
+  if(a === 'pick') fileSave(true);
+  else if(a === 'dl'){ try{ localStorage.setItem(FILE_DL_TOLD_KEY, '1'); }catch(e){} fileSave(false); }
+  else if(a === 'off'){
+    const n = fileSt.name;
+    fileDisconnect();
+    setSave(`保存先（${n}）を外しました。次に「保存」を押すと、保存する場所を選ぶ画面が出ます`, true);
+  }
+}
+
 /* 「開く」 */
 async function fileOpen(){
-  if(!FS_OK){ $('importFile').click(); return; }
+  if(!fsUsable()){ $('importFile').click(); return; }
   if(fileDirty() && !confirm("いまの内容に、作業ファイルへ保存していない変更があります。\n先に「保存」しなくてよろしいですか。")) return;
   try{
-    const [h] = await window.showOpenFilePicker({ types: FILE_TYPES, multiple:false });
+    let h;
+    try{ [h] = await window.showOpenFilePicker({ types: FILE_TYPES, multiple:false }); }
+    catch(e){
+      if(e && e.name === 'AbortError') throw e;
+      fileSt.pickerBlocked = true;   // 選ぶ画面を出せない → ふつうのファイル選択で開く
+      $('importFile').click();
+      return;
+    }
     const text = await (await h.getFile()).text();
     importText(text, ()=>{
       fileConnect(h);
@@ -5907,7 +6094,7 @@ async function fileOpen(){
   fileRender();
 }
 
-/* ブラウザ内の自動保存（saveNow）のたびに呼ばれる。保存先があり書き込みが許可されていれば、ファイルにも上書きする */
+/* 自動保存（ブラウザ内）のたびに呼ばれる。保存先があり書き込みが許可されていれば、ファイルにも上書きする */
 function fileAfterChange(){
   if(!SH.ready) return;
   const dirty = fileDirty();
@@ -5939,8 +6126,11 @@ function fileRender(){
     if(fileSt.savedAt) msg += `（${hhmm(fileSt.savedAt)} 保存）`;
     if(dirty) msg += fileSt.granted ? '　変更を保存しています…' : '　保存していない変更があります（「保存」を押してください）';
     else if(fileSt.granted) msg += '　変更は自動で上書きされます';
+  }else if(!fsUsable()){
+    if(fileSt.dlName && !dirty) msg = `「ダウンロード」フォルダに保存しました：${fileSt.dlName}（${hhmm(fileSt.savedAt)}）`;
+    else if(dirty) msg = '作業ファイルに保存していない変更があります（「保存」を押すと「ダウンロード」フォルダに保存されます）';
   }else if(dirty){
-    msg = '作業ファイルに保存していない変更があります（画面上の「保存」で保存できます）';
+    msg = '作業ファイルに保存していない変更があります（「保存」を押すと、保存する場所を選べます）';
   }
   el.textContent = msg;
   el.classList.toggle('dirty', dirty && !(fileSt.handle && fileSt.granted));
@@ -5960,6 +6150,7 @@ $('fileToastSave').addEventListener('click', ()=>{ $('fileToast').style.display 
 $('fileToastLater').addEventListener('click', ()=>{ $('fileToast').style.display = 'none'; });
 $('fileSaveBtn').addEventListener('click', ()=>fileSave(false));
 $('fileOpenBtn').addEventListener('click', fileOpen);
+$('fileWhereBtn').addEventListener('click', fileWhere);
 $('goOpenFile').addEventListener('click', fileOpen);
 document.addEventListener('keydown', e=>{
   if((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')){
