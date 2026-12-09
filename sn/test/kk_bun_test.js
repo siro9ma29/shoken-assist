@@ -335,8 +335,8 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
 {
   const S = (text)=>({ text, src: text, use: true });
   const has = (text, k, id)=>[...A.kkItemHits([S(text)], A.SUB_BY_KEY[k]).keys()].includes(id);
-  const ids = k=>A.SUB_BY_KEY[k].groups.flatMap(g=>g.items.map(i=>i.id)).join(',');
-  eq(ids('sk'), 'sk19,sk10,sk11,sk12,sk20,sk14,sk15,sk16,sk17', 'v1.27：生活の欄は学習の内容と交流学級の項目だけ');
+  const ids = k=>A.SUB_BY_KEY[k].groups.filter(g=>g.cat!=='学習への取り組み').flatMap(g=>g.items.map(i=>i.id)).join(',');
+  eq(ids('sk'), 'sk19,sk10,sk11,sk12,sk20,sk14,sk15,sk16,sk17', 'v1.27：生活の欄は学習の内容と交流学級の項目だけ（v1.35 の学習への取り組みを除く）');
   eq(has('一日の予定が分かって行動できました。', 'gy', 'gy10'), true, 'v1.27：予定 → 行動のようす gy10');
   eq(has('あいさつをしてやり取りをしました。', 'gy', 'gy11'), true, 'v1.27：あいさつ → 行動のようす gy11');
   eq(has('みんなのものを大切に使いました。', 'gy', 'gy12'), true, 'v1.27：みんなのもの → 行動のようす gy12');
@@ -459,7 +459,7 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
 {
   eq(A.lintDB().filter(x=>/手立て/.test(x)).join('\n'), '', '手立ての候補：lintDB の指摘なし');
   const all = A.SUBJECTS.flatMap(s=>s.groups.flatMap(g=>g.items.map(it=>({ it, sub:s }))));
-  eq(all.filter(x=>!A.ITEM_SUP[x.it.id]).length, 0, '手立ての候補：全項目にある');
+  eq(all.filter(x=>!x.it.fixed && !A.ITEM_SUP[x.it.id]).length, 0, '手立ての候補：全項目にある（fixed の項目を除く）');
   eq(A.supCands('ko7','solo').length, 0, 'supCands：一人では候補なし');
   eq(A.supCands('ko7','verbal').includes('ふりがなを付けると、'), true, 'supCands：言葉かけ');
   eq(A.supCands('ko7','together').includes('ふりがなを付けると、'), false, 'supCands：一緒にには言葉かけの候補を出さない');
@@ -526,6 +526,46 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   // 交流の項目：欄が1つなら教科名がなくても候補にする。2つ以上なら今までどおり
   eq(has('大勢での活動を楽しんだ。', 'ta', 'ta18'), true, '交流：欄が1つなら教科名がなくても候補');
   eq(ids('大勢での活動を楽しんだ。', ['ta','on']), '', '交流：欄が2つ以上なら教科名が要る');
+}
+
+/* しろさんの文例（SN v1.35）：fixed の項目は文をそのまま使う */
+{
+  const IT = id=>A.ITEM_BY_ID[id].it;
+  const sub = k=>A.SUB_BY_KEY[k];
+  const fx = A.SUBJECTS.flatMap(s=>s.groups.flatMap(g=>g.items.filter(i=>i.fixed).map(it=>({ it, s, g }))));
+  eq(fx.length, 69, 'fixed：69項目（自立活動25＋学習への取り組み44）');
+  eq(fx.filter(x=>x.s.key==='ji').length, 25, 'fixed：自立活動に25');
+  eq(A.lintDB().join('\n'), '', 'fixed：lintDB の指摘なし');
+  eq(fx.every(x=>x.it.id.replace(/^[a-z]+/,'') >= 101), true, 'fixed：IDは101番から（消した項目のIDを使い回さない）');
+  eq(fx.filter(x=>A.supCands(x.it.id,'verbal').length || A.supCands(x.it.id,'together').length).length, 0, 'fixed：手立ての候補は出ない');
+  ['do','ji','gy','tk','gk'].forEach(k=>eq(sub(k).groups.some(g=>g.cat==='学習への取り組み'), false, `学習への取り組み：${sub(k).name}には入れない`));
+  ['ko','sa','sk','on','zu','ta','sh','ri','kt','ga','gg','so','se'].forEach(k=>eq(sub(k).groups.some(g=>g.cat==='学習への取り組み'), true, `学習への取り組み：${sub(k).name}に入れる`));
+  const learn = k=>sub(k).groups.find(g=>g.cat==='学習への取り組み').items.map(i=>i.fixed).join('|');
+  eq(/文字の読み書き/.test(learn('ko')) && !/計算/.test(learn('ko')), true, '書き分け：国語は読み書き');
+  eq(/計算の基礎/.test(learn('sa')) && !/読み書き/.test(learn('sa')), true, '書き分け：算数は計算');
+  eq(/書くことへの負担/.test(learn('ta')), false, '体育に「書くことへの負担」の文は入れない');
+  eq(/答えようとする/.test(learn('on')), false, '音楽に「答えようとする」の文は入れない');
+  eq(/では、/.test(learn('se').split('|').map(t=>t.slice(0,15)).join()), false, '生活単元：文頭が「〜では、」の文は入れない');
+  const pick = (ids, l)=>ids.map(id=>({ it:IT(id), lvl:l }));
+  // 支援の言い回しを付けず、まとめず、そのまま
+  const t1 = A.buildText(pick(['ji104','ji106'],'verbal'), { name:'', join:true, subject:sub('ji') }).text;
+  eq(t1, IT('ji104').fixed + '。' + IT('ji106').fixed + '。', 'fixed：言葉かけでも文をそのまま並べる');
+  const t2 = A.buildText(pick(['ji104'],'together'), { name:'太郎さん', join:true, subject:sub('ji') }).text;
+  eq(t2, '太郎さんは、' + IT('ji104').fixed + '。', 'fixed：1文目は呼び方のあとにそのまま');
+  const t3 = A.buildText([...pick(['ji1'],'solo'), ...pick(['ji104'],'verbal')], { name:'', join:true, subject:sub('ji') }).text;
+  eq(t3.endsWith('また、' + IT('ji104').fixed + '。'), true, 'fixed：程度が変わる所は「また、」だけ付く');
+  const t4 = A.buildText(pick(['ji104'],'verbal').map(c=>Object.assign(c,{ sup:'前もって予告すると、' })), { name:'', join:true, subject:sub('ji') }).text;
+  eq(t4, IT('ji104').fixed + '。', 'fixed：古い手立てが残っていても付けない');
+  eq(new Set(Object.values(A.exSentences(IT('ji104')))).size, 1, '文例を見る：3段階とも同じ文');
+  // メモの読み取り
+  const ids2 = (memo, keys)=>A.scanMemo(memo, keys).map(h=>h.id).sort().join(',');
+  eq(ids2('興味のある学習では粘り強く考えた。', ['ko','sa']), '', 'メモ：学習への取り組みは欄が2つ以上なら教科名が要る');
+  eq(ids2('算数では、興味のある学習で粘り強く考えた。', ['ko','sa']), 'sa101', 'メモ：教科名がある欄だけ');
+  eq(ids2('興味のある学習では粘り強く考えた。', ['sa']), 'sa101', 'メモ：欄が1つなら教科名がなくてもよい');
+  eq(ids2('タイマーを使うと次の活動に移れた。', ['ji']), 'ji116', 'メモ：タイマー→自立活動');
+  eq(ids2('深呼吸をして気持ちを落ち着けた。', ['ji']).includes('ji104'), true, 'メモ：深呼吸→自立活動');
+  // 確かめる語
+  eq(A.checksOf(IT('ji117').fixed).map(c=>c.label).join(), '〇〇', '確かめる語：〇〇');
 }
 
 console.log(`${n - ng} / ${n} OK`);
