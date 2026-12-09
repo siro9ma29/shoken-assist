@@ -8,7 +8,7 @@ const core = html.slice(html.indexOf('/* ===TEXT-CORE-START==='), html.indexOf('
 const kkStart = html.indexOf('   個別の指導計画（様式3-1 .xlsx）の読み取り');
 const kk = html.slice(html.lastIndexOf('/* ====', kkStart), html.indexOf('</script>', kkStart));
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(core + '\n' + kk + '\nthis.API = { kkPutPhrase, kkSplit, kkKind, kkPart, kkPolite, kkFix, kkSentsOf, kkCompose, kkHas, kkPending, kkResolve, kkResetPick, kkNameKey, kkMatch, kkDupTo, kkKeepSecs, kkRedoPlan, kkSubjKey, kkJoinItems, kkItemHits, kkItemTail, SUB_BY_KEY, scanMemo, lintDB, exSentences, SUBJECTS, checksOf, buildText };', ctx);
+vm.runInContext(core + '\n' + kk + '\nthis.API = { kkPutPhrase, kkSplit, kkKind, kkPart, kkPolite, kkFix, kkSentsOf, kkCompose, kkHas, kkPending, kkResolve, kkResetPick, kkNameKey, kkMatch, kkDupTo, kkKeepSecs, kkRedoPlan, kkSubjKey, kkJoinItems, kkItemHits, kkItemTail, SUB_BY_KEY, scanMemo, lintDB, exSentences, SUBJECTS, checksOf, buildText, supCands, ITEM_SUP, ITEM_BY_ID };', ctx);
 const A = ctx.API;
 
 let ng = 0, n = 0;
@@ -452,6 +452,53 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
     });
   });
   eq(bad, 0, `結びの一文は付かない（${cnt}通り）`);
+}
+
+
+/* 項目ごとの手立て（SN v1.33） */
+{
+  eq(A.lintDB().filter(x=>/手立て/.test(x)).join('\n'), '', '手立ての候補：lintDB の指摘なし');
+  const all = A.SUBJECTS.flatMap(s=>s.groups.flatMap(g=>g.items.map(it=>({ it, sub:s }))));
+  eq(all.filter(x=>!A.ITEM_SUP[x.it.id]).length, 0, '手立ての候補：全項目にある');
+  eq(A.supCands('ko7','solo').length, 0, 'supCands：一人では候補なし');
+  eq(A.supCands('ko7','verbal').includes('ふりがなを付けると、'), true, 'supCands：言葉かけ');
+  eq(A.supCands('ko7','together').includes('ふりがなを付けると、'), false, 'supCands：一緒にには言葉かけの候補を出さない');
+  eq(A.supCands('ta13','together').includes('教師が間に入ってつなぐと、'), true, 'supCands：b はどちらにも');
+  /* 全項目×全候補×（呼び方あり／なし）×（1文目／2文目）で、文が壊れない */
+  let bad = 0, cnt = 0; const badList = [];
+  const other = it => ({ it: it.sub.groups[0].items.find(x=>x.id !== it.it.id), lvl:'solo', sup:'' });
+  all.forEach(x=>['verbal','together'].forEach(lvl=>A.supCands(x.it.id, lvl).forEach(p=>{
+    [['', ''], ['太郎さん', '']].concat(x.sub.scene ? [['太郎さん','買い物'], ['','買い物']] : []).forEach(([name, scene])=>{
+      [true, false].forEach(first=>{
+        cnt++;
+        const me = { it:x.it, lvl, sup:p };
+        const list = first ? [me] : [other(x), me];
+        const t = A.buildText(list, { name, scene, subject:x.sub, variant:true, regenSeed:cnt % 4, join:true }).text;
+        const ok = !/undefined|、、|。。|、。/.test(t) && /。$/.test(t) && t.split(p).length === 2
+          && !/(言葉かけを受けて|教師と一緒に、)/.test(t.split('。').find(z=>z.includes(p.slice(0,-1))) .replace(p,''))
+          && (!first || !name || t.startsWith((scene ? '「' + scene + '」の学習で、' : '') + p + name + 'は、'))
+          && (!first || name || t.startsWith(scene ? '「' + scene + '」の学習では、' + p : p));
+        if(!ok){ bad++; if(badList.length < 5) badList.push(t); }
+      });
+    });
+  })));
+  eq(bad, 0, `手立て：全項目・全候補で文が壊れない（${cnt}通り）` + (badList.length ? '\n   ' + badList.join('\n   ') : ''));
+  /* 1文目の手立ては呼び方の前 */
+  const ko = A.SUB_BY_KEY.ko, it7 = ko.groups.flatMap(g=>g.items).find(i=>i.id==='ko7');
+  eq(A.buildText([{ it:it7, lvl:'verbal', sup:'ふりがなを付けると、' }], { name:'太郎さん', subject:ko, variant:false }).text,
+     'ふりがなを付けると、太郎さんは、教科書の文を声に出して読むことができました。', '手立て：1文目は呼び方の前');
+  /* 選ばなければ今までどおり */
+  eq(A.buildText([{ it:it7, lvl:'verbal', sup:'' }], { name:'太郎さん', subject:ko, variant:false }).text,
+     '太郎さんは、言葉かけを受けて、教科書の文を声に出して読むことができました。', '手立て：選ばなければふつうの言い方');
+  /* 支援の程度が変わる文：「また、」＋手立て */
+  const it2 = ko.groups.flatMap(g=>g.items).find(i=>i.id==='ko2');
+  eq(A.buildText([{ it:it2, lvl:'solo', sup:'' }, { it:it7, lvl:'verbal', sup:'ふりがなを付けると、' }], { name:'太郎さん', subject:ko, variant:false }).text,
+     '太郎さんは、教師や友達の話を最後まで聞くことができました。また、ふりがなを付けると、教科書の文を声に出して読むことができました。', '手立て：2文目は「また、」のあと');
+  /* 手立てを選んだ項目は2項目を1文にまとめない */
+  const sa = A.SUB_BY_KEY.sa, s1 = sa.groups[0].items[0], s2 = sa.groups[0].items[1];
+  const j0 = A.buildText([{ it:s1, lvl:'verbal', sup:'' }, { it:s2, lvl:'verbal', sup:'' }], { subject:sa, join:true, variant:false }).text;
+  const j1 = A.buildText([{ it:s1, lvl:'verbal', sup:'数える物を並べて示すと、' }, { it:s2, lvl:'verbal', sup:'' }], { subject:sa, join:true, variant:false }).text;
+  eq((j0.match(/。/g)||[]).length + '|' + (j1.match(/。/g)||[]).length, '1|2', '手立て：選んだ項目は1文にまとめない');
 }
 
 console.log(`${n - ng} / ${n} OK`);
