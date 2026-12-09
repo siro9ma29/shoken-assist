@@ -533,7 +533,7 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   const IT = id=>A.ITEM_BY_ID[id].it;
   const sub = k=>A.SUB_BY_KEY[k];
   const fx = A.SUBJECTS.flatMap(s=>s.groups.flatMap(g=>g.items.filter(i=>i.fixed).map(it=>({ it, s, g }))));
-  eq(fx.length, 204, 'fixed：204項目（自立活動25＋学習への取り組み44＋学校から135）');
+  eq(fx.length, 201, 'fixed：201項目（自立活動25＋学習への取り組み44＋学校から132）');
   eq(fx.filter(x=>x.s.key==='ji').length, 25, 'fixed：自立活動に25');
   eq(A.lintDB().join('\n'), '', 'fixed：lintDB の指摘なし');
   eq(fx.every(x=>x.it.id.replace(/^[a-z]+/,'') >= 101), true, 'fixed：IDは101番から（消した項目のIDを使い回さない）');
@@ -574,13 +574,15 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   const gk = A.SUB_BY_KEY['gk'];
   const cats = ['学校生活・環境への適応','基本的生活習慣・身辺自立','意思表出・コミュニケーション','友達との関わり・協働','情緒の安定・自己調整','学習への向き合い方・主体性','係活動・役割・責任感','行事・集団活動・新しい挑戦','健康・安全・自己管理'];
   eq(gk.groups.map(g=>g.cat).join('|'), ['一年の育ち', ...cats].join('|'), '総合所見：学校からの小見出し（もとの「一年の育ち」＋9）');
-  eq(gk.groups.slice(1).every(g=>g.items.length===15 && g.items.every(i=>i.fixed)), true, '総合所見：各15文・すべて fixed');
+  eq(gk.groups.slice(1).map(g=>g.items.length).join(), '15,15,15,15,15,15,13,14,15', '総合所見：各15文（係活動から2文・行事から1文を消した）');
+  eq(gk.groups.slice(1).every(g=>g.items.every(i=>i.fixed)), true, '総合所見：すべて fixed');
+  eq(['gk195','gk205','gk207'].some(id=>A.ITEM_BY_ID[id]), false, '総合所見：委員会・地域の清掃・文化祭の文は消した（SN v1.37）');
+  eq(/委員会|文化祭|地域の清掃/.test(gk.groups.slice(1).flatMap(g=>g.items.map(i=>i.fixed)).join()), false, '総合所見：委員会・文化祭・地域の清掃の語がない');
   eq(gk.groups[0].items.map(i=>i.id).join(), 'gk1,gk2,gk3,gk4,gk5,gk6', '総合所見：もとの6項目は残す');
   const ids = gk.groups.slice(1).flatMap(g=>g.items.map(i=>i.id));
-  eq(ids[0] + '〜' + ids[ids.length-1] + ':' + ids.length, 'gk101〜gk235:135', '総合所見：IDは gk101〜gk235');
+  eq(ids[0] + '〜' + ids[ids.length-1] + ':' + ids.length, 'gk101〜gk235:132', '総合所見：IDは gk101〜gk235');
   eq(IT('gk101').fixed, "新しい教室や担任に緊張する様子が見られましたが、朝の予定を一緒に確認することで安心して過ごせる時間が増え、現在は笑顔で一日の活動を始めています", '総合所見：文はWordのまま（1）');
   eq(IT('gk235').fixed, "緊急時に助けを求める相手や場所を確認し、困ったときの伝え方を練習することができました", '総合所見：文はWordのまま（135）');
-  eq(A.checksOf(IT('gk195').fixed).map(c=>c.label).join(), '委員会', '確かめる語：委員会の文');
   const t = A.buildText([{ it:IT('gk101'), lvl:'verbal' }, { it:IT('gk116'), lvl:'verbal' }], { name:'', join:true, subject:gk }).text;
   eq(t, IT('gk101').fixed + '。' + IT('gk116').fixed + '。', '総合所見：言葉かけでも文をそのまま並べる');
   const ids2 = (memo, keys)=>A.scanMemo(memo, keys).map(h=>h.id);

@@ -73,6 +73,11 @@
   details.cat>summary{list-style:none; cursor:pointer; padding:10px 12px; font-weight:700; font-size:13.5px;
     display:flex; justify-content:space-between; align-items:center; background:#faf9f5;}
   details.cat>summary::-webkit-details-marker{display:none;}
+  details.cat>summary::before{content:"▶"; font-size:11px; color:var(--accent); margin-right:8px; transition:transform .15s;}
+  details.cat[open]>summary::before{transform:rotate(90deg);}
+  details.cat>summary{justify-content:flex-start;}
+  details.cat>summary .count{margin-left:auto;}
+  .foldbar{display:flex; gap:12px; align-items:center; justify-content:flex-end; font-size:12.5px; color:var(--muted,#666); margin:4px 0 6px;}
   details.cat>summary .count{font-size:11px; color:var(--accent); font-weight:700;}
   .items{padding:6px 12px 12px;}
   .item{display:flex; gap:9px; padding:8px 0; border-top:1px dashed var(--line); align-items:center; justify-content:space-between; flex-wrap:wrap;}
@@ -1007,6 +1012,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     <p class="hint">「言葉かけ」「一緒に」を選ぶと、項目の下に「手立て」が出ます。行った手立て（例：ふりがなを付けると、）を選ぶと、その項目の文の頭に入ります。選ばなければ「言葉かけを受けて、」などのふつうの言い方になります。</p>
     <p class="hint">★を押すと、その項目を必ずこの欄の所見に入れます（最大3件）。★は選んだ項目にだけ出ます。</p>
   </details>
+  <div class="foldbar"><span>小見出し：</span><button type="button" class="linkbtn" onclick="foldAll(true)">すべて開く</button><button type="button" class="linkbtn" onclick="foldAll(false)">すべて閉じる</button></div>
   <div class="cats" id="cats"></div>
   <div class="meterbar" id="itemsMeter"></div>
   <details class="fold">
@@ -1275,9 +1281,10 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "SN v1.36";
+const APP_VERSION = "SN v1.37";
 const APP_DATE    = "2026-12-09";
 const APP_HISTORY = [
+  {v:"SN v1.37", d:"2026-12-09", note:"(1) 総合所見の文例から、勤務校に合わない3文（委員会活動・地域の清掃活動・文化祭）を消した（gk195・gk205・gk207。IDは使い回さない）。(2) 項目の画面の小見出しを折りたためるようにした。小見出しの左に▶（開くと▼）を付け、上に「すべて開く」「すべて閉じる」を置いた。項目が40以上の欄（自立活動・学校から）は、選んだ項目のある小見出しだけ開いて始める（ほかの欄は今までどおり全部開いて始める）。開いた／閉じたは欄ごとに覚える（画面を開いている間だけ）。"},
   {v:"SN v1.36", d:"2026-12-09", note:"しろさんの総合所見の文例（135文）を「学校から」の欄に登録した。Wordの9つの見出し（学校生活・環境への適応／基本的生活習慣・身辺自立／意思表出・コミュニケーション／友達との関わり・協働／情緒の安定・自己調整／学習への向き合い方・主体性／係活動・役割・責任感／行事・集団活動・新しい挑戦／健康・安全・自己管理）を小見出しにして、各15文。文はいただいた形のまま使う（SN v1.35 の fixed。支援の言い回し・手立て・2項目のまとめは付けない）。もとからある「一年の育ち」の6項目はそのまま残した。IDは gk101〜gk235。メモの読み取り用のキーワードも各項目に付けた。"},
   {v:"SN v1.35", d:"2026-12-09", note:"しろさんの特別支援学級の所見文例（30文）を登録した。文はいただいた形のまま使う（新しい項目の型 fixed：完成した1文。「言葉かけを受けて、」などの支援の言い回しや項目ごとの手立ては付けず、2項目を1文にまとめることもしない。どの支援の程度を選んでも同じ文）。(1) 自立活動：社会性・感情面・自立活動・生活面・コミュニケーション面・身体面・健康の25文を、6つの小見出し（健康の保持3・心理的な安定7・人間関係の形成5・環境の把握4・身体の動き1・コミュニケーション5）に足した。(2) 学習面の5文は、各教科等に小見出し「学習への取り組み」を作って入れた（国語・算数・生活・音楽・図画工作・体育・社会・理科・家庭・外国語活動・外国語・総合的な学習の時間・生活単元。道徳・自立活動・行動のようす・特別活動・学校からには入れない）。「計算や読み書き」の文は、国語は「文字の読み書き」、算数は「計算」に書き分けた。「書くことへの負担が大きい場面では」の文は書く活動の少ない音楽・図工・体育・外国語活動・外国語には入れず、「答えようとする」の文は音楽・図工・体育には入れなかった。生活単元は文頭に「「〇〇」の学習では、」が付くので、「では、」が重なる2文は入れなかった。(3) メモの読み取りでは、「学習への取り組み」は交流学級の項目と同じく、文に教科名があるとき（または欄を1つだけ指定したとき）だけ候補にする。(4) 「〇〇」が入った文は、文章の画面で書き換えを知らせる（確かめる語に追加）。"},
   {v:"SN v1.34", d:"2026-12-09", note:"メモの読み取り（キーワードで項目を探す）を、実物の個別の指導計画（10人分）の評価の文で確かめて直した。(1) 照合の前に表記をそろえる：全角／半角（「１０」「10」）、「すらすらと読む」のような繰り返しの言葉のあとの「と」、「声掛け／声かけ」「分かる／わかる」「友達／友だち」「関わ／かかわ」などの書き分け（キーワードの側に両方の形を用意する。memoNorm・KW_SPELL・kwForms）。(2) 当たっても同じ文にこの語があれば候補にしない語を足した（KW_NOT。「具体物を用いずに」は「具体物を使って計算を考える」にしない、鍵盤ハーモニカの指遣いはリコーダーにしない など）。(3) 広すぎて別の項目に当たっていた語を直した（「できた」→できた喜びを分かち合う、「受け」→ボールを受ける、「用具を」→用具の片付け、「発言」→学んだことを生活に生かす）。(4) 計画の書き方に合わせて語を足した（踊り・前転・団体種目・英語であいさつ・英語で伝える・聞いて理解・身体表現・手本を見る・登下校 など）。(5) 交流学級・集団での学習の項目は、欄を1つだけ指定して読むとき（どの教科の文か分かっているとき）は教科名がなくても候補にする。計画の文1文ごとに、その教科の欄だけで照らしたとき、合う項目が出た文は118→147（合う項目がある149文のうち）、外れの候補は21→4件になった（足した語はこの計画から取ったので、ほかの計画では下がる見込み）。"},
@@ -2672,7 +2679,6 @@ const SUBJECTS = [
       {id:"gk192", txt:"清掃当番で進んで掃除する", act:"清掃当番で進んで掃除する", fixed:"清掃当番では、自分の担当場所が終わった後も、汚れている場所を見つけて進んで掃除する姿が見られました"},
       {id:"gk193", txt:"給食当番で丁寧に配膳する", act:"給食当番で丁寧に配膳する", fixed:"給食当番では、食器を安全に運び、友達の分まで確かめながら丁寧に配膳することができました"},
       {id:"gk194", txt:"係の仕事に決めた日に取り掛かる", act:"係の仕事に決めた日に取り掛かる", fixed:"学級の係活動では、忘れないよう予定表に記入し、決められた日に自分から仕事へ取り掛かりました"},
-      {id:"gk195", txt:"委員会で任された役割を果たす", act:"委員会で任された役割を果たす", fixed:"委員会活動では、上級生や友達の意見を聞きながら、自分に任された役割を最後まで果たしました"},
       {id:"gk196", txt:"校内放送で落ち着いて原稿を読む", act:"校内放送で落ち着いて原稿を読む", fixed:"校内放送では、聞く人を意識して速さや声の大きさを調整し、落ち着いて原稿を読むことができました"},
       {id:"gk197", txt:"植物の世話を続けて変化を伝える", act:"植物の世話を続けて変化を伝える", fixed:"植物の世話では、土の状態を確かめながら水やりを続け、変化に気付いて教師へ報告していました"},
       {id:"gk198", txt:"行事の準備で掲示物や道具を作る", act:"行事の準備で掲示物や道具を作る", fixed:"行事の準備では、掲示物や道具を丁寧に作り、完成まで継続して取り組むことができました"},
@@ -2682,11 +2688,9 @@ const SUBJECTS = [
       {id:"gk202", txt:"指示を待たずに教室を整える", act:"指示を待たずに教室を整える", fixed:"教室のごみや乱れている物に気付くと、指示を待たずに整えようとする姿が増えました"},
       {id:"gk203", txt:"仕事の終わりを報告する", act:"仕事の終わりを報告する", fixed:"仕事が終わった際には、「終わりました」と報告し、確認を受けてから次の活動へ移る習慣が付きました"},
       {id:"gk204", txt:"次にすることを尋ねて役割を見つける", act:"次にすることを尋ねて役割を見つける", fixed:"任された作業が終わると、「次にすることはありますか」と尋ね、自分から役割を見つけようとしていました"},
-      {id:"gk205", txt:"地域の清掃活動で協力する", act:"地域の清掃活動で協力する", fixed:"地域の清掃活動では、周囲の人と協力して作業し、感謝の言葉を受ける喜びを感じることができました"},
     ]},
     {cat:"行事・集団活動・新しい挑戦", items:[
       {id:"gk206", txt:"運動会に立ち位置を確かめて参加する", act:"運動会に立ち位置を確かめて参加する", fixed:"運動会では、練習の流れを覚え、自分の立ち位置や出番を確認しながら最後まで参加することができました"},
-      {id:"gk207", txt:"文化祭で作品を完成させ紹介する", act:"文化祭で作品を完成させ紹介する", fixed:"文化祭では、得意な制作活動を生かして展示物を完成させ、来場者に自分の作品を紹介しました"},
       {id:"gk208", txt:"校外学習で約束を守って行動する", act:"校外学習で約束を守って行動する", fixed:"校外学習では、行程表を確認しながら集団と一緒に行動し、公共の場での約束を守ることができました"},
       {id:"gk209", txt:"宿泊学習で友達と協力して生活する", act:"宿泊学習で友達と協力して生活する", fixed:"宿泊学習では、普段と異なる環境の中でも、必要な物を確認し、友達と協力して生活することができました"},
       {id:"gk210", txt:"全校集会に集団の一員として参加する", act:"全校集会に集団の一員として参加する", fixed:"全校集会では、発表者の話に注目し、拍手や返事で参加するなど、集団の一員として過ごすことができました"},
@@ -3509,7 +3513,6 @@ const KW = {
   gk192:["清掃当番", "掃除当番", "汚れている場所"],
   gk193:["給食当番", "配膳", "食器を安全に"],
   gk194:["係活動", "係の仕事", "決められた日"],
-  gk195:["委員会"],
   gk196:["放送", "原稿", "アナウンス"],
   gk197:["植物", "水やり", "土の状態"],
   gk198:["行事の準備", "掲示物", "道具を丁寧に作"],
@@ -3519,9 +3522,7 @@ const KW = {
   gk202:["ごみ", "乱れている物", "指示を待たず"],
   gk203:["終わりました", "報告して", "確認を受け"],
   gk204:["次にすることはありますか", "役割を見つけ", "次にすること"],
-  gk205:["地域の清掃", "地域の清掃活動", "感謝の言葉"],
   gk206:["運動会", "立ち位置", "出番"],
-  gk207:["文化祭", "学習発表会", "展示物"],
   gk208:["校外学習", "行程表", "公共の場"],
   gk209:["宿泊学習", "宿泊", "普段と異なる環境"],
   gk210:["全校集会", "発表者", "集団の一員"],
@@ -3852,12 +3853,27 @@ function buildTabs(){
   });
 }
 
+/* 小見出しの折りたたみ（SN v1.37） */
+const FOLD_MANY = 40;          // 項目がこの数以上の欄（自立活動・学校から）は、閉じて始める
+const catFold = {};            // 欄 → { 小見出し → 開いているか }
+function foldAll(open){
+  const sub = curSub(), fold = catFold[sub.key] || (catFold[sub.key] = {});
+  document.querySelectorAll('#cats details.cat').forEach(d=>{ d.open = open; });
+  sub.groups.forEach(g=>{ fold[g.cat] = open; });
+}
+
 function buildItems(){
   const catsEl = document.getElementById('cats');
   catsEl.innerHTML = "";
   const sub = curSub(), st = cur();
+  // 小見出しの開き具合（SN v1.37）。項目の多い欄は、選んだ項目のある小見出しだけ開いて始める。
+  // 開いた／閉じたは欄ごとに覚える（画面を開いている間だけ）
+  const fold = catFold[sub.key] || (catFold[sub.key] = {});
+  const many = sub.groups.reduce((a,g)=>a + g.items.length, 0) >= FOLD_MANY;
   sub.groups.forEach(group=>{
-    const d = document.createElement('details'); d.className='cat'; d.open=true;
+    const d = document.createElement('details'); d.className='cat';
+    d.open = group.cat in fold ? fold[group.cat] : (!many || group.items.some(i=>st.sel.has(i.id)));
+    d.addEventListener('toggle', ()=>{ fold[group.cat] = d.open; });
     const n = group.items.length;
     d.innerHTML = `<summary>${group.cat}<span class="count" data-cat="${group.cat}">0/${n}</span></summary>`;
     // この小見出しの文例を見る（SN v1.19）
