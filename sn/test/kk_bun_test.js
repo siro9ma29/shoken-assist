@@ -8,7 +8,7 @@ const core = html.slice(html.indexOf('/* ===TEXT-CORE-START==='), html.indexOf('
 const kkStart = html.indexOf('   個別の指導計画（様式3-1 .xlsx）の読み取り');
 const kk = html.slice(html.lastIndexOf('/* ====', kkStart), html.indexOf('</script>', kkStart));
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(core + '\n' + kk + '\nthis.API = { kkPutPhrase, kkSplit, kkKind, kkPart, kkPolite, kkFix, kkSentsOf, kkCompose, kkHas, kkPending, kkResolve, kkResetPick, kkNameKey, kkMatch, kkDupTo, kkKeepSecs, kkRedoPlan, kkSubjKey, kkJoinItems, kkItemHits, kkItemTail, SUB_BY_KEY, scanMemo, lintDB, exSentences, SUBJECTS, checksOf, buildText, supCands, ITEM_SUP, ITEM_BY_ID };', ctx);
+vm.runInContext(core + '\n' + kk + '\nthis.API = { kkPutPhrase, kkSplit, kkKind, kkPart, kkPolite, kkFix, kkSentsOf, kkCompose, kkHas, kkPending, kkResolve, kkResetPick, kkNameKey, kkMatch, kkDupTo, kkKeepSecs, kkRedoPlan, kkSubjKey, kkJoinItems, kkItemHits, kkItemTail, SUB_BY_KEY, scanMemo, lintDB, exSentences, SUBJECTS, checksOf, buildText, supCands, ITEM_SUP, ITEM_BY_ID, ENDINGS_BY, FIXED_END, fixedFor, toIkou, END_ORDER };', ctx);
 const A = ctx.API;
 
 let ng = 0, n = 0;
@@ -588,6 +588,65 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   const ids2 = (memo, keys)=>A.scanMemo(memo, keys).map(h=>h.id);
   eq(ids2('避難訓練では落ち着いて避難できた。', ['gk']).includes('gk216'), true, 'メモ：避難訓練→学校から');
   eq(ids2('給食当番で丁寧に配膳した。', ['gk']).includes('gk193'), true, 'メモ：給食当番→学校から');
+}
+
+/* 文末の3段階（SN v1.38）：できました／できつつあります／やろうとしました */
+{
+  const IT = id=>A.ITEM_BY_ID[id].it;
+  const sub = k=>A.SUB_BY_KEY[k];
+  // 意向形
+  [['書く','書こう'],['話す','話そう'],['読む','読もう'],['伝える','伝えよう'],['参加する','参加しよう'],['取り組む','取り組もう'],
+   ['楽しむ','楽しもう'],['選ぶ','選ぼう'],['待つ','待とう'],['使う','使おう'],['移る','移ろう'],['かかわる','かかわろう'],['見る','見よう'],
+   ['応じる','応じよう'],['関心をもつ','関心をもとう'],['気付く','気付こう'],['泳ぐ','泳ごう']].forEach(([a,b])=>eq(A.toIkou(a), b, `意向形：${a}`));
+  // すべての項目（act）で、どの段階・どの言い回しでも文になる（ます／ました で終わり、意向形が残らない）
+  let bad = [];
+  A.SUBJECTS.forEach(s=>s.groups.forEach(g=>g.items.forEach(it=>{
+    if(it.fixed || it.inner) return;
+    A.END_ORDER.forEach(e=>A.ENDINGS_BY[e].forEach(f=>{
+      const t = f(it.act);
+      if(!/(ます|ました)。$/.test(t) || (e==='try' && !/[おこごそとのぼもろよ]うと/.test(t))) bad.push(it.id+':'+t);
+    }));
+  })));
+  eq(bad.join(' / '), '', '文末：すべての項目で3段階の文になる');
+  // 1項目の文
+  const one = (id, end, seed)=>A.buildText([{ it:IT(id), lvl:'solo', end }], { name:'', join:true, variant:true, regenSeed:seed||0, subject:sub(id.replace(/\d+$/,'')) }).text;
+  eq(one('ko2','done'), '教師や友達の話を最後まで聞くことができました。', '文末：できた');
+  eq(one('ko2','nearly'), '教師や友達の話を最後まで聞くことができつつあります。', '文末：できつつある');
+  eq(one('ko2','try'), '教師や友達の話を最後まで聞こうとしました。', '文末：やろうとした');
+  eq(one('ko2','try',1), '教師や友達の話を最後まで聞こうとする姿が見られました。', '文末：やろうとした（別の言い回し）');
+  eq(one('ko2','try',2), '教師や友達の話を最後まで聞こうと頑張りました。', '文末：やろうとした（3つ目）');
+  eq(one('ko5','try',2), '絵本や物語の読み聞かせを楽しんで聞こうと頑張りました。', '文末：「聞く」は頑張りましたでよい');
+  eq(one('ko23','try',2), '大勢の友達と一緒に活動を楽しもうとしました。', '文末：「楽しむ」に「頑張りました」を付けない（次の言い回しへ）');
+  eq(one('ko2', undefined), one('ko2','done'), '文末：選んでいなければ「できた」');
+  // 段階の違う2項目は1文にまとめない／同じなら今までどおり
+  const two = (e1, e2)=>A.buildText([{ it:IT('ko1'), lvl:'solo', end:e1 }, { it:IT('ko2'), lvl:'solo', end:e2 }], { name:'', join:true, subject:sub('ko') }).text;
+  eq((two('done','done').match(/。/g)||[]).length, 1, '文末：同じ段階は1文にまとめる');
+  eq((two('done','try').match(/。/g)||[]).length, 2, '文末：段階が違えば2文');
+  eq(two('try','done').indexOf('ことができました') < two('try','done').indexOf('しようと'), true, '文末：できた → やろうとした の順に並べる');
+  // 同じ終わり方が続かない
+  const t3 = A.buildText([{ it:IT('ko2'), lvl:'solo', end:'done' }, { it:IT('ko7'), lvl:'solo', end:'try' }], { name:'', join:false, variant:true, regenSeed:1, subject:sub('ko') }).text;
+  const tails = t3.split('。').filter(Boolean).map(x=>x.slice(-6));
+  eq(tails[0] !== tails[1], true, '文末：前の文と同じ終わり方を続けない：' + t3);
+  // 用意した文（fixed）：できたはそのまま／合わないときだけ直す
+  eq(one('gk235','done'), IT('gk235').fixed + '。', '用意した文：できたはそのまま');
+  eq(one('gk235','nearly'), '緊急時に助けを求める相手や場所を確認し、困ったときの伝え方を練習することができるようになってきました。', '用意した文：できつつある');
+  eq(one('gk235','try'), '緊急時に助けを求める相手や場所を確認し、困ったときの伝え方を練習しようとしました。', '用意した文：やろうとした');
+  eq(one('gk180','nearly'), IT('gk180').fixed + '。', '用意した文：もとから「しようとする姿が増えました」はそのまま');
+  eq(one('gk164','nearly'), IT('gk164').fixed + '。', '用意した文：もとから「場面が増えました」はできつつあるでそのまま');
+  eq(one('gk164','try'), '勝敗のある活動で負けたときにも、結果を受け止め、相手に拍手を送ろうとする場面が増えました。', '用意した文：やろうとしたでは直す');
+  // 用意した文の表：原文がすべて今の文例にある／直した文は「ます・ました」で終わる／やろうとしたは「〜うと」を含む
+  const all = new Set();
+  A.SUBJECTS.forEach(s=>s.groups.forEach(g=>g.items.forEach(it=>{ if(it.fixed) all.add(it.fixed); (it.inner||[]).forEach(x=>all.add(x)); })));
+  const orphan = Object.keys(A.FIXED_END).filter(k=>!all.has(k));
+  eq(orphan.join(' / '), '', '用意した文の表：原文がすべて文例にある');
+  const badF = Object.entries(A.FIXED_END).filter(([k,[n,t]])=>(n && !/(ます|ました)$/.test(n)) || (t && (!/(ます|ました)$/.test(t) || !/うと/.test(t))));
+  eq(badF.map(x=>x[0]).join(' / '), '', '用意した文の表：直した文の形');
+  // 「できた」の文（〜ことができました など）で、できつつある・やろうとしたの直しがない文が残っていない
+  const doneLike = [...all].filter(x=>/(ことができました|ようになりました|できました|ました)$/.test(x) && !/うと(する|して|意識)/.test(x.split('、').pop()) && !/(増えました|てきました|高まりました)$/.test(x));
+  eq(doneLike.filter(x=>!A.FIXED_END[x] || !A.FIXED_END[x][0] || !A.FIXED_END[x][1]).join(' / '), '', '用意した文：できた形の文はすべて直した文がある');
+  // 道徳（inner）
+  eq(A.fixedFor('友達や教師の言葉から、自分のよいところに気付きました', 'nearly'), '友達や教師の言葉から、自分のよいところに気付きつつあります', '道徳：できつつある');
+  eq(A.fixedFor('友達に優しく接しようとする気持ちが高まってきました', 'try'), '友達に優しく接しようとする気持ちが高まってきました', '道徳：もとから「しようとする気持ち」はそのまま');
 }
 
 console.log(`${n - ng} / ${n} OK`);
