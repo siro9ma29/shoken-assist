@@ -8,7 +8,7 @@ const core = html.slice(html.indexOf('/* ===TEXT-CORE-START==='), html.indexOf('
 const kkStart = html.indexOf('   個別の指導計画（様式3-1 .xlsx）の読み取り');
 const kk = html.slice(html.lastIndexOf('/* ====', kkStart), html.indexOf('</script>', kkStart));
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(core + '\n' + kk + '\nthis.API = { kkPutPhrase, kkSplit, kkKind, kkPart, kkPolite, kkFix, kkSentsOf, kkCompose, kkHas, kkPending, kkResolve, kkResetPick, kkNameKey, kkMatch, kkDupTo, kkKeepSecs, kkRedoPlan, kkSubjKey, kkJoinItems, kkItemHits, kkItemTail, SUB_BY_KEY, scanMemo, lintDB, exSentences, SUBJECTS, checksOf, buildText, supCands, ITEM_SUP, ITEM_BY_ID, ENDINGS_BY, FIXED_END, fixedFor, toIkou, END_ORDER };', ctx);
+vm.runInContext(core + '\n' + kk + '\nthis.API = { kkPutPhrase, kkSplit, kkKind, kkPart, kkPolite, kkFix, kkSentsOf, kkCompose, kkHas, kkPending, kkResolve, kkResetPick, kkNameKey, kkMatch, kkDupTo, kkKeepSecs, kkRedoPlan, kkSubjKey, kkJoinItems, kkItemHits, kkItemTail, SUB_BY_KEY, scanMemo, lintDB, exSentences, SUBJECTS, checksOf, buildText, supCands, ITEM_SUP, ITEM_BY_ID, ENDINGS_BY, FIXED_END, fixedFor, toIkou, END_ORDER, lintText, KW };', ctx);
 const A = ctx.API;
 
 let ng = 0, n = 0;
@@ -363,6 +363,7 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   // 道徳：すべて inner を持ち、「できました」「姿が見られました」で終わらない
   let bad = 0, cnt = 0;
   A.SUB_BY_KEY.do.groups.forEach(g=>g.items.forEach(it=>{
+    if(it.fixed) return;   // SN v1.41：しろさんの段階別の文例（fixed）は下で別に確かめる
     if(!it.inner || it.inner.length < 2) { bad++; return; }
     ['solo','verbal','together'].forEach(lvl=>[0,1,2,3].forEach(seed=>{
       cnt++;
@@ -533,8 +534,8 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   const IT = id=>A.ITEM_BY_ID[id].it;
   const sub = k=>A.SUB_BY_KEY[k];
   const fx = A.SUBJECTS.flatMap(s=>s.groups.flatMap(g=>g.items.filter(i=>i.fixed).map(it=>({ it, s, g }))));
-  eq(fx.length, 201, 'fixed：201項目（自立活動25＋学習への取り組み44＋学校から132）');
-  eq(fx.filter(x=>x.s.key==='ji').length, 25, 'fixed：自立活動に25');
+  eq(fx.length, 240, 'fixed：240項目（自立活動25＋学習への取り組み44＋学校から132＋段階別の文例39）');
+  eq(fx.filter(x=>x.s.key==='ji').length, 28, 'fixed：自立活動に28（25＋段階別の文例3）');
   eq(A.lintDB().join('\n'), '', 'fixed：lintDB の指摘なし');
   eq(fx.every(x=>x.it.id.replace(/^[a-z]+/,'') >= 101), true, 'fixed：IDは101番から（消した項目のIDを使い回さない）');
   eq(fx.filter(x=>A.supCands(x.it.id,'verbal').length || A.supCands(x.it.id,'together').length).length, 0, 'fixed：手立ての候補は出ない');
@@ -573,13 +574,13 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   const IT = id=>A.ITEM_BY_ID[id].it;
   const gk = A.SUB_BY_KEY['gk'];
   const cats = ['学校生活・環境への適応','基本的生活習慣・身辺自立','意思表出・コミュニケーション','友達との関わり・協働','情緒の安定・自己調整','学習への向き合い方・主体性','係活動・役割・責任感','行事・集団活動・新しい挑戦','健康・安全・自己管理'];
-  eq(gk.groups.map(g=>g.cat).join('|'), ['一年の育ち', ...cats].join('|'), '総合所見：学校からの小見出し（もとの「一年の育ち」＋9）');
-  eq(gk.groups.slice(1).map(g=>g.items.length).join(), '15,15,15,15,15,15,13,14,15', '総合所見：各15文（係活動から2文・行事から1文を消した）');
+  eq(gk.groups.map(g=>g.cat).join('|'), ['一年の育ち', ...cats, '段階別の文例'].join('|'), '総合所見：学校からの小見出し（もとの「一年の育ち」＋9＋段階別の文例）');
+  eq(gk.groups.slice(1, 10).map(g=>g.items.length).join(), '15,15,15,15,15,15,13,14,15', '総合所見：各15文（係活動から2文・行事から1文を消した）');
   eq(gk.groups.slice(1).every(g=>g.items.every(i=>i.fixed)), true, '総合所見：すべて fixed');
   eq(['gk195','gk205','gk207'].some(id=>A.ITEM_BY_ID[id]), false, '総合所見：委員会・地域の清掃・文化祭の文は消した（SN v1.37）');
   eq(/委員会|文化祭|地域の清掃/.test(gk.groups.slice(1).flatMap(g=>g.items.map(i=>i.fixed)).join()), false, '総合所見：委員会・文化祭・地域の清掃の語がない');
   eq(gk.groups[0].items.map(i=>i.id).join(), 'gk1,gk2,gk3,gk4,gk5,gk6', '総合所見：もとの6項目は残す');
-  const ids = gk.groups.slice(1).flatMap(g=>g.items.map(i=>i.id));
+  const ids = gk.groups.slice(1, 10).flatMap(g=>g.items.map(i=>i.id));
   eq(ids[0] + '〜' + ids[ids.length-1] + ':' + ids.length, 'gk101〜gk235:132', '総合所見：IDは gk101〜gk235');
   eq(IT('gk101').fixed, "新しい教室や担任に緊張する様子が見られましたが、朝の予定を一緒に確認することで安心して過ごせる時間が増え、現在は笑顔で一日の活動を始めています", '総合所見：文はWordのまま（1）');
   eq(IT('gk235').fixed, "緊急時に助けを求める相手や場所を確認し、困ったときの伝え方を練習することができました", '総合所見：文はWordのまま（135）');
@@ -670,6 +671,32 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   ['ていねいに見たがる様子があり、絵を見ることができた', 'ていねいに見たがる様子があり、絵を見ることができました。'],
 ].forEach(([a,b])=>eq(A.kkPolite(a), b, `敬体（文の途中）：${a}`));
 eq(/(?<!まし|でし)[たるいだ](が|けれど|けど)、/.test(A.kkSentsOf({ ev:'運動が好きだが、毎日元気に走った。絵を描くのは得意だが、色ぬりも丁寧にできた。' }, 0, '').map(x=>x.text).join('')), false, '敬体（文の途中）：組み立てた文に常体の「〜が、」が残らない');
+
+/* SN v1.41：しろさんの所見文サンプル（13の欄×3段階）を小見出し「段階別の文例」に登録 */
+{
+  const keys = ['ko','sa','on','zu','ta','do','ga','so','ji','se','tk','gy','gk'];
+  const G = k=>A.SUB_BY_KEY[k].groups.find(g=>g.cat==='段階別の文例');
+  eq(keys.filter(k=>!G(k) || G(k).items.length!==3).join(), '', '段階別：13の欄に3項目ずつ');
+  eq(['sh','ri','kt','gg','sk'].filter(k=>G(k)).join(), '', '段階別：社会・理科・家庭・外国語・生活には入れない');
+  const its = keys.flatMap(k=>G(k).items);
+  eq(its.filter(i=>!i.fixed).map(i=>i.id).join(), '', '段階別：すべて fixed');
+  eq(keys.filter(k=>G(k).items.map(i=>i.txt.slice(0,4)).join()!=='【基礎】,【定着】,【応用】').join(), '', '段階別：基礎→定着→応用の順');
+  eq(keys.filter(k=>{ const gs=A.SUB_BY_KEY[k].groups; const i=gs.findIndex(g=>g.cat==='段階別の文例'); return gs[i+1] && gs[i+1].cat!=='交流学級・集団での学習'; }).join(), '', '段階別：交流学級の小見出しの前（なければ最後）');
+  eq(its.filter(i=>/気づ|嬉し|挨拶|真似|活か|叩|素敵|足し算|引き算|感情カード|視覚|1対1|一つひとつ|光りました/.test(i.fixed + i.txt + i.act)).map(i=>i.id).join(), '', '段階別：ほかの文例と表記をそろえた');
+  eq(its.filter(i=>!/(ました|ます)$/.test(i.fixed)).map(i=>i.id).join(), '', '段階別：文は「ました」「ます」で終わる');
+  eq(its.filter(i=>A.lintText(i.fixed).length).map(i=>i.id).join(), '', '段階別：避けたい表現がない');
+  eq(its.filter(i=>!A.KW[i.id] || !A.KW[i.id].length).map(i=>i.id).join(), '', '段階別：キーワードがある');
+  eq(G('do').items.filter(i=>/できました|姿が見られました/.test(i.fixed) || !/(気付きました|深めました)$/.test(i.fixed)).map(i=>i.id).join(), '', '段階別：道徳は心の変化で終わる');
+  eq(G('do').items.filter(i=>{ const e=A.FIXED_END[i.fixed]; return !e || !/ようになってきました$/.test(e[0]) || !/しようとしていました$|ようとしていました$/.test(e[1]); }).map(i=>i.id).join(), '', '段階別：道徳の文末の段階');
+  eq(G('se').items.filter(i=>/^[^、]*では、/.test(i.fixed)).map(i=>i.id).join(), '', '段階別：生活単元の文は「〜では、」で始まらない');
+  eq(/季節の遊び|野菜の栽培/.test(G('se').items.map(i=>i.fixed).join()), false, '段階別：生活単元は単元名と重なる活動名を外した');
+  eq(A.ITEM_BY_ID['ko106'].it.fixed, '絵カードや実物を見ながら、物の名前や簡単な言葉に関心をもち、教師と一緒に楽しくやり取りや発音に取り組めました', '段階別：直す所のない文はサンプルのまま');
+  const t = A.buildText([{ it:A.ITEM_BY_ID['se104'].it, lvl:'verbal' }], { subject:A.SUB_BY_KEY.se, variant:true, regenSeed:0, name:'', scene:'お店屋さんへ行こう' }).text;
+  eq(t, '「お店屋さんへ行こう」の学習では、手順表を確認しながら、自分の役割に責任をもって最後までやり遂げることができました。', '段階別：生活単元の単元名＋文（支援の言い回しは付かない）');
+  const t2 = A.buildText([{ it:A.ITEM_BY_ID['ta104'].it, lvl:'solo', end:'try' }], { subject:A.SUB_BY_KEY.ta, variant:true, regenSeed:0, name:'', scene:'' }).text;
+  eq(t2, '手本の動きや目標の回数を手がかりに練習を積み重ね、体のバランス感覚や体力を高めようとしています。', '段階別：文末「やろうとした」');
+  eq(A.ITEM_BY_ID['gk238'].it.fixed.endsWith('今後も支援していきます'), true, '段階別：総合所見の応用はどの段階でも同じ文');
+}
 
 console.log(`${n - ng} / ${n} OK`);
 process.exit(ng ? 1 : 0);
