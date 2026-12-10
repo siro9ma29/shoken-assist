@@ -475,10 +475,11 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
         const me = { it:x.it, lvl, sup:p };
         const list = first ? [me] : [other(x), me];
         const t = A.buildText(list, { name, scene, subject:x.sub, variant:true, regenSeed:cnt % 4, join:true }).text;
+        const lead = (x.it.fixed || x.it.inner) ? '' : (A.ITEM_BY_ID[x.it.id].lead || '');   // 小見出しの書き出し（SN v1.43）
         const ok = !/undefined|、、|。。|、。/.test(t) && /。$/.test(t) && t.split(p).length === 2
           && !/(言葉かけを受けて|教師と一緒に、)/.test(t.split('。').find(z=>z.includes(p.slice(0,-1))) .replace(p,''))
-          && (!first || !name || t.startsWith((scene ? '「' + scene + '」の学習で、' : '') + p + name + 'は、'))
-          && (!first || name || t.startsWith(scene ? '「' + scene + '」の学習では、' + p : p));
+          && (!first || !name || t.startsWith((scene ? '「' + scene + '」の学習で、' : '') + lead + p + name + 'は、'))
+          && (!first || name || t.startsWith(scene ? '「' + scene + '」の学習では、' + lead + p : lead + p));
         if(!ok){ bad++; if(badList.length < 5) badList.push(t); }
       });
     });
@@ -621,7 +622,7 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   eq(one('ko2','try',1), '教師や友達の話を最後まで聞こうとする姿が見られました。', '文末：やろうとした（別の言い回し）');
   eq(one('ko2','try',2), '教師や友達の話を最後まで聞こうと頑張りました。', '文末：やろうとした（3つ目）');
   eq(one('ko5','try',2), '絵本や物語の読み聞かせを楽しんで聞こうと頑張りました。', '文末：「聞く」は頑張りましたでよい');
-  eq(one('ko23','try',2), '大勢の友達と一緒に活動を楽しもうとしました。', '文末：「楽しむ」に「頑張りました」を付けない（次の言い回しへ）');
+  eq(one('ko23','try',2), '交流学級での学習では、大勢の友達と一緒に活動を楽しもうとしました。', '文末：「楽しむ」に「頑張りました」を付けない（次の言い回しへ）');
   eq(one('ko2', undefined), one('ko2','done'), '文末：選んでいなければ「できた」');
   // 段階の違う2項目は1文にまとめない／同じなら今までどおり
   const two = (e1, e2)=>A.buildText([{ it:IT('ko1'), lvl:'solo', end:e1 }, { it:IT('ko2'), lvl:'solo', end:e2 }], { name:'', join:true, subject:sub('ko') }).text;
@@ -712,7 +713,7 @@ eq(/(?<!まし|でし)[たるいだ](が|けれど|けど)、/.test(A.kkSentsOf(
   eq(has('交流学年の学習に参加した。', 'ta', 'ta18'), true, 'v1.42：交流学年→大勢の友達と');
   eq(has('小さい順に並べることができた。', 'sa', 'sa12'), true, 'v1.42：順に並べる→数の大きさを比べる');
   eq(has('色を見て色名を答えた。', 'sa', 'sa16'), true, 'v1.42：色名→色や形を見分ける');
-  eq(has('紙をちぎって季節の飾りを作った。', 'se', 'se7'), true, 'v1.42：飾りづくり→制作');
+  eq(has('紙をちぎって季節の飾りを作った。', 'se', 'se23'), true, 'v1.42→v1.43：飾りづくり→手指を使って作品をつくる');
   eq(has('線をなぞる練習で運筆が上手になった。', 'ji', 'ji12'), true, 'v1.42：運筆→手指を使った作業');
   eq(has('朝の会の司会を務めた。', 'gy', 'gy8'), true, 'v1.42：司会→当番や係');
   eq(has('自分で決めた量を完食した。', 'gy', 'gy5'), true, 'v1.42：完食→身の回りのこと');
@@ -726,6 +727,28 @@ eq(/(?<!まし|でし)[たるいだ](が|けれど|けど)、/.test(A.kkSentsOf(
   eq(has('健康観察係の仕事をした。', 'gy', 'gy14'), false, 'v1.42 除外：健康観察係は健康の項目にしない');
   eq(has('一生懸命働く大切さを考えた。', 'do', 'do9'), false, 'v1.42 除外：「一生懸命」は命の項目にしない');
   eq(has('物の名称の学習に苦手意識があった。', 'gk', 'gk214'), false, 'v1.42 除外：言葉の学習の苦手意識は運動の項目にしない');
+}
+
+/* SN v1.43：指導要録で足りなかった4項目、自立活動の区分名・交流学級の書き出し */
+{
+  const IT = id=>A.ITEM_BY_ID[id].it;
+  const one = (list, opt)=>A.buildText(list.map(([id, lvl='solo', end='done', sup=''])=>({ it:IT(id), lvl, end, sup })),
+    Object.assign({ name:'', scene:'', subject:A.ITEM_BY_ID[list[0][0]].sub, variant:false, join:true }, opt||{})).text;
+  eq(['ji129','se23','se24','gy18'].map(id=>A.ITEM_BY_ID[id] && A.ITEM_BY_ID[id].cat).join(), '環境の把握,生活に生かす,生活に生かす,生活のしかた', 'v1.43：4項目の小見出し');
+  eq(['ji129','se23','se24','gy18'].every(id=>!IT(id).fixed && A.ITEM_SUP[id] && A.ITEM_SUP[id].some(([p])=>/ながらであれば、$/.test(p))), true, 'v1.43：4項目に「〜ながらであれば、」の手立て');
+  eq(one([['ji129']]), '「環境の把握」の学習では、カレンダーを見て、日付や曜日を確かめることができました。', 'v1.43：自立活動は区分名から');
+  eq(one([['ji9'],['ji129']]).split('「環境の把握」の学習では、').length, 2, 'v1.43：区分名は同じ区分の最初の文だけ');
+  eq(/^「健康の保持」の学習では、/.test(one([['ji1'],['ji129','verbal']])) && one([['ji1'],['ji129','verbal']]).includes('また、「環境の把握」の学習では、'), true, 'v1.43：区分が変われば区分名を付け直す（「また、」のあと）');
+  eq(one([['ji104']]), IT('ji104').fixed + '。', 'v1.43：しろさんの文例（fixed）には区分名を付けない');
+  eq(one([['ta18']]), '交流学級での学習では、大勢の友達と一緒に活動を楽しむことができました。', 'v1.43：交流学級の書き出し');
+  eq(/^交流学級での学習では、/.test(one([['do17']])), false, 'v1.43：道徳（inner）には交流学級の書き出しを付けない');
+  eq(one([['ta4'],['ta2']]).includes('学習では、'), false, 'v1.43：ほかの小見出しには付けない');
+  eq(one([['ji129','verbal','done','一つずつ指でたどりながらであれば、']]), '「環境の把握」の学習では、一つずつ指でたどりながらであれば、カレンダーを見て、日付や曜日を確かめることができました。', 'v1.43：区分名→手立て→文');
+  const has = (memo, k, id)=>A.scanMemo(memo, [k]).some(h=>h.id === id);
+  eq(has('カレンダーを見て曜日を答えた。', 'ji', 'ji129'), true, 'v1.43 メモ：カレンダー・曜日');
+  eq(has('折り紙をちぎって貼り、作品を仕上げた。', 'se', 'se23'), true, 'v1.43 メモ：ちぎる→手指の制作');
+  eq(has('バスを利用して校外学習に行った。', 'se', 'se24'), true, 'v1.43 メモ：バス→公共交通機関');
+  eq(has('清掃では床拭きを頑張った。', 'gy', 'gy18'), true, 'v1.43 メモ：清掃→行動のようす');
 }
 
 console.log(`${n - ng} / ${n} OK`);
