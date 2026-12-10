@@ -551,13 +551,13 @@ eq(!!A.SUB_BY_KEY.gg && A.SUB_BY_KEY.gg.name, '外国語', '外国語の欄が�
   const pick = (ids, l)=>ids.map(id=>({ it:IT(id), lvl:l }));
   // 支援の言い回しを付けず、まとめず、そのまま
   const t1 = A.buildText(pick(['ji104','ji106'],'verbal'), { name:'', join:true, subject:sub('ji') }).text;
-  eq(t1, IT('ji104').fixed + '。' + IT('ji106').fixed + '。', 'fixed：言葉かけでも文をそのまま並べる');
+  eq(t1, '「心理的な安定」の学習では、' + IT('ji104').fixed + '。' + IT('ji106').fixed + '。', 'fixed：言葉かけでも文をそのまま並べる（区分名は最初の文だけ。SN v1.46）');
   const t2 = A.buildText(pick(['ji104'],'together'), { name:'太郎さん', join:true, subject:sub('ji') }).text;
-  eq(t2, '太郎さんは、' + IT('ji104').fixed + '。', 'fixed：1文目は呼び方のあとにそのまま');
+  eq(t2, '太郎さんは、「心理的な安定」の学習では、' + IT('ji104').fixed + '。', 'fixed：1文目は呼び方→区分名のあとにそのまま（SN v1.46）');
   const t3 = A.buildText([...pick(['ji1'],'solo'), ...pick(['ji104'],'verbal')], { name:'', join:true, subject:sub('ji') }).text;
-  eq(t3.endsWith('また、' + IT('ji104').fixed + '。'), true, 'fixed：程度が変わる所は「また、」だけ付く');
+  eq(t3.endsWith('また、「心理的な安定」の学習では、' + IT('ji104').fixed + '。'), true, 'fixed：程度が変わる所は「また、」だけ付く');
   const t4 = A.buildText(pick(['ji104'],'verbal').map(c=>Object.assign(c,{ sup:'前もって予告すると、' })), { name:'', join:true, subject:sub('ji') }).text;
-  eq(t4, IT('ji104').fixed + '。', 'fixed：古い手立てが残っていても付けない');
+  eq(t4, '「心理的な安定」の学習では、' + IT('ji104').fixed + '。', 'fixed：古い手立てが残っていても付けない');
   eq(new Set(Object.values(A.exSentences(IT('ji104')))).size, 1, '文例を見る：3段階とも同じ文');
   // メモの読み取り
   const ids2 = (memo, keys)=>A.scanMemo(memo, keys).map(h=>h.id).sort().join(',');
@@ -739,7 +739,12 @@ eq(/(?<!まし|でし)[たるいだ](が|けれど|けど)、/.test(A.kkSentsOf(
   eq(one([['ji129']]), '「環境の把握」の学習では、カレンダーを見て、日付や曜日を確かめることができました。', 'v1.43：自立活動は区分名から');
   eq(one([['ji9'],['ji129']]).split('「環境の把握」の学習では、').length, 2, 'v1.43：区分名は同じ区分の最初の文だけ');
   eq(/^「健康の保持」の学習では、/.test(one([['ji1'],['ji129','verbal']])) && one([['ji1'],['ji129','verbal']]).includes('また、「環境の把握」の学習では、'), true, 'v1.43：区分が変われば区分名を付け直す（「また、」のあと）');
-  eq(one([['ji104']]), IT('ji104').fixed + '。', 'v1.43：しろさんの文例（fixed）には区分名を付けない');
+  eq(one([['ji104']]), '「心理的な安定」の学習では、' + IT('ji104').fixed + '。', 'v1.46：しろさんの文例（fixed）にも区分名を付ける');
+  eq(one([['ji101']]), '「健康の保持」の学習では、朝の準備で持ち物表を確認しながら、自分で一つずつ準備を進められるようになりました。', 'v1.46：文頭の「では」は重ならないよう「で」に');
+  eq(one([['ji118']]).startsWith('「環境の把握」の学習では、周囲の音が気になる場面で、'), true, 'v1.46：「場面では、」→「場面で、」');
+  eq(one([['ji108']]).startsWith('「心理的な安定」の学習では、気持ちが大きくなったときには、'), true, 'v1.46：「には」はそのまま');
+  eq(one([['ji126']]), IT('ji126').fixed + '。', 'v1.46：段階別の文例（区分のない小見出し）には付けない');
+  eq(one([['ji104'],['ji4','verbal']]).split('「心理的な安定」の学習では、').length, 2, 'v1.46：fixed のあとの同じ区分の文には付けない');
   eq(one([['ta18']]), '交流学級での学習では、大勢の友達と一緒に活動を楽しむことができました。', 'v1.43：交流学級の書き出し');
   eq(/^交流学級での学習では、/.test(one([['do17']])), false, 'v1.43：道徳（inner）には交流学級の書き出しを付けない');
   eq(one([['ta4'],['ta2']]).includes('学習では、'), false, 'v1.43：ほかの小見出しには付けない');
@@ -779,6 +784,24 @@ eq(/(?<!まし|でし)[たるいだ](が|けれど|けど)、/.test(A.kkSentsOf(
   eq(A.scanMemo(m3, ALL).every(h=>h.sure === (new Set(A.scanMemo(m3, ALL).map(x=>x.sub)).size === 1)), true, 'v1.44：またがるときだけ決めない');
   // 欄が1つなら今までどおり（すべて決まる）
   eq(A.scanMemo('音読ができた。給食を残さず食べた。', ['ko']).every(h=>h.sure), true, 'v1.44：欄が1つなら今までどおり');
+}
+
+/* SN v1.46：1文だけ出て合う項目がなかった所に6項目 */
+{
+  const IT = id=>A.ITEM_BY_ID[id].it;
+  const sub = k=>A.SUB_BY_KEY[k];
+  const NEW = ['ko28','do23','do24','ji130','ji131','gy19'];
+  eq(NEW.every(id=>A.ITEM_BY_ID[id] && A.ITEM_SUP[id] && A.ITEM_SUP[id].length===3), true, 'v1.46：6項目に手立ての候補が3つずつ');
+  eq(A.lintDB().join('\n'), '', 'v1.46：lintDB の指摘なし');
+  eq(A.buildText([{ it:IT('ji130'), lvl:'solo' }], { name:'', subject:sub('ji'), variant:false }).text.startsWith('「環境の把握」の学習では、'), true, 'v1.46：短期記憶は環境の把握');
+  eq(A.buildText([{ it:IT('ji131'), lvl:'solo' }], { name:'', subject:sub('ji'), variant:false }).text.startsWith('「コミュニケーション」の学習では、'), true, 'v1.46：語彙はコミュニケーション');
+  ['nearly','try'].forEach(e=>eq(/気付きました。$/.test(A.buildText([{ it:IT('do23'), lvl:'solo', end:e }], { name:'', subject:sub('do'), variant:false }).text), false, 'v1.46：道徳（努力）の文末が段階で変わる：' + e));
+  const hit = (memo, k)=>A.scanMemo(memo, [k]).map(h=>h.id);
+  eq(hit('助詞の「は」を正しく使って書けた。','ko').includes('ko28'), true, 'v1.46：メモ「助詞」→ ko28');
+  eq(hit('助詞の「は」を正しく使って書けた。','ko').includes('ko10'), false, 'v1.46：「助詞」は ko10 から外した');
+  eq(hit('勤労について考えた。','do').includes('do24'), true, 'v1.46：メモ「勤労」→ do24');
+  eq(hit('伝言を覚えておいて伝えられた。','ji').includes('ji130'), true, 'v1.46：メモ「伝言」→ ji130');
+  eq(hit('合同学習に参加した。','gy').includes('gy19'), true, 'v1.46：メモ「合同学習」→ gy19');
 }
 
 console.log(`${n - ng} / ${n} OK`);
