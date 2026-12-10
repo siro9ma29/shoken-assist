@@ -8,7 +8,7 @@ const core = html.slice(html.indexOf('/* ===TEXT-CORE-START==='), html.indexOf('
 const kkStart = html.indexOf('   個別の指導計画（様式3-1 .xlsx）の読み取り');
 const kk = html.slice(html.lastIndexOf('/* ====', kkStart), html.indexOf('</script>', kkStart));
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(core + '\n' + kk + '\nthis.API = { kkPutPhrase, kkSplit, kkKind, kkPart, kkPolite, kkFix, kkSentsOf, kkCompose, kkHas, kkPending, kkResolve, kkResetPick, kkNameKey, kkMatch, kkDupTo, kkKeepSecs, kkRedoPlan, kkSubjKey, kkJoinItems, kkItemHits, kkItemTail, SUB_BY_KEY, scanMemo, lintDB, exSentences, SUBJECTS, checksOf, buildText, supCands, ITEM_SUP, ITEM_BY_ID, ENDINGS_BY, FIXED_END, fixedFor, toIkou, END_ORDER, lintText, KW };', ctx);
+vm.runInContext(core + '\n' + kk + '\nthis.API = { kkPutPhrase, kkSplit, kkKind, kkPart, kkPolite, kkFix, kkSentsOf, kkCompose, kkHas, kkPending, kkResolve, kkResetPick, kkNameKey, kkMatch, kkDupTo, kkKeepSecs, kkRedoPlan, kkSubjKey, kkJoinItems, kkItemHits, kkItemTail, SUB_BY_KEY, scanMemo, lintDB, exSentences, SUBJECTS, checksOf, buildText, supCands, ITEM_SUP, ITEM_BY_ID, ENDINGS_BY, FIXED_END, fixedFor, toIkou, END_ORDER, lintText, KW, memoCue, scanMemoSegs };', ctx);
 const A = ctx.API;
 
 let ng = 0, n = 0;
@@ -749,6 +749,36 @@ eq(/(?<!まし|でし)[たるいだ](が|けれど|けど)、/.test(A.kkSentsOf(
   eq(has('折り紙をちぎって貼り、作品を仕上げた。', 'se', 'se23'), true, 'v1.43 メモ：ちぎる→手指の制作');
   eq(has('バスを利用して校外学習に行った。', 'se', 'se24'), true, 'v1.43 メモ：バス→公共交通機関');
   eq(has('清掃では床拭きを頑張った。', 'gy', 'gy18'), true, 'v1.43 メモ：清掃→行動のようす');
+}
+
+/* SN v1.44：全欄でメモを読むとき、ほかの教科の候補を出さない（文はすべて架空） */
+{
+  const ALL = ['ko','sa','on','zu','ta','do','ji','se','gy','tk','so','ga','gk'];
+  const sure = memo=>A.scanMemo(memo, ALL).filter(h=>h.sure).map(h=>h.sub);
+  const unsure = memo=>A.scanMemo(memo, ALL).filter(h=>!h.sure).map(h=>h.sub);
+  // 見出しだけの行は、空いた行か次の見出しまで効く
+  const m1 = '【音楽】\n友達と声を合わせて歌った。\nリズムに合わせて体を動かした。\n\n【体育】\nボールを投げたり受けたりした。';
+  eq([...new Set(sure(m1))].sort().join(), 'on,ta', 'v1.44：見出しの欄だけで探す（音楽・体育）');
+  eq(unsure(m1).length, 0, 'v1.44：見出しの下の文はほかの欄を探さない');
+  eq(sure('国語：音読ができた。').join(), 'ko', 'v1.44：「国語：」の形');
+  eq(sure('図工では、はさみを使って切った。').every(k=>k==='zu'), true, 'v1.44：「図工では」の形');
+  eq(sure('■ 自立活動\n深呼吸をして気持ちを落ち着けた。').every(k=>k==='ji'), true, 'v1.44：記号付きの見出し');
+  eq(sure('「環境の把握」の学習では、カレンダーを見て曜日を答えた。').join(), 'ji', 'v1.44：自立活動の区分名も欄の名前');
+  eq(sure('【行動のようす】\n片足立ちを続けた。').length + unsure('【行動のようす】\n片足立ちを続けた。').length, 0, 'v1.44：見出しの欄に合う項目がなければ、ほかの欄でも探さない');
+  // 文の中の欄の名前は、その行の中だけ
+  const m2 = '国語では音読ができた。給食を残さず食べた。\n手洗いをした。';
+  eq(A.scanMemo(m2, ALL).filter(h=>h.sure && h.sub!=='ko').length, 0, 'v1.44：前の文の欄の名前が続く文は、ほかの欄なら決めない');
+  // 生活・家庭・外国語の取り違え
+  eq(A.memoCue('学校生活では落ち着いて過ごした').join(), '', 'v1.44：「学校生活では」は生活科ではない');
+  eq(A.memoCue('家庭で練習した').join(), '', 'v1.44：「家庭で」は家庭科ではない');
+  eq(A.memoCue('生活単元の学習では、買い物をした').join(), 'se', 'v1.44：生活単元');
+  eq(A.memoCue('外国語活動の時間に歌った').join(), 'ga', 'v1.44：外国語活動は外国語にしない');
+  eq(A.memoCue('体育館で遊んだ').join(), '', 'v1.44：「体育館」は体育ではない');
+  // 名前がない文：いくつかの欄にまたがる候補はチェックなし
+  const m3 = '友達と一緒に遊んだ。';
+  eq(A.scanMemo(m3, ALL).every(h=>h.sure === (new Set(A.scanMemo(m3, ALL).map(x=>x.sub)).size === 1)), true, 'v1.44：またがるときだけ決めない');
+  // 欄が1つなら今までどおり（すべて決まる）
+  eq(A.scanMemo('音読ができた。給食を残さず食べた。', ['ko']).every(h=>h.sure), true, 'v1.44：欄が1つなら今までどおり');
 }
 
 console.log(`${n - ng} / ${n} OK`);

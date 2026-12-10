@@ -1026,7 +1026,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   <div class="meterbar" id="itemsMeter"></div>
   <details class="fold">
     <summary>くわしい設定（観察メモから項目を読み取る）</summary>
-    <textarea id="memo" placeholder="担任の観察メモを貼り付けてください。&#10;例）名前を呼ばれると返事ができる。&#10;　　言葉かけを受けて、10までの数を数えることができた。"></textarea>
+    <textarea id="memo" placeholder="担任の観察メモを貼り付けてください。&#10;例）【国語】&#10;　　名前を呼ばれると返事ができる。&#10;　　【算数】&#10;　　言葉かけを受けて、10までの数を数えることができた。&#10;（【国語】のように欄の名前を見出しにすると、その欄だけで探します）"></textarea>
     <div class="btnrow" style="margin-top:10px;">
       <button class="btn primary" id="analyzeBtn">メモから項目を読み取る</button>
       <button class="btn ghost" id="memoClearBtn">メモを消す</button>
@@ -1290,9 +1290,10 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "SN v1.43";
+const APP_VERSION = "SN v1.44";
 const APP_DATE    = "2026-12-10";
 const APP_HISTORY = [
+  {v:"SN v1.44", d:"2026-12-10", note:"全部の欄で一度にメモを読むと、ほかの教科の候補がたくさん出て、しかも初めからチェックが付いていた問題を直した。(1) メモに欄の名前があれば、その欄だけで探す：見出しだけの行（【国語】／■算数 など）は次の見出しか空いた行まで、文の中の名前（国語：／図工では／「環境の把握」の学習では など）はその行の中だけ効く。見出しや名前のある文は、その欄に合う項目がなければほかの欄でも探さない。「生活」「家庭」は普通の文にも出るので「生活科」「家庭科」か見出しの形だけ、「体育館」「学校生活」「家庭で」は欄の名前にしない。(2) 名前がない文は、いちばん多く語が当たった欄だけを残す。それでもいくつかの欄にまたがるときは、同じ行のほかの文で多かった欄に寄せ、それでも決められない候補は「どの欄の文か決められなかった候補」として下にまとめ、初めはチェックを外して出す。(3) メモの欄の例に見出しの書き方を入れた。知的学級の指導要録で作ったメモ（5人分）で測ると、チェック付きで出るほかの教科の候補は、見出しありで459→2件、見出しなしで450→33件（学校からを除く）。"},
   {v:"SN v1.43", d:"2026-12-10", note:"指導要録の所見で多かったのに合う項目がなかった所に、4項目だけ足した（選びにくくならないよう、欄ごとに1〜2項目）：行動のようす「決められた清掃の仕事をする」、生活単元「手指を使って作品をつくる」「公共交通機関を利用する」、自立活動（環境の把握）「カレンダーで日付や曜日を確かめる」。4項目の手立てには、要録の書き方の「〜ながらであれば、」（手本を見ながらであれば、など）を入れた。要録の書き方に合わせて、自立活動の文は区分名から始める（「「環境の把握」の学習では、〜」。同じ区分の最初の文だけ）、交流学級・集団での学習の文は「交流学級での学習では、」から始めるようにした。しろさんの文例（fixed）と道徳の文には付けない（用意した文をそのまま使う）。v1.42 で「栽培や制作の活動を続ける」「校外学習」に足した語は、新しい項目に移した。"},
   {v:"SN v1.42", d:"2026-12-10", note:"メモの読み取り（キーワード照合）を、知的学級の指導要録の所見（5人分）で測って直した。足したのはどの学級でも使う一般的な語だけ（要録の文はリポジトリに入れていない）。書き分け：挨拶／あいさつ、排泄／排せつ、糊／のり、真似／まね、身に付け／身に着け、かたかな／カタカナ。語の追加：聞いて書く・助詞（国語）、数え方・順に並べる・色名（算数）、混色・版画・想像（図工）、交流学年（交流の項目）、飾りづくり・紙すき・折り染め（生活単元の制作）、運筆・言動を修正（自立活動）、司会・完食・配布物（行動のようす）など。当たっても候補にしない語：季節の飾り→自然の変化、公共交通機関→交通のきまり、相手の動き→友達をまねる、休み時間の切り替え→友達と過ごす、健康観察係→健康、一生懸命→命 など。要録の文（合う項目がある286文）での当たり：その欄だけで照らすと200→273文、外れの候補は40→31件。全部の欄で一度に照らしたときの外れの候補はほぼ変わらない（488→494件）ように、ほかの教科にも当たる広い語（作品・指先・やりとり など）は足さなかった。"},
   {v:"SN v1.41", d:"2026-12-09", note:"しろさんの所見文サンプル（13の欄×3段階＝39文）を登録した。国語・算数・音楽・図画工作・体育・道徳・外国語活動・総合的な学習の時間・自立活動・生活単元・特別活動・行動のようす・学校からの各欄に小見出し「段階別の文例」を作り、【基礎】【定着】【応用】の3項目を入れた（文は fixed）。ほかの文例に合わせて直した所：表記（気づく→気付く、嬉しい→うれしい、挨拶→あいさつ、真似→まね、活かす→生かす、叩く→たたく、足し算→たし算、感情カード→気持ちカード、タブレット→タブレット端末 など）、保護者に分かりにくい言葉（1対1対応→一つずつ対応させて数える、視覚的なモデル→手本の動き、視覚支援→絵カードや手順表など）、道徳は行動ではなく心の変化を書く決まりに合わせて「言葉にできました」→「気付きました」、生活単元は文頭に「「〇〇」の学習では、」が付くので活動名（季節の遊び・野菜の栽培など）を外した、特別活動・行動のようす・総合所見で1文に2つの話題が入る所や「光りました」「大きく成長しました」を整えた。文末の3段階（できるようになってきた／やろうとした）の文も用意した。"},
@@ -4023,6 +4024,7 @@ const LEARN_CAT = "学習への取り組み";
 const SHARED_CATS = [KOURYU_CAT, LEARN_CAT];
 const MEMO_SUB_NAMES = { zu:["図画工作","図工"], ga:["外国語活動","英語"], gg:["外国語","英語"] };
 function memoNamesSub(sub, seg){
+  if(sub.key === "sk") return /生活科/.test(seg);   // 「生活」は「生活単元」「学校生活」にも出る（SN v1.44）
   return (MEMO_SUB_NAMES[sub.key] || [sub.name]).some(n=>seg.includes(n));
 }
 
@@ -4075,37 +4077,146 @@ const KW_NOT = {
   do9: ["一生懸命","懸命"],             // 「命」が当たってしまう
 };
 
-/* メモ全体を走査して、該当項目と支援の程度の候補を返す。
-   activeKeys に含まれる欄だけを対象にする。
-   同じ項目が複数の文に当たった場合は、一致した語が多いほうを採る。
-   交流学級・集団での学習の項目は、文に教科名があるときだけ候補にする。
-   ただし欄を1つだけ指定したとき（どの教科の文か分かっているとき）は教科名がなくてもよい（SN v1.34〜）。 */
-function scanMemo(raw, activeKeys){
-  const segs = splitMemo(raw);
-  if(!segs.length) return [];
-  const map = new Map();
-  const oneSub = activeKeys.length === 1;
-  segs.forEach(seg0=>{
-    const lvl = detectLevel(seg0);
-    const seg = memoNorm(seg0);
-    SUBJECTS.forEach(sub=>{
-      if(!activeKeys.includes(sub.key)) return;
-      sub.groups.forEach(g=>{
-        if(SHARED_CATS.includes(g.cat) && !oneSub && !memoNamesSub(sub, seg0)) return;
-        g.items.forEach(it=>{
-          if((KW_NOT[it.id] || []).some(w=>seg.includes(memoNorm(w)))) return;
-          const found = (KW[it.id] || []).filter(w=>kwForms(w).some(f=>seg.includes(f)));
-          if(!found.length) return;
-          const prev = map.get(it.id);
-          if(!prev || found.length > prev.score){
-            map.set(it.id, {id:it.id, txt:it.txt, sub:sub.key, subName:sub.name,
-                            cat:g.cat, lvl, score:found.length, words:found});
-          }
-        });
+/* ---------- メモの中の欄の名前（SN v1.44〜） ----------
+   全部の欄で一度にメモを読むと、「友達と」「歌」「見通し」のような語が、いくつもの教科の項目に当たる。
+   そこで、メモに欄の名前（【国語】／国語：／国語では／国語の学習で など）があれば、その文から後ろは
+   その欄だけで探す（見出しだけの行「【国語】」は次の欄の名前か空いた行まで、文の中の名前はその行の中だけ）。欄の名前がない文は、いちばん多く語が当たった欄だけを残し、
+   それでも2つ以上の欄にまたがるときは「どの欄か決められない」（sure:false）として、初めはチェックを外して出す。
+   長い名前から順に見る（「総合所見」を「総合」より、「外国語活動」を「外国語」より先に）。
+   「家庭」「生活」は普通の文にも出る（「家庭で練習した」「学校生活では」）ので、「家庭科」「生活科」か見出しの形だけにする。 */
+const MEMO_CUE = [
+  ["ko",["国語"]], ["sa",["算数"]], ["sk",["生活科"]], ["on",["音楽"]], ["zu",["図画工作","図工"]], ["ta",["体育"]],
+  ["do",["道徳"]], ["ji",["自立活動","健康の保持","心理的な安定","人間関係の形成","環境の把握","身体の動き","コミュニケーション"]],
+  ["se",["生活単元学習","生活単元","生単"]], ["gy",["行動のようす","行動の様子","行動の記録"]], ["tk",["特別活動","特活","学級活動"]],
+  ["so",["総合的な学習の時間","総合的な学習"]], ["ga",["外国語活動"]], ["gg",["外国語"]], ["gk",["総合所見","学校から"]],
+  ["sh",["社会"]], ["ri",["理科"]], ["kt",["家庭科"]],
+];
+/* 見出しの形だけで欄の名前とみなす語（文の頭で「生活：」「【家庭】」「総合では」など） */
+const MEMO_CUE_HEAD = [["sk",["生活"]], ["kt",["家庭"]], ["so",["総合"]], ["gy",["行動"]], ["ga",["英語"]], ["gg",["英語"]]];
+const CUE_HEAD_TAIL = "(?:[：:】］\\]）)〉》>」、]|では|の学習|の時間)";
+const CUE_ANY_TAIL  = "(?:の学習|の時間|では)";
+const cueEsc = w=>w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+let CUE_RE = null;
+function cueRe(){
+  if(CUE_RE) return CUE_RE;
+  const flat = list=>list.flatMap(([k, ws])=>ws.map(w=>({ k, w }))).sort((a,b)=>b.w.length - a.w.length);
+  const main = flat(MEMO_CUE), head = flat(MEMO_CUE_HEAD);
+  const lead = "^[\\s　■□●○◆◇・＊*◎【［\\[（(〈《<「]*";
+  CUE_RE = {
+    head: [...main, ...head].map(({k, w})=>({ k, re:new RegExp(lead + cueEsc(w) + "(?!単元)" + CUE_HEAD_TAIL) })),
+    any:  main.map(({k, w})=>({ k, re:new RegExp("(?:^|[、，,\\s　（(「【])" + cueEsc(w) + CUE_ANY_TAIL) })),
+    only: [...main, ...head].map(({k, w})=>({ k, re:new RegExp(lead + cueEsc(w) + "[】］\\]）)〉》>」：:]*$") })),
+  };
+  return CUE_RE;
+}
+/* その文で名前が出た欄（なければ空）。見出しの形を先に見て、長い名前が短い名前を隠さないようにする */
+function memoCue(seg){
+  const R = cueRe(), out = new Set();
+  const t = String(seg||"").trim();
+  for(const c of R.head){ if(c.re.test(t)){ out.add(c.k); if(c.k !== "ga" || !/英語/.test(t)) break; } }
+  R.any.forEach(c=>{
+    if(!c.re.test(t)) return;
+    if(c.k === "gg" && /外国語活動/.test(t) && !/外国語(?!活動)/.test(t)) return;   // 「外国語活動」の中の「外国語」
+    out.add(c.k);
+  });
+  return [...out];
+}
+/* メモを行と文に分け、それぞれの文に「名前が出ている欄」（cue）を付ける。
+   欄の名前は、次の欄の名前か空いた行まで、後ろの文にも続けて効く。見出しだけの行（「【国語】」）も同じ */
+function memoSegs(raw){
+  const out = [];
+  let ctx = [], ctxHead = false;   // ctxHead：見出しだけの行（「【国語】」）から続いている
+  String(raw||"").split(/\r?\n/).forEach((line, li)=>{
+    if(!line.trim()){ ctx = []; ctxHead = false; return; }
+    const R = cueRe();
+    const only = R.only.filter(c=>c.re.test(line.trim())).map(c=>c.k);
+    if(only.length){ ctx = [...new Set(only)]; ctxHead = true; return; }
+    if(!ctxHead) ctx = [];   // 文の中で出た欄の名前は、その行の中だけ効く（見出しだけの行は、空いた行まで続く）
+    line.split(/[。．.!?！？]+/).map(x=>x.replace(/\s+/g,'')).filter(Boolean).forEach(seg=>{
+      const c = memoCue(seg);
+      if(c.length){ ctx = c; ctxHead = false; }
+      /* strict：その文に欄の名前がある、または見出しだけの行の下にある → その欄に当たる項目がなければ、ほかの欄でも探さない */
+      out.push({ seg, cue: ctx.slice(), own: c.length > 0, strict: c.length > 0 || ctxHead, line: li });
+    });
+  });
+  return out;
+}
+
+/* 1つの文を、指定した欄（keys）の項目と照らす */
+function scanSeg(seg0, keys, named){
+  const lvl = detectLevel(seg0);
+  const seg = memoNorm(seg0);
+  const hits = [];
+  SUBJECTS.forEach(sub=>{
+    if(!keys.includes(sub.key)) return;
+    sub.groups.forEach(g=>{
+      /* 交流学級・学習への取り組みは各教科に同じ項目があるので、どの教科の文か分かるときだけ */
+      if(SHARED_CATS.includes(g.cat) && !named(sub)) return;
+      g.items.forEach(it=>{
+        if((KW_NOT[it.id] || []).some(w=>seg.includes(memoNorm(w)))) return;
+        const found = (KW[it.id] || []).filter(w=>kwForms(w).some(f=>seg.includes(f)));
+        if(!found.length) return;
+        hits.push({id:it.id, txt:it.txt, sub:sub.key, subName:sub.name, cat:g.cat, lvl, score:found.length, words:found});
       });
     });
   });
-  return [...map.values()].sort((a,b)=> b.score-a.score);
+  return hits;
+}
+
+/* メモ全体を走査して、該当項目と支援の程度の候補を返す。
+   activeKeys に含まれる欄だけを対象にする。
+   同じ項目が複数の文に当たった場合は、一致した語が多いほうを採る。
+   欄を1つだけ指定したとき（どの教科の文か分かっているとき）は、すべてその欄で照らす（SN v1.34〜）。
+   2つ以上のときは、メモの中の欄の名前で絞る。名前がない文は、いちばん多く語が当たった欄だけを残し、
+   それでも欄が決められない候補は sure:false（画面では初めはチェックなし）にする（SN v1.44〜）。 */
+function scanMemoSegs(raw, activeKeys){
+  const oneSub = activeKeys.length === 1;
+  const res = memoSegs(raw).map(({ seg, cue, line, strict })=>{
+    if(oneSub) return { seg, cue, hits: scanSeg(seg, activeKeys, ()=>true).map(h=>Object.assign(h, { sure:true })) };
+    const cued = cue.filter(k=>activeKeys.includes(k));
+    if(cued.length){
+      const h = scanSeg(seg, cued, ()=>true);
+      if(h.length) return { seg, cue, hits: h.map(x=>Object.assign(x, { sure:true })) };
+      if(strict) return { seg, cue, hits: [] };
+      /* 前の文の欄の名前が続いているだけの文：ほかの欄も探すが、欄は決めない（チェックなし） */
+      return { seg, cue, hits: scanSeg(seg, activeKeys, sub=>memoNamesSub(sub, seg)).map(x=>Object.assign(x, { sure:false })) };
+    }
+    /* 欄の名前がない（または、名前の欄に当たる項目がない）文 */
+    const all = scanSeg(seg, activeKeys, sub=>memoNamesSub(sub, seg));
+    if(!all.length) return { seg, cue, hits: [] };
+    const best = {};
+    all.forEach(h=>{ best[h.sub] = Math.max(best[h.sub] || 0, h.score); });
+    const top = Math.max(...Object.values(best));
+    const keep = all.filter(h=>best[h.sub] === top);
+    const subs = new Set(keep.map(h=>h.sub));
+    return { seg, cue, line, subs:[...subs], hits: keep.map(h=>Object.assign(h, { sure: subs.size === 1 })) };
+  });
+  /* 欄が決められない文は、同じ行のほかの文で多く出た欄に寄せる（1つの行には1つの教科のことを書くことが多いため）。
+     その欄が候補の中にあり、行の中でほかの欄より多く出ているときだけ */
+  const byLine = {};
+  res.forEach(r=>{ if(r.subs) (byLine[r.line] = byLine[r.line] || []).push(r); });
+  Object.values(byLine).forEach(rs=>{
+    const cnt = {};
+    rs.forEach(r=>r.subs.forEach(k=>{ cnt[k] = (cnt[k] || 0) + 1; }));
+    const sorted = Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+    if(!sorted.length || (sorted[1] && sorted[1][1] === sorted[0][1])) return;
+    const top = sorted[0][0];
+    rs.forEach(r=>{
+      if(r.subs.length < 2 || !r.subs.includes(top)) return;
+      r.hits = r.hits.filter(h=>h.sub === top).map(h=>Object.assign(h, { sure:true }));
+      r.subs = [top];
+    });
+  });
+  return res;
+}
+function scanMemo(raw, activeKeys){
+  const map = new Map();
+  scanMemoSegs(raw, activeKeys).forEach(({ hits })=>hits.forEach(h=>{
+    const prev = map.get(h.id);
+    if(!prev || (h.sure && !prev.sure) || (h.sure === prev.sure && h.score > prev.score)) map.set(h.id, h);
+  }));
+  /* 欄が決まった候補を先に、その中は一致した語の多い順 */
+  return [...map.values()].sort((a,b)=> (b.sure - a.sure) || (b.score - a.score));
 }
 
 /* 起動時に文例データ全体を点検する（問題があればコンソールに警告） */
@@ -5009,17 +5120,25 @@ function showAnalysis(hits, msg){
     box.style.display='block';
     return;
   }
+  /* SN v1.44：欄が決められなかった候補（sure:false）は、下にまとめて初めはチェックなしで出す */
+  const sure = hits.filter(h=>h.sure !== false), unsure = hits.filter(h=>h.sure === false);
   let html = `<p class="hint" style="margin:0 0 8px;">${hits.length}件の項目が見つかりました。取り込むものを選んでください。</p>`;
+  if(unsure.length && state.active.length > 1) html += `<p class="hint" style="margin:0 0 8px;">メモに欄の名前（【国語】や「算数：」など）を見出しとして書くと、その欄だけで探すので、ほかの教科の候補が出にくくなります。</p>`;
   html += '<div class="anlist">';
-  hits.forEach(h=>{
+  const row = (h, on)=>{
     html += `<label class="anrow">
-      <input type="checkbox" class="anchk" data-id="${h.id}" data-sub="${h.sub}" data-lvl="${h.lvl}" checked>
+      <input type="checkbox" class="anchk" data-id="${h.id}" data-sub="${h.sub}" data-lvl="${h.lvl}"${on ? ' checked' : ''}>
       <span class="ancat">${h.subName}</span>
       <span class="antxt">${h.txt}</span>
       <span class="anlvl ${h.lvl}">${LEVELS.find(l=>l.key===h.lvl).short}</span>
       <span class="ankw">${h.words.slice(0,2).join('・')}</span>
     </label>`;
-  });
+  };
+  sure.forEach(h=>row(h, true));
+  if(unsure.length){
+    html += `<p class="hint" style="margin:10px 0 4px;"><b>どの欄の文か決められなかった候補（${unsure.length}件）</b>：いくつかの教科に当てはまる言葉だったので、チェックを外しています。合うものだけチェックしてください。</p>`;
+    unsure.forEach(h=>row(h, false));
+  }
   html += '</div>';
   html += `<div class="btnrow" style="margin-top:10px;">
     <button class="btn primary" id="applyAn">チェックした項目を反映</button>
