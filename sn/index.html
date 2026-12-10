@@ -441,6 +441,12 @@ details.cat>summary{font-size:15px;}
 .childcount{font-size:14px; color:var(--sub); margin:0 0 4px;}
 #scrDraft .out{white-space:pre-wrap;}
 #scrUse .uselist label{font-size:15px; padding:10px 14px;}
+/* 観察メモの画面（SN v1.45） */
+#scrMemo .scrtitle .opt{font-size:14px; font-weight:400; color:var(--sub); margin-left:6px;}
+#scrMemo .memotip{background:var(--accent-soft); border-left:4px solid var(--accent); padding:10px 14px; border-radius:6px; font-size:14.5px; margin:8px 0 12px; line-height:1.6;}
+#scrMemo textarea{width:100%; min-height:220px; font-size:15px; line-height:1.6; box-sizing:border-box;}
+#scrMemo .memotools{text-align:right; margin-top:2px;}
+.foldbar .memolink{margin-right:auto; font-size:13.5px;}
 /* ---- 個別の指導計画の読み取り（SN v1.5） ---- */
 .kk-card{border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-top:12px; background:var(--panel);}
 .kk-card.ng{border-color:#d9b3a6;}
@@ -1003,6 +1009,23 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   </div>
 </section>
 
+<!-- ===== 観察メモ（SN v1.45〜。使う欄のあと・項目の前） ===== -->
+<section class="screen" id="scrMemo">
+  <div class="whobar" id="memoWho"></div>
+  <h2 class="scrtitle">観察メモから項目を読み取る<span class="opt">（なくても進めます）</span></h2>
+  <p class="lead">観察メモを貼り付けると、選んだ欄の項目にチェックを入れます。メモがなければ、そのまま「次へ」を押してください。</p>
+  <div class="memotip"><b>【国語】【算数】のように、欄の名前を見出しにして書くと、</b>その欄だけで探すので、ほかの教科の項目が選ばれにくくなります。</div>
+  <textarea id="memo" placeholder="例）&#10;【国語】&#10;名前を呼ばれると返事ができる。&#10;&#10;【算数】&#10;言葉かけを受けて、10までの数を数えることができた。"></textarea>
+  <div class="memotools"><button type="button" class="linkbtn" id="memoClearBtn">メモを消す</button></div>
+  <div id="analysis" style="display:none; margin-top:12px;"></div>
+  <p class="hint">キーワードで探します（AIは使わず、このパソコンの中だけで処理）。読み取った項目は、次の画面で必ず確かめて直してください。</p>
+  <div class="navrow">
+    <button type="button" class="btn ghost" data-back>← 戻る</button>
+    <button type="button" class="btn ghost" id="memoSkip" style="display:none;">メモを使わずに次へ</button>
+    <button type="button" class="btn primary" id="memoNext" data-primary>メモなしで次へ →</button>
+  </div>
+</section>
+
 <!-- ===== 項目を選ぶ ===== -->
 <section class="screen" id="scrItems">
   <div class="whobar" id="itemsWho"></div>
@@ -1021,19 +1044,9 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     <p class="hint">「言葉かけ」「一緒に」を選ぶと、項目の下に「手立て」が出ます。行った手立て（例：ふりがなを付けると、）を選ぶと、その項目の文の頭に入ります。選ばなければ「言葉かけを受けて、」などのふつうの言い方になります。</p>
     <p class="hint">★を押すと、その項目を必ずこの欄の所見に入れます（最大3件）。★は選んだ項目にだけ出ます。</p>
   </details>
-  <div class="foldbar"><span>小見出し：</span><button type="button" class="linkbtn" onclick="foldAll(true)">すべて開く</button><button type="button" class="linkbtn" onclick="foldAll(false)">すべて閉じる</button></div>
+  <div class="foldbar"><button type="button" class="linkbtn memolink" id="itemsMemo">📝 観察メモから読み取る</button><span>小見出し：</span><button type="button" class="linkbtn" onclick="foldAll(true)">すべて開く</button><button type="button" class="linkbtn" onclick="foldAll(false)">すべて閉じる</button></div>
   <div class="cats" id="cats"></div>
   <div class="meterbar" id="itemsMeter"></div>
-  <details class="fold">
-    <summary>くわしい設定（観察メモから項目を読み取る）</summary>
-    <textarea id="memo" placeholder="担任の観察メモを貼り付けてください。&#10;例）【国語】&#10;　　名前を呼ばれると返事ができる。&#10;　　【算数】&#10;　　言葉かけを受けて、10までの数を数えることができた。&#10;（【国語】のように欄の名前を見出しにすると、その欄だけで探します）"></textarea>
-    <div class="btnrow" style="margin-top:10px;">
-      <button class="btn primary" id="analyzeBtn">メモから項目を読み取る</button>
-      <button class="btn ghost" id="memoClearBtn">メモを消す</button>
-    </div>
-    <div id="analysis" style="display:none; margin-top:12px;"></div>
-    <p class="hint">使う欄すべてを対象にキーワードを照合します（AIは使わずローカル処理）。結果は必ず目視で確認・修正してください。</p>
-  </details>
   <div class="navrow">
     <button type="button" class="btn ghost" id="pagePrev">← 前へ</button>
     <button type="button" class="btn ghost" id="undoItems" disabled>元に戻す</button>
@@ -1290,9 +1303,10 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "SN v1.44";
+const APP_VERSION = "SN v1.45";
 const APP_DATE    = "2026-12-10";
 const APP_HISTORY = [
+  {v:"SN v1.45", d:"2026-12-10", note:"観察メモの読み取りを、項目の画面のいちばん下の折りたたみ（くわしい設定）から、独立した画面に移した。一人ずつ作るときは「名前→使う欄→メモ→欄ごとの所見→まとめ」の順（ステップ5つ）。メモの画面では【国語】のような見出しの書き方を上に大きく出す。ボタンは1つで、メモが空なら「メモなしで次へ」、貼ったら「メモから項目を読み取る」、候補が出たら「チェックした項目を反映して次へ」に変わる。メモを貼っても使わないときは「メモを使わずに次へ」。名簿の順・計画から作るときは、項目の画面の「📝 観察メモから読み取る」から開き、反映すると項目の画面に戻る。"},
   {v:"SN v1.44", d:"2026-12-10", note:"全部の欄で一度にメモを読むと、ほかの教科の候補がたくさん出て、しかも初めからチェックが付いていた問題を直した。(1) メモに欄の名前があれば、その欄だけで探す：見出しだけの行（【国語】／■算数 など）は次の見出しか空いた行まで、文の中の名前（国語：／図工では／「環境の把握」の学習では など）はその行の中だけ効く。見出しや名前のある文は、その欄に合う項目がなければほかの欄でも探さない。「生活」「家庭」は普通の文にも出るので「生活科」「家庭科」か見出しの形だけ、「体育館」「学校生活」「家庭で」は欄の名前にしない。(2) 名前がない文は、いちばん多く語が当たった欄だけを残す。それでもいくつかの欄にまたがるときは、同じ行のほかの文で多かった欄に寄せ、それでも決められない候補は「どの欄の文か決められなかった候補」として下にまとめ、初めはチェックを外して出す。(3) メモの欄の例に見出しの書き方を入れた。知的学級の指導要録で作ったメモ（5人分）で測ると、チェック付きで出るほかの教科の候補は、見出しありで459→2件、見出しなしで450→33件（学校からを除く）。"},
   {v:"SN v1.43", d:"2026-12-10", note:"指導要録の所見で多かったのに合う項目がなかった所に、4項目だけ足した（選びにくくならないよう、欄ごとに1〜2項目）：行動のようす「決められた清掃の仕事をする」、生活単元「手指を使って作品をつくる」「公共交通機関を利用する」、自立活動（環境の把握）「カレンダーで日付や曜日を確かめる」。4項目の手立てには、要録の書き方の「〜ながらであれば、」（手本を見ながらであれば、など）を入れた。要録の書き方に合わせて、自立活動の文は区分名から始める（「「環境の把握」の学習では、〜」。同じ区分の最初の文だけ）、交流学級・集団での学習の文は「交流学級での学習では、」から始めるようにした。しろさんの文例（fixed）と道徳の文には付けない（用意した文をそのまま使う）。v1.42 で「栽培や制作の活動を続ける」「校外学習」に足した語は、新しい項目に移した。"},
   {v:"SN v1.42", d:"2026-12-10", note:"メモの読み取り（キーワード照合）を、知的学級の指導要録の所見（5人分）で測って直した。足したのはどの学級でも使う一般的な語だけ（要録の文はリポジトリに入れていない）。書き分け：挨拶／あいさつ、排泄／排せつ、糊／のり、真似／まね、身に付け／身に着け、かたかな／カタカナ。語の追加：聞いて書く・助詞（国語）、数え方・順に並べる・色名（算数）、混色・版画・想像（図工）、交流学年（交流の項目）、飾りづくり・紙すき・折り染め（生活単元の制作）、運筆・言動を修正（自立活動）、司会・完食・配布物（行動のようす）など。当たっても候補にしない語：季節の飾り→自然の変化、公共交通機関→交通のきまり、相手の動き→友達をまねる、休み時間の切り替え→友達と過ごす、健康観察係→健康、一生懸命→命 など。要録の文（合う項目がある286文）での当たり：その欄だけで照らすと200→273文、外れの候補は40→31件。全部の欄で一度に照らしたときの外れの候補はほぼ変わらない（488→494件）ように、ほかの教科にも当たる広い語（作品・指先・やりとり など）は足さなかった。"},
@@ -5099,17 +5113,68 @@ document.getElementById('wipeBtn').addEventListener('click',()=>{
   setSaveState("消去しました", true);
 });
 
-/* ============ 観察メモの読み取り ============ */
-document.getElementById('analyzeBtn').addEventListener('click', ()=>{
+/* ============ 観察メモの読み取り ============
+   SN v1.45〜：項目の画面の下の折りたたみから、独立した画面（scrMemo）に移した。
+   一人ずつ作るときは「使う欄」のあと・最初の欄の項目の前に出る。ほかの流れでは項目の画面の「観察メモから読み取る」から開く。
+   ボタンは1つ（memoNext）で、状態によって働きが変わる：
+     メモが空            → 「メモなしで次へ」
+     まだ読み取っていない → 「メモから項目を読み取る」（この画面に候補を出す）
+     候補を出したあと    → 「チェックした項目を反映して次へ」 */
+let memoRead = null;   // 読み取ったときのメモの文（変えたら読み直し）
+function memoBtn(){
+  const raw = (document.getElementById('memo').value || "").trim();
+  const nx = document.getElementById('memoNext'), sk = document.getElementById('memoSkip');
+  const back = window.SHELL && SHELL.SH.memoRet === 'items';
+  const go = back ? '項目の画面に戻る' : '次へ';
+  if(!raw){ nx.textContent = `メモなしで${go} →`; sk.style.display = 'none'; return; }
+  sk.textContent = back ? '反映せずに戻る' : 'メモを使わずに次へ';
+  sk.style.display = '';
+  const has = memoRead === raw && document.querySelector('#analysis .anchk');
+  nx.textContent = has ? `チェックした項目を反映して${go} →` : 'メモから項目を読み取る';
+}
+function memoScan(){
   const raw = document.getElementById('memo').value || "";
-  if(!raw.trim()){ showAnalysis([], "メモが空です。テキストを貼り付けてください。"); return; }
   const hits = scanMemo(raw, state.active);
-  showAnalysis(hits, hits.length ? "" : "該当する項目が見つかりませんでした。手動でチェックしてください。");
-  save();
+  memoRead = raw.trim();
+  showAnalysis(hits, hits.length ? "" : "合う項目が見つかりませんでした。次の画面で項目を選んでください。");
+  save(); memoBtn();
+}
+/* チェックした候補を項目に入れる。入れた数を返す */
+function memoApply(){
+  let n = 0;
+  document.querySelectorAll('#analysis .anchk:checked').forEach(c=>{
+    const st = state.sub[c.dataset.sub];
+    if(!st) return;
+    st.sel.set(c.dataset.id, c.dataset.lvl);
+    if(st.sup && st.sup.has(c.dataset.id) && !supCands(c.dataset.id, c.dataset.lvl).includes(st.sup.get(c.dataset.id))) st.sup.delete(c.dataset.id);
+    n++;
+  });
+  if(n){ buildItems(); buildTabs(); renderAll(); }
+  return n;
+}
+function memoReset(){
+  const box = document.getElementById('analysis'); box.innerHTML = ''; box.style.display = 'none';
+  memoRead = null;
+}
+function memoGo(){
+  const S = window.SHELL; if(!S) return;
+  S.capture(); S.saveNow();
+  if(S.SH.memoRet === 'items'){ S.SH.memoRet = ''; S.show('scrItems'); return; }
+  S.firstSec();
+}
+document.getElementById('memoNext').addEventListener('click', ()=>{
+  const raw = (document.getElementById('memo').value || "").trim();
+  if(!raw){ memoGo(); return; }
+  const has = memoRead === raw && document.querySelector('#analysis .anchk');
+  if(!has){ memoScan(); return; }
+  memoApply();
+  memoGo();
 });
+document.getElementById('memoSkip').addEventListener('click', memoGo);
+document.getElementById('memo').addEventListener('input', ()=>{ memoBtn(); save(); });
 document.getElementById('memoClearBtn').addEventListener('click', ()=>{
   document.getElementById('memo').value='';
-  const box=document.getElementById('analysis'); box.innerHTML=''; box.style.display='none';
+  memoReset(); memoBtn();
   save();
 });
 
@@ -5122,7 +5187,7 @@ function showAnalysis(hits, msg){
   }
   /* SN v1.44：欄が決められなかった候補（sure:false）は、下にまとめて初めはチェックなしで出す */
   const sure = hits.filter(h=>h.sure !== false), unsure = hits.filter(h=>h.sure === false);
-  let html = `<p class="hint" style="margin:0 0 8px;">${hits.length}件の項目が見つかりました。取り込むものを選んでください。</p>`;
+  let html = `<p class="hint" style="margin:0 0 8px;"><b>${hits.length}件の項目が見つかりました。</b>入れるものにチェックを付けて、下の「チェックした項目を反映して次へ」を押してください。</p>`;
   if(unsure.length && state.active.length > 1) html += `<p class="hint" style="margin:0 0 8px;">メモに欄の名前（【国語】や「算数：」など）を見出しとして書くと、その欄だけで探すので、ほかの教科の候補が出にくくなります。</p>`;
   html += '<div class="anlist">';
   const row = (h, on)=>{
@@ -5141,25 +5206,11 @@ function showAnalysis(hits, msg){
   }
   html += '</div>';
   html += `<div class="btnrow" style="margin-top:10px;">
-    <button class="btn primary" id="applyAn">チェックした項目を反映</button>
-    <button class="btn ghost" id="anAll">全選択</button>
-    <button class="btn ghost" id="anNone">全解除</button>
+    <button type="button" class="btn ghost" id="anAll">全選択</button>
+    <button type="button" class="btn ghost" id="anNone">全解除</button>
   </div>`;
   box.innerHTML = html;
   box.style.display='block';
-
-  document.getElementById('applyAn').onclick = ()=>{
-    let n=0;
-    box.querySelectorAll('.anchk:checked').forEach(c=>{
-      const st = state.sub[c.dataset.sub];
-      if(!st) return;
-      st.sel.set(c.dataset.id, c.dataset.lvl);
-      if(st.sup && st.sup.has(c.dataset.id) && !supCands(c.dataset.id, c.dataset.lvl).includes(st.sup.get(c.dataset.id))) st.sup.delete(c.dataset.id);
-      n++;
-    });
-    buildItems(); buildTabs(); renderAll(); save();
-    box.querySelector('.hint').textContent = `${n}件を反映しました。各欄のタブを開いて確認・修正してください。`;
-  };
   document.getElementById('anAll').onclick  = ()=>box.querySelectorAll('.anchk').forEach(c=>c.checked=true);
   document.getElementById('anNone').onclick = ()=>box.querySelectorAll('.anchk').forEach(c=>c.checked=false);
 }
@@ -5216,14 +5267,14 @@ const APP = {
   multi: true, lenStep: false, defLen: 150,
   steps: {
     roster: ['名簿の読み込み','確認','使う欄','一人ずつ作る','仕上げ'],
-    single: ['名前','使う欄','欄ごとの所見','まとめ'],
+    single: ['名前','使う欄','メモ','欄ごとの所見','まとめ'],
     keikaku: ['計画の読み込み','読み取りの確認','一人ずつ作る','仕上げ'],
   },
   stepOf(scr, flow){
-    if(flow === 'keikaku') return {scrKkIn:0, scrKkOk:1, scrItems:2, scrDraft:2, scrChild:2, scrList:3}[scr];
+    if(flow === 'keikaku') return {scrKkIn:0, scrKkOk:1, scrMemo:2, scrItems:2, scrDraft:2, scrChild:2, scrList:3}[scr];
     return flow === 'roster'
-      ? {scrRoster:0, scrRosterOk:1, scrUse:2, scrItems:3, scrDraft:3, scrChild:3, scrList:4}[scr]
-      : {scrName:0, scrUse:1, scrItems:2, scrDraft:2, scrChild:3}[scr];
+      ? {scrRoster:0, scrRosterOk:1, scrUse:2, scrMemo:3, scrItems:3, scrDraft:3, scrChild:3, scrList:4}[scr]
+      : {scrName:0, scrUse:1, scrMemo:2, scrItems:3, scrDraft:3, scrChild:4}[scr];
   },
   allSecs(){ return SUBJECTS.map(s=>({ key:s.key, name:s.name })); },
   activeSecs(rec){ return rec.active; },
@@ -5280,7 +5331,7 @@ const APP = {
     });
     document.getElementById('nameInput').value = rec.yobi;
     document.getElementById('memo').value = rec.memo;
-    const an = document.getElementById('analysis'); an.innerHTML = ''; an.style.display = 'none';
+    memoReset();
     state.cur = (k && state.active.includes(k)) ? k : state.active[0];
     renderPlan(); buildUseList();
     switchTo(state.cur);
@@ -5324,6 +5375,11 @@ const APP = {
     return (mode === 'new' || mode === 'add') ? 'scrUse' : null;
   },
   render: {
+    /* 観察メモの画面（SN v1.45〜） */
+    scrMemo(){
+      document.getElementById('memoWho').innerHTML = SHELL.whoHtml();
+      memoBtn();
+    },
     scrUse(){
       buildUseList();
       const cls = SHELL.SH.useScope === 'class';
@@ -5344,7 +5400,7 @@ const APP = {
   },
   tour: [
     ['2つの作り方があります', '<p><b>個別の指導計画から作る</b>：学級全員分の個別の指導計画（Excel）を読み込み、氏名と評価の文を読み取って作ります。</p><p><b>一人ずつ作る</b>：名前を入れて、一人分ずつ作ります。</p>'],
-    ['1画面ずつ進みます', '<p>使う欄を選んだら、欄ごとに「項目を選ぶ→文章を確かめる」を順に進み、最後にその児童の全部の欄をまとめて見ます。項目で「言葉かけ」「一緒に」を選ぶと、行った手立て（例：ふりがなを付けると、）をその項目ごとに選べます。</p><p>「← 戻る」やブラウザの戻るボタンで1つ前に戻れます。</p>'],
+    ['1画面ずつ進みます', '<p>使う欄を選んだら、観察メモを貼る画面があります（メモがなければそのまま次へ）。【国語】のように欄の名前を見出しにして貼ると、その欄の項目だけにチェックが入ります。そのあと欄ごとに「項目を選ぶ→文章を確かめる」を順に進み、最後にその児童の全部の欄をまとめて見ます。項目で「言葉かけ」「一緒に」を選ぶと、行った手立て（例：ふりがなを付けると、）をその項目ごとに選べます。</p><p>「← 戻る」やブラウザの戻るボタンで1つ前に戻れます。</p>'],
     ['保存と確認', '<p>入力は自動で保存されます。途中で閉じても「続きから」で再開できます。</p><p>別のパソコンで続けるとき・控えを残すときは、画面上の「保存」で作業ファイルに保存し、「開く」で続きをします。保存する場所は「保存先」で確かめたり変えたりできます。共有のパソコンでは、作業のあと画面上の「学級をすべて消す」を押してください。</p><p>文章の画面の「文章を手で直す」で、下書きを直接直せます。直した文章は、項目やチェックを変えても消えません。</p><p>下書きは定型文の組み合わせです。<b>その子自身の伸びを捉える個人内評価になるよう、必ず担任が確かめてから通知表に転記してください。</b></p>'],
   ],
 };
@@ -5361,7 +5417,14 @@ document.getElementById('useNext').addEventListener('click', ()=>{
   }
   SHELL.saveNow();
   if(SH.ret === 'child'){ SHELL.show('scrChild'); return; }
-  SHELL.firstSec();
+  SH.memoRet = '';
+  SHELL.show('scrMemo');   // SN v1.45：使う欄のあとに観察メモの画面
+});
+/* 項目の画面から観察メモの画面を開く（どの流れでも使える。反映したら項目の画面に戻る） */
+document.getElementById('itemsMemo').addEventListener('click', ()=>{
+  SHELL.capture(); SHELL.saveNow();
+  SHELL.SH.memoRet = 'items';
+  SHELL.show('scrMemo');
 });
 /* 呼び方は、作ってある欄の文章にも入るので作り直す（SN v1.33：まとめの画面の「くわしい設定」に移した） */
 document.getElementById('nameInput').addEventListener('change', ()=>{
@@ -7586,7 +7649,7 @@ window.addEventListener('beforeunload', e=>{
 window.SHELL = { R, SH, save, saveNow, capture, curRec, sorted, show, secsOf, sec, recStatus, secStatus,
                  lenJudge, meter, afterEdit, setSec, switchStudent, startNewChild, openItems, readRoster,
                  rosterAnalyze, allTsv, recText, EMPTY, setSave, firstSec, startSeq, childStart, regenAll, nextChild,
-                 readSheets, blankRec, yobiOf, esc, renderStepbar, snapUndo, multiGrade, byGradeNo };
+                 readSheets, blankRec, yobiOf, esc, renderStepbar, whoHtml, snapUndo, multiGrade, byGradeNo };
 (function boot(){
   let data = null;
   try{ data = JSON.parse(localStorage.getItem(APP.storeKey) || "null"); }catch(e){}
