@@ -800,6 +800,93 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 .fmenu hr{border:none; border-top:1px solid var(--line); margin:6px 4px;}
 .fmenu .fmnote{margin:6px 8px 4px; font-size:12px; line-height:1.6; color:var(--sub);}
 #fileMenuBtn[aria-expanded="true"]{border-color:var(--accent); color:var(--accent);}
+/* ==================================================================
+   v1.78：広い画面（横1200px以上）では2列にする
+     ・文章の確認画面：左に児童の一覧（#stuPane）、右に文章と操作
+     ・項目の画面：左に項目、右にいまの文章（#prevPane）。選ぶたびに変わる
+   狭い画面では今までどおり1列（2つの欄は出さない）。
+   ================================================================== */
+#stuPane, #prevPane{display:none;}
+.sidepane{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:12px 12px 10px;
+  box-shadow:0 2px 10px rgba(31,41,51,.04); font-size:14px;}
+.sphead{display:flex; align-items:baseline; gap:8px; margin:0 2px 8px;}
+.sphead b{font-size:15.5px;}
+.sphead .spsub{color:var(--sub); font-size:13px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.sphead .linkbtn{font-size:13px; padding:2px 6px;}
+.splist{list-style:none; margin:0; padding:0; overflow:auto; max-height:calc(100vh - var(--headh, 60px) - 190px);}
+.splist li + li{border-top:1px solid #eef1f4;}
+.sprow{display:grid; grid-template-columns:2.2em minmax(0,1fr) auto auto; gap:6px; align-items:center; width:100%;
+  padding:7px 6px; border:none; background:none; font:inherit; font-size:14px; color:var(--ink); text-align:left; cursor:pointer; border-radius:8px;}
+.sprow:hover{background:var(--accent-soft);}
+.sprow.cur{background:var(--accent); color:#fff;}
+.sprow.cur .badge{background:#fff;}
+.sprow .no{color:var(--sub); text-align:right; font-variant-numeric:tabular-nums;}
+.sprow.cur .no{color:#fff;}
+.sprow .nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.sprow .nm .ntc{color:var(--warn); font-weight:700; margin-left:3px;}
+.sprow.cur .nm .ntc{color:#ffe1b8;}
+.sprow .ln{font-size:12.5px; color:var(--sub); font-variant-numeric:tabular-nums;}
+.sprow .ln.bad{color:var(--warn); font-weight:700;}
+.sprow.cur .ln{color:#fff;}
+.sprow .badge{font-size:11.5px; padding:1px 7px;}
+.spempty{color:var(--sub); font-size:13px; padding:10px 6px; margin:0;}
+.spkeys{margin:8px 2px 0; font-size:12.5px; color:var(--sub);}
+#stuPane .fchips{gap:4px;}
+#stuPane .fchips button{font-size:12.5px; padding:2px 8px;}
+main.stage:has(#scrDraft.editing) #stuPane{opacity:.35; pointer-events:none;}
+/* 絞り込み（所見一覧と左の一覧で共通） */
+.fchips{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px;}
+.fchips button{font:inherit; font-size:13px; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:#fff;
+  color:var(--ink); cursor:pointer; white-space:nowrap;}
+.fchips button b{margin-left:4px; font-variant-numeric:tabular-nums;}
+.fchips button:hover{border-color:var(--accent); color:var(--accent);}
+.fchips button.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+.fchips button.zero:not(.on){color:var(--sub); border-style:dashed;}
+.listcount .fchips{margin:0; justify-content:flex-end;}
+.listcount{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end;}
+.listtable .nofit{padding:14px; color:var(--sub); text-align:center;}
+/* 項目の画面の右：いまの文章 */
+.pvtext{border:1px solid var(--line); border-radius:10px; padding:10px 14px; line-height:1.85; font-size:15px; min-height:120px;
+  max-height:calc(100vh - var(--headh, 80px) - 260px); overflow:auto; background:#fff;}
+.pvtext.empty{color:var(--sub);}
+.pvtext .pvnew{background:#fff1b8; border-radius:3px; transition:background 1.2s ease;}
+.pvtext .pvnew.fade{background:transparent;}
+.pvmeta{display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:8px 2px 0; font-size:13.5px;}
+#pvGo{width:100%; margin-top:10px; min-height:44px; font-size:16px; border-color:var(--accent); color:var(--accent); font-weight:700;}
+/* キー操作の印 */
+[data-kbd]::after{content:attr(data-kbd); display:inline-block; margin-left:8px; padding:0 5px; border:1px solid currentColor;
+  border-radius:4px; font-size:11px; font-weight:400; line-height:1.5; vertical-align:2px;}
+#cats .item.kbcur{outline:3px solid #e8a800; outline-offset:2px; border-radius:8px;}
+#cats .item:focus{outline:none;}
+/* 文章の確認画面の操作の帯：役割ごとにまとめる */
+#scrDraft .opbar .tgrp{display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 6px 4px 10px;
+  border:1px solid var(--line); border-radius:12px; background:#f6f9fc;}
+#scrDraft .opbar .tgrp .tglabel{font-size:13px; color:var(--sub); font-weight:700;}
+#scrDraft .opbar .tgrp button{min-height:38px; padding:5px 12px; background:#fff;}
+#scrDraft .opbar .tools > #undoDraft{min-height:38px; padding:5px 12px;}
+/* コピーは文章のすぐ下（字数の行）に置く */
+#scrDraft .meterbar #copyBtn{margin-left:auto; font:inherit; font-size:14.5px; padding:4px 14px; min-height:34px; border:2px solid var(--accent);
+  border-radius:8px; background:#fff; cursor:pointer;}
+#scrDraft .meterbar #copyBtn:hover{background:var(--accent-soft);}
+#scrDraft .meterbar #copyBtn.ui-copied{background:var(--ok) !important; border-color:var(--ok) !important; color:#fff !important;}
+#scrDraft.editing .meterbar #copyBtn{opacity:.35; pointer-events:none;}
+/* 削除は操作の帯から離して、画面のいちばん下に置く */
+#scrDraft .verline{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px;}
+#scrDraft .verline .delbtn{font:inherit; font-size:13.5px; padding:5px 12px; border:1px solid #e7c6a7; border-radius:8px; background:#fff;
+  color:var(--warn); cursor:pointer;}
+#scrDraft .verline .delbtn:hover{border-color:var(--warn); background:var(--warn-soft);}
+#scrDraft.editing .verline .delbtn{opacity:.35; pointer-events:none;}
+@media (min-width:1200px){
+  .headrow, body[data-scr="scrDraft"] .headrow{max-width:1240px;}
+  body[data-scr="scrDraft"] .stage, body[data-scr="scrItems"] .stage{max-width:1240px; display:grid; gap:18px; align-items:start;}
+  body[data-scr="scrDraft"] .stage{grid-template-columns:300px minmax(0,1fr);}
+  body[data-scr="scrItems"] .stage{grid-template-columns:minmax(0,1fr) 400px;}
+  body[data-scr="scrList"] .stage{max-width:1100px;}
+  body[data-scr="scrDraft"] #stuPane{display:block; position:sticky; top:calc(var(--headh, 60px) + 10px);}
+  body[data-scr="scrItems"] #prevPane{display:block; position:sticky; top:calc(var(--headh, 80px) + 12px);}
+  body[data-scr="scrItems"] #itemsMeter{display:none;}
+  body[data-scr="scrDraft"] .appfoot, body[data-scr="scrItems"] .appfoot{max-width:1240px;}
+}
 </style>
 </head>
 <body>
@@ -833,6 +920,13 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 </header>
 
 <main class="stage">
+<!-- v1.78：文章の確認画面の左に出す児童の一覧（広い画面だけ） -->
+<aside class="sidepane" id="stuPane" aria-label="児童の一覧">
+  <div class="sphead"><b>児童</b><span class="spsub" id="spSub"></span><button type="button" class="linkbtn" id="spToList">所見一覧へ</button></div>
+  <div class="fchips" id="spChips" role="group" aria-label="絞り込み"></div>
+  <ol class="splist" id="spList"></ol>
+  <p class="spkeys">↑ ↓ キーでも児童を移れます</p>
+</aside>
 
 <!-- ===== スタート ===== -->
 <section class="screen" id="scrStart" data-title="はじめの画面">
@@ -1049,7 +1143,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   <div class="meterbar" id="itemsMeter"></div>
   <div class="navrow">
     <button type="button" class="btn ghost" id="pagePrev">← 前へ</button>
-    <button type="button" class="btn ghost" id="undoItems" disabled>元に戻す</button>
+    <button type="button" class="btn ghost" id="undoItems" disabled data-kbd="Ctrl＋Z">元に戻す</button>
     <button type="button" class="btn primary" id="pageNext" data-primary>次へ →</button>
   </div>
 </section>
@@ -1064,6 +1158,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   <div class="meterbar">
     <span id="lenMeta">— 字</span>
     <span id="tip"></span>
+    <button id="copyBtn">コピー</button>
   </div>
   <div class="halfnote" id="halfNote" style="display:none;"></div>
   <div class="unitnote-box" id="unitNote" style="display:none;"></div>
@@ -1076,20 +1171,20 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   <!-- v1.75：よく使う操作を、前後の児童へ進むボタンと同じ画面下の帯にまとめる -->
   <div class="navrow opbar" id="draftBar">
     <div class="tools">
-      <button id="copyBtn">コピー</button>
-      <button id="handBtn">文章を手で直す</button>
-      <button id="regenBtn">別の言い方にする</button>
-      <button id="editItems">項目を選び直す</button>
-      <button id="undoDraft" disabled>元に戻す</button>
+      <span class="tgrp" role="group" aria-label="文章を変える"><span class="tglabel">文章を変える</span>
+        <button id="regenBtn">別の言い方にする</button>
+        <button id="handBtn">文章を手で直す</button>
+        <button id="editItems">項目を選び直す</button>
+      </span>
+      <button id="undoDraft" disabled data-kbd="Ctrl＋Z">元に戻す</button>
       <span class="uitip" tabindex="0" data-tip="「別の言い方にする」は、同じ内容で書き出しや文末を変えます。「文章を手で直す」で直した文章は、聞かずに消えることはありません。">？</span>
     </div>
     <span class="navgrp navleft">
       <button type="button" class="btn ghost" id="draftSub"></button>
-      <button type="button" class="btn ghost delbtn" id="delCurBtn" title="いま開いている児童を学級から削除します">この児童を削除</button>
     </span>
     <span class="navgrp">
       <button type="button" class="btn ghost" id="draftBack" style="display:none;"></button>
-      <button type="button" class="btn primary" id="draftMain" data-primary></button>
+      <button type="button" class="btn primary" id="draftMain" data-primary data-kbd="Enter"></button>
     </span>
   </div>
   <p class="hint center" id="draftKeys"></p>
@@ -1126,7 +1221,10 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     </div>
     <button type="button" class="btn ghost" id="clearBtn">選んだ項目をすべて外す</button>
   </details>
-  <p class="verline"><span class="notever" id="noteVer"></span></p>
+  <div class="verline">
+    <button type="button" class="delbtn" id="delCurBtn" title="いま開いている児童を学級から削除します">この児童を削除</button>
+    <span class="notever" id="noteVer"></span>
+  </div>
 </section>
 
 <!-- ===== 所見一覧 ===== -->
@@ -1176,6 +1274,14 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   <input type="file" id="c4thFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
 </section>
 
+<!-- v1.78：項目の画面の右に出す、いまの文章（広い画面だけ） -->
+<aside class="sidepane" id="prevPane" aria-label="いまの文章">
+  <div class="sphead"><b>いまの文章</b><span class="spsub" id="pvWho"></span></div>
+  <div class="pvtext empty" id="pvText"></div>
+  <div class="pvmeta"><span id="pvLen"></span><span id="pvJudge"></span></div>
+  <button type="button" class="btn ghost" id="pvGo">文章を確認する →</button>
+  <p class="spkeys">キー：↑ ↓ 項目を移る／1 できる・2 伸長中・3 課題・0 選ばない／Ctrl＋Z 元に戻す</p>
+</aside>
 </main>
 
 <footer class="appfoot"><span class="filestate" id="fileState"></span><span class="savestate ok" id="saveState">自動保存：オン</span></footer>
@@ -1330,9 +1436,10 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 function tipHtml(text){
   return '<span class="uitip" tabindex="0" data-tip="' + String(text).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '">？</span>';
 }
-const APP_VERSION = "v1.77";
+const APP_VERSION = "v1.78";
 const APP_DATE    = "2026-12-14";
 const APP_HISTORY = [
+  {v:"v1.78", d:"2026-12-14", note:"業務アプリのUX設計の基本原則（画面の横幅を活かす・扱う対象を主役にする・操作の結果をすぐ見せる・キーボードで速く操作する）に合わせて6点を直した。(1) 横幅の広い画面（1200px以上）では、文章の確認画面の左に児童の一覧を出し、押すとその児童に移る（↑↓キーでも移れる）。(2) 項目の画面の右に、いまの文章と字数を出し、項目を選ぶたびに変わる。新しく入った文には一瞬色が付く。(3) 一人ずつ作るとき、2人目からは手順の帯に「文字数」を出さない（文字数は1人目で決めてある）。出席番号の欄でもEnterで次へ進む。(4) 文章の確認画面のボタンを役割ごとに分けた。「別の言い方にする・文章を手で直す・項目を選び直す」を「文章を変える」にまとめ、「コピー」は文章のすぐ下、「この児童を削除」は操作の帯から離して画面のいちばん下に置いた。(5) 所見一覧の人数を押すと、未作成・下書き・確認済み・お知らせあり・めやす外の児童だけに絞り込める（左の児童の一覧も同じ）。(6) 項目の画面で↑↓で項目を移り、1 できる・2 伸長中・3 課題・0 選ばない で選べる。Ctrl＋Zで元に戻す。主なボタンにキーの印を付けた。狭い画面では今までどおり1列。"},
   {v:"v1.77", d:"2026-12-14", note:"画面の情報量を減らした（アプリの操作に慣れていない先生でも迷わないことを最優先に、説明は必要なときに見る形にした）。(1) 文章の確認画面と所見一覧のお知らせは、大事なものから1つだけを出し、残りは「ほかのお知らせ n件」を押すと開く。大事な順は、文章の画面：学習内容が未決定（赤字）→課題だけ→固定が長い・固定した文のもとの項目が外れた→確かめる語（委員会など）→同じ文→片方の面だけで約半分→学習内容（すべて決定済み）。所見一覧：学習内容が未決定→固定が長い→同じ文。お知らせの文も短くし、くわしい説明は「？」に移した。(2) 出しっぱなしだった説明文（はじめの画面の学級名・保存の説明、所見一覧の「全員分コピー」などの説明、固定の欄の説明、文章の画面のキー操作の案内、取り込みの確認画面の★や総括の説明など）を「？」に移した。「？」は押すと説明が出て、もう一度押すかほかの所を押すと閉じる。取り込みの確認画面は、人数・読み取れない値・△が2つ以上の児童など確かめてほしいことだけを出し、ほかは「ほかのお知らせ n件」にまとめた。(3) 画面の上のボタンを「保存」「ファイル ▾」「？ 使い方」にした。「ファイル ▾」に、開く・名前を付けて保存・保存先・学級をすべて消すをまとめた（共有のパソコンの注意もここに出す）。未保存の知らせが上と下に2回出ていたので、上の札だけにした。所見一覧の「くわしい設定（作業ファイル・学級の消去）」はメニューと同じなのでなくした。(4) 「この下書きは定型文を組み合わせたもの〜確かめてから転記してください」の注意書きを文章の画面・所見一覧から外し、コピー・全員分コピー・CSVで保存・C4th用Excelに書き込むを押したときに、アプリを開いている間に1回だけ出すようにした。文章の生成・データの形は変えていない。"},
   {v:"v1.76", d:"2026-12-14", note:"v1.75 より前に、面（生活面・学習面）をめやすの半分を超える長さで固定した児童のために、2点を足した。(1) 固定した面の字数が、めやすの約半分の1.15倍（175字なら101字）を超え、もう片方の面を固定していない児童に「固定が長い」の印を付ける（所見一覧の状態の列・文章の画面の「固定」の欄）。所見一覧の上に、その人数を知らせる。(2) 「固定を外して、半分で作り直す」：その面の固定を外し、その面の項目だけでめやすの約半分の文を作り直して、もう一度固定する（★は今までどおり必ず入る）。文章の画面では一人ずつ（元に戻すで戻せる）、所見一覧の知らせからは該当する全員をまとめて作り直せる。もう片方の面の固定・1つずつ固定した文はそのまま残す。その面の項目が選ばれていない児童・文章を手で直してある児童は作り直さない。"},
   {v:"v1.75", d:"2026-12-14", note:"先生方の試用の声をもとに3点を直した。(1) 児童を消す操作を分かりやすくした。所見一覧の小さな「×」を「削除」と書いたボタンにした。所見一覧の左のチェックで児童を選び、下に出る帯の「選んだ児童を削除」でまとめて消せるようにした（「全員を選ぶ」のチェックもある）。文章の確認画面の帯にも「この児童を削除」を置いた。(2) 文章の確認画面で、よく使う操作（コピー・文章を手で直す・別の言い方にする・項目を選び直す・元に戻す・この児童を削除）を、前の児童／次の児童へ進むボタンと同じ、画面の下に固定した1本の帯にまとめた。スクロールしても帯は画面の下に残る。(3) 成績一覧が片方の面だけ（生活面＝行動の記録だけ、または学習面＝学習の記録だけ）のとき、その面の文はめやすの約半分（175字なら88字）までにする。あとでもう片方の面の一覧を読み込むと、残りの字数にその面の文が入る（先に面を固定しておくと、固定した面の文は変わらない）。文章の画面にそのことを知らせ、「めやすいっぱいまで作る」で半分にするのをやめられる。一人ずつ作るときや、両方の面がある一覧では今までどおり。データは rec.half（'learn'／'life'／null）。選んである項目が片方の面だけのときにだけ効く（もう片方の面の項目を足すと、半分にしない）。"},
@@ -7962,9 +8069,11 @@ var nav = { scr:'scrStart', flow:'', mode:'', page:0, from:'', undo:null, banner
 const STEPS = {
   import: ['読み込み','確認','文字数','一人ずつ確認','仕上げ'],
   single: ['名前と学年','文字数','項目を選ぶ','文章の確認'],
+  single2: ['名前と学年','項目を選ぶ','文章の確認'],   // v1.78：2人目から（文字数は1人目で決めてある）
 };
 function stepOf(scr){
   if(nav.flow === 'import') return {scrImport:0, evalModal:1, scrLen:2, scrItems:3, scrDraft:3, scrList:4}[scr];
+  if(nav.flow === 'single' && !nav.lenStep) return {scrName:0, scrItems:1, scrDraft:2}[scr];   // v1.78
   if(nav.flow === 'single') return {scrName:0, scrLen:1, scrItems:2, scrDraft:3}[scr];
 }
 
@@ -8025,19 +8134,19 @@ function showScreen(id, opt){
   window.scrollTo(0, 0);
 }
 function navSnap(){
-  return { scr:nav.scr, flow:nav.flow, mode:nav.mode, page:nav.page, from:nav.from, id:roster.curId };
+  return { scr:nav.scr, flow:nav.flow, mode:nav.mode, page:nav.page, from:nav.from, id:roster.curId, lenStep:!!nav.lenStep };
 }
 window.addEventListener('popstate', e=>{
   const s = e.state;
   if(!s || !s.scr) return;
-  nav.flow = s.flow; nav.mode = s.mode; nav.page = s.page || 0; nav.from = s.from || '';
+  nav.flow = s.flow; nav.mode = s.mode; nav.page = s.page || 0; nav.from = s.from || ''; nav.lenStep = !!s.lenStep;
   if(s.id && s.id !== roster.curId && roster.students.some(x=>x.id===s.id)){ nav.undo = null; switchTo(s.id); }
   showScreen(s.scr, {push:false});
 });
 
 function renderStepbar(){
   const bar = $('stepbar');
-  const steps = STEPS[nav.flow];
+  const steps = STEPS[nav.flow === 'single' && !nav.lenStep ? 'single2' : nav.flow];   // v1.78
   const idx = stepOf(nav.scr);
   if(!steps || idx == null || nav.mode === 'one' || nav.scr === 'scrStart'){ bar.style.display = 'none'; return; }
   bar.innerHTML = steps.map((t,i)=>`<li class="${i<idx?'done':i===idx?'cur':''}">${t}</li>`).join('');
@@ -8205,7 +8314,7 @@ function startNewChild(mode, withLen){
   nav.undo = null;
   applyRecord(rec);
   renderRoster(); saveNow();
-  nav.mode = mode; nav.withLen = !!withLen; nav.from = '';
+  nav.mode = mode; nav.withLen = !!withLen; nav.lenStep = !!withLen; nav.from = '';   // v1.78：lenStep は手順の帯に使う
   showScreen('scrName');
   setTimeout(()=>{ try{ $('nameIn').focus(); }catch(e){} }, 0);
 }
@@ -8277,6 +8386,7 @@ function renderItems(){
   syncUndoBtns();
 }
 function renderItemsMeter(){
+  renderPrev();   // v1.78
   const n = DB.filter(g=>(g.grade||'all')==='all' || g.grade===state.grade)
     .flatMap(g=>g.items).filter(i=>state.sel.has(i.id) && itemInBand(i, state.grade)).length;
   const el = $('itemsMeter');
@@ -8499,7 +8609,8 @@ function renderBulkBar(){
   $('bulkN').innerHTML = `<b>${n}人</b>を選んでいます`;
   $('bulkDel').textContent = `選んだ ${n}人を削除`;
   const all = $('ckAll');
-  if(all){ all.checked = n > 0 && n === roster.students.length; all.indeterminate = n > 0 && n < roster.students.length; }
+  const nv = document.querySelectorAll('#listTable tr.lrow').length || roster.students.length;   // v1.78：絞り込んでいるときは表示している人数で
+  if(all){ all.checked = n > 0 && n >= nv; all.indeterminate = n > 0 && n < nv; }
 }
 function renderList(){
   const box = $('listTable');
@@ -8508,7 +8619,10 @@ function renderList(){
   [...listSel].forEach(id=>{ if(!list.some(s=>s.id === id)) listSel.delete(id); });   // v1.75
   const c = { none:0, draft:0, ok:0 };
   list.forEach(s=>c[statusOf(s)]++);
-  $('rosterCount').innerHTML = `<b>${list.length}人</b>　確認済み <b>${c.ok}</b>・下書き <b>${c.draft}</b>・未作成 <b>${c.none}</b>`;
+  // v1.78：数を押すと、その児童だけに絞り込む（左の児童の一覧と共通）
+  const fx = filterCtx(list);
+  $('rosterCount').innerHTML = `<b>${list.length}人</b>` + fchipsHtml(fx);
+  $('rosterCount').querySelectorAll('.fchips button').forEach(b=>b.addEventListener('click', ()=>setFilter(b.dataset.f)));
   const bn = $('listBanner');
   bn.textContent = nav.banner; bn.style.display = nav.banner ? '' : 'none';
   // v1.48：同じ文のチェック
@@ -8541,7 +8655,9 @@ function renderList(){
     us.style.display = nAutoU ? '' : 'none';
   }
   let html = '<table><thead><tr><th class="ck"><input type="checkbox" id="ckAll" title="全員を選ぶ／選ぶのをやめる" aria-label="全員を選ぶ"></th><th>番号</th><th>名前</th><th>所見（書き出し）</th><th>字数</th><th>状態</th><th></th></tr></thead><tbody>';
-  list.forEach(s=>{
+  const shown = list.filter(s=>fx.test(s));   // v1.78
+  if(!shown.length) html += `<tr><td colspan="7" class="nofit">「${FILTER_NAME[listFilter]}」に当てはまる児童はいません。<button type="button" class="linkbtn" id="fAllBtn">すべて表示する</button></td></tr>`;
+  shown.forEach(s=>{
     const dl = dups.get(s.id) || [];
     const dmark = dl.length
       ? `<span class="dupmark" title="${esc(dl.map(x=>x.t + '。（' + x.n + '人）').join('\n'))}">同じ文 ${dl.length}</span>` : '';
@@ -8565,6 +8681,7 @@ function renderList(){
   });
   html += '</tbody></table>';
   box.innerHTML = html;
+  const fab = $('fAllBtn'); if(fab) fab.addEventListener('click', ()=>setFilter('all'));   // v1.78
   box.querySelectorAll('tr.lrow').forEach(tr=>{
     const id = tr.dataset.id;
     tr.addEventListener('click', e=>{
@@ -8590,7 +8707,7 @@ function renderList(){
   });
   const all = $('ckAll');   // v1.75
   if(all) all.addEventListener('change', ()=>{
-    if(all.checked) roster.students.forEach(s=>listSel.add(s.id)); else listSel.clear();
+    if(all.checked) box.querySelectorAll('tr.lrow').forEach(tr=>listSel.add(tr.dataset.id)); else listSel.clear();   // v1.78：表示している児童だけ
     box.querySelectorAll('tr.lrow').forEach(tr=>{
       const on = listSel.has(tr.dataset.id);
       tr.classList.toggle('picked', on); tr.querySelector('.rowck').checked = on;
@@ -8598,6 +8715,7 @@ function renderList(){
     renderBulkBar();
   });
   renderBulkBar();
+  renderSide();   // v1.78：左の児童の一覧も同じ内容で描き直す
 }
 function autoOf(s){ return (s && s.out && !s.hand && Array.isArray(s.autoSent)) ? s.autoSent.filter(x=>s.out.includes(x)) : []; }   // v1.63
 function openFromList(id){
@@ -8911,7 +9029,7 @@ document.addEventListener('keydown', e=>{
   if(handEditing()) return;   // v1.59：手直しの途中は、Enter・←→で画面を動かさない
   const a = document.activeElement, tag = a ? a.tagName : '';
   if(e.key === 'Enter'){
-    if(a && a.id === 'nameIn'){ e.preventDefault(); if(!$('nameNext').disabled) $('nameNext').click(); return; }
+    if(a && (a.id === 'nameIn' || a.id === 'noIn')){ e.preventDefault(); if(!$('nameNext').disabled) $('nameNext').click(); return; }   // v1.78：番号の欄でも
     if(['INPUT','TEXTAREA','SELECT','BUTTON','SUMMARY','A'].includes(tag)) return;
     const p = document.querySelector('.screen.on [data-primary]');
     if(p && !p.disabled){ e.preventDefault(); p.click(); }
@@ -8924,6 +9042,206 @@ document.addEventListener('keydown', e=>{
   else if(nav.scr === 'scrItems'){
     const p = nav.page + d;
     if(p >= 0 && p < PAGES.length){ e.preventDefault(); openItems(p, nav.from); }
+  }
+});
+
+
+/* ==================================================================
+   v1.78：広い画面の2列・絞り込み・キー操作
+   ================================================================== */
+/* ---- 絞り込み（所見一覧と、文章の確認画面の左の一覧で共通。保存しない） ---- */
+let listFilter = 'all';
+const FILTER_NAME = { all:'すべて', none:'未作成', draft:'下書き', ok:'確認済み', note:'お知らせあり', len:'めやす外' };
+/* お知らせ：同じ文・確かめる語・学習内容が自動のまま・固定が長い・固定した文のもとの項目が外れた */
+function noteOfRec(s, didx){
+  if(!s || !s.out) return false;
+  return dupOf(s, didx).length > 0 || checksOf(s.out).length > 0 || autoOf(s).length > 0
+    || longLocks(s).length > 0 || (typeof sentLockMissing === 'function' && (sentLockMissing(s) || []).length > 0);
+}
+function lenBadRec(s){
+  if(!s || !s.out) return false;
+  return lenJudge([...s.out].length, recEffLen(s)).cls !== 'meter-ok';
+}
+function filterCtx(list){
+  const didx = dupIndex(null);
+  const note = new Set(list.filter(s=>noteOfRec(s, didx)).map(s=>s.id));
+  const n = { all:list.length, none:0, draft:0, ok:0, note:note.size, len:0 };
+  list.forEach(s=>{ n[statusOf(s)]++; if(lenBadRec(s)) n.len++; });
+  const test = s=>listFilter === 'all' ? true
+    : listFilter === 'note' ? note.has(s.id)
+    : listFilter === 'len' ? lenBadRec(s)
+    : statusOf(s) === listFilter;
+  return { n, note, test };
+}
+function fchipsHtml(fx){
+  return `<span class="fchips" role="group" aria-label="絞り込み">` + Object.keys(FILTER_NAME).map(k=>
+    `<button type="button" data-f="${k}" class="${k === listFilter ? 'on' : ''}${fx.n[k] ? '' : ' zero'}" aria-pressed="${k === listFilter}">${FILTER_NAME[k]}<b>${fx.n[k]}</b></button>`
+  ).join('') + `</span>`;
+}
+function setFilter(f){
+  listFilter = FILTER_NAME[f] ? f : 'all';
+  renderList();   // renderList の最後で renderSide も描き直す
+}
+
+/* ---- 文章の確認画面の左：児童の一覧 ---- */
+function renderSide(){
+  const ul = $('spList'); if(!ul) return;
+  const list = sortedStudents();
+  const fx = filterCtx(list);
+  $('spSub').textContent = `${(roster.cls||'').trim() || '学級'}・${list.length}人`;
+  const ch = $('spChips');
+  ch.innerHTML = fchipsHtml(fx).replace(/^<span[^>]*>|<\/span>$/g, '').replace('お知らせあり<b>', 'お知らせ<b>');   // 狭い欄なので短く
+  ch.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>setFilter(b.dataset.f)));
+  const shown = list.filter(s=>fx.test(s) || s.id === roster.curId);
+  if(!shown.length){ ul.innerHTML = `<li><p class="spempty">「${FILTER_NAME[listFilter]}」に当てはまる児童はいません。</p></li>`; return; }
+  ul.innerHTML = shown.map(s=>{
+    const n = s.out ? [...s.out].length : 0;
+    const st = statusOf(s);
+    const nt = fx.note.has(s.id);
+    return `<li><button type="button" class="sprow${s.id === roster.curId ? ' cur' : ''}" data-id="${esc(s.id)}"`
+      + `${s.id === roster.curId ? ' aria-current="true"' : ''} title="${esc(((s.no||'').trim() ? s.no + '番 ' : '') + ((s.name||'').trim() || '（名前なし）'))}${nt ? '（お知らせあり）' : ''}">`
+      + `<span class="no">${esc((s.no||'').trim() || '—')}</span>`
+      + `<span class="nm">${esc((s.name||'').trim() || '（名前なし）')}${nt ? '<span class="ntc" aria-label="お知らせあり">！</span>' : ''}</span>`
+      + `<span class="ln${lenBadRec(s) ? ' bad' : ''}">${n ? n + '字' : ''}</span>`
+      + `<span class="badge ${st}">${STATUS_LABEL[st]}</span></button></li>`;
+  }).join('');
+  ul.querySelectorAll('.sprow').forEach(b=>b.addEventListener('click', ()=>sideOpen(b.dataset.id)));
+  const cur = ul.querySelector('.sprow.cur');
+  if(cur && nav.scr === 'scrDraft'){
+    const r = cur.getBoundingClientRect(), u = ul.getBoundingClientRect();
+    if(r.top < u.top || r.bottom > u.bottom) cur.scrollIntoView({block:'nearest'});
+  }
+}
+/* 左の一覧で児童を押したとき。順に確認している流れ（seq）はそのまま、それ以外は一覧から開いたときと同じ */
+function sideOpen(id){
+  if(handEditing() || !roster.students.some(s=>s.id === id)) return;
+  if(id === roster.curId) return;
+  if(nav.mode === 'seq'){
+    nav.undo = null; switchTo(id);
+    if(!state.sel.size && !state.hand && !lockOn()) openItems(0, 'draft');
+    else openDraft(id, 'seq');
+    return;
+  }
+  openFromList(id);
+}
+/* ↑ ↓：左の一覧の並び（絞り込んでいればその中）で前後の児童へ */
+function sideMove(d){
+  const list = sortedStudents();
+  const fx = filterCtx(list);
+  const shown = list.filter(s=>fx.test(s) || s.id === roster.curId);
+  const i = shown.findIndex(s=>s.id === roster.curId);
+  const t = shown[i + d];
+  if(t){ sideOpen(t.id); return true; }
+  return false;
+}
+$('spToList').addEventListener('click', ()=>showScreen('scrList'));
+/* 上の帯（固定）の高さを、2つの欄の止まる位置に使う */
+(function(){
+  const h = document.querySelector('header.apphead'); if(!h) return;
+  const set = ()=>document.documentElement.style.setProperty('--headh', h.offsetHeight + 'px');
+  set();
+  if(window.ResizeObserver) new ResizeObserver(set).observe(h); else window.addEventListener('resize', set);
+})();
+
+/* ---- 項目の画面の右：いまの文章（選ぶたびに変わり、新しく入った文に一瞬色を付ける） ---- */
+let pvLast = { id:null, sents:null };
+function renderPrev(){
+  const box = $('pvText'); if(!box) return;
+  const rec = curRec(); if(!rec) return;
+  const w = whoLabel(rec);
+  $('pvWho').textContent = w.nm;
+  const o = $('out');
+  const empty = o.classList.contains('empty');
+  const text = empty ? '' : o.textContent;
+  const sents = text ? text.split(/(?<=。)/).filter(x=>x.trim()) : [];
+  const key = x=>sentCore(x.replace(/。$/, '').trim());   // つなぎの言葉・文末の違いは「新しい文」にしない
+  const before = pvLast.id === rec.id && pvLast.sents ? new Set(pvLast.sents.map(key)) : null;
+  if(!sents.length){
+    box.className = 'pvtext empty';
+    box.textContent = state.sel.size ? '選んだ項目では文章ができません（ほかの学年の項目だけのときなど）。' : '左の項目を選ぶと、ここに文章ができます。';
+  }else{
+    box.className = 'pvtext';
+    box.innerHTML = sents.map(x=>(before && !before.has(key(x))) ? `<span class="pvnew">${esc(x)}</span>` : esc(x)).join('');
+    const nw = box.querySelectorAll('.pvnew');
+    if(nw.length){
+      nw[0].scrollIntoView({block:'nearest'});
+      setTimeout(()=>nw.forEach(x=>x.classList.add('fade')), 900);
+    }
+  }
+  pvLast = { id:rec.id, sents };
+  const n = [...text].length;
+  const cnt = DB.filter(g=>(g.grade||'all')==='all' || g.grade===state.grade)
+    .flatMap(g=>g.items).filter(i=>state.sel.has(i.id) && itemInBand(i, state.grade)).length;
+  $('pvLen').innerHTML = `選んだ項目 <b>${cnt}件</b>　<b>${n}字</b>（めやす ${effLen()}字）`;
+  const j = lenJudge(n, effLen());
+  const jj = $('pvJudge');
+  jj.textContent = n ? (j.cls === 'meter-ok' ? j.msg : j.cls === 'meter-short' ? `あと${effLen() - n}字ほど` : `${n - effLen()}字多い`) : '';
+  jj.className = n ? j.cls : '';
+}
+$('pvGo').addEventListener('click', ()=>openDraft(roster.curId, nav.mode));
+
+/* ---- キー操作 ----
+   項目の画面：↑ ↓ で項目を移り、1 できる・2 伸長中・3 課題・0 選ばない
+   文章の確認画面：↑ ↓ で前後の児童へ
+   どちらも Ctrl＋Z で元に戻す */
+function kbRows(){ return [...document.querySelectorAll('#cats .item')].filter(r=>r.offsetParent !== null); }
+function kbCur(){
+  const a = document.activeElement;
+  const r = a && a.closest ? a.closest('#cats .item') : null;
+  if(r && r.offsetParent !== null) return r;
+  const k = document.querySelector('#cats .item.kbcur');
+  return (k && k.offsetParent !== null) ? k : null;
+}
+function kbFocus(r){
+  document.querySelectorAll('#cats .item.kbcur').forEach(x=>x.classList.remove('kbcur'));
+  if(!r) return;
+  r.classList.add('kbcur');
+  if(!r.hasAttribute('tabindex')) r.tabIndex = -1;
+  r.focus({preventScroll:true});
+  r.scrollIntoView({block:'center'});
+}
+document.addEventListener('mousedown', e=>{
+  if(!(e.target.closest && e.target.closest('#cats .item'))) document.querySelectorAll('#cats .item.kbcur').forEach(x=>x.classList.remove('kbcur'));
+});
+document.addEventListener('keydown', e=>{
+  if([...document.querySelectorAll('.modal')].some(m=>m.style.display !== 'none')) return;
+  if(handEditing()) return;
+  if(e.altKey) return;
+  const a = document.activeElement, tag = a ? a.tagName : '';
+  const typing = (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && a.type !== 'checkbox' && a.type !== 'radio') || (a && a.isContentEditable));
+  if(typing) return;
+  // Ctrl＋Z：元に戻す
+  if((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')){
+    if(nav.scr === 'scrItems' || nav.scr === 'scrDraft'){
+      const b = $(nav.scr === 'scrItems' ? 'undoItems' : 'undoDraft');
+      if(b && !b.disabled){ e.preventDefault(); doUndo(); }
+    }
+    return;
+  }
+  if(e.ctrlKey || e.metaKey) return;
+  if(nav.scr === 'scrItems'){
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      const rows = kbRows(); if(!rows.length) return;
+      e.preventDefault();
+      const cur = kbCur();
+      let i = cur ? rows.indexOf(cur) : -1;
+      i = cur ? i + (e.key === 'ArrowDown' ? 1 : -1) : (e.key === 'ArrowDown' ? 0 : rows.length - 1);
+      kbFocus(rows[Math.max(0, Math.min(rows.length - 1, i))]);
+      return;
+    }
+    const lv = { '1':'can', '2':'grow', '3':'issue' }[e.key];
+    if(lv || e.key === '0'){
+      const r = kbCur(); if(!r) return;
+      e.preventDefault();
+      if(e.key === '0'){ const c = r.querySelector('.clr'); if(c && r.querySelector('input:checked')) c.click(); }
+      else{ const inp = r.querySelector(`input[data-lvl="${lv}"]`); if(inp && !inp.checked) inp.click(); }
+      kbFocus(r);
+    }
+    return;
+  }
+  if(nav.scr === 'scrDraft' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){
+    if(tag === 'INPUT' || $('sentPop')) return;
+    if(sideMove(e.key === 'ArrowDown' ? 1 : -1)) e.preventDefault();
   }
 });
 
