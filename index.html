@@ -800,6 +800,26 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 .fmenu hr{border:none; border-top:1px solid var(--line); margin:6px 4px;}
 .fmenu .fmnote{margin:6px 8px 4px; font-size:12px; line-height:1.6; color:var(--sub);}
 #fileMenuBtn[aria-expanded="true"]{border-color:var(--accent); color:var(--accent);}
+/* v1.79：項目の画面のボタンを2段に（上：学習面／生活面、下：その中の細かいボタン） */
+.pagechips{display:block;}
+.pagechips .domtabs{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.pagechips .domtab{display:flex; align-items:center; justify-content:center; gap:10px; min-height:50px; padding:8px 14px;
+  border:2px solid var(--line); border-radius:12px 12px 0 0; border-bottom:none; background:var(--panel);
+  font:inherit; font-size:18px; font-weight:700; color:var(--sub); cursor:pointer;}
+.pagechips .domtab .n{font-size:13px; font-weight:700; padding:1px 9px; border-radius:999px; background:#eef1f4; color:var(--sub); margin:0;}
+.pagechips .domtab:hover{color:var(--accent); border-color:var(--accent);}
+.pagechips .domtab.cur{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
+.pagechips .domtab.cur .n{background:var(--accent); color:#fff;}
+.pagechips .subtabs{display:flex; flex-wrap:wrap; gap:6px; padding:10px; border:2px solid var(--accent); border-radius:0 0 12px 12px;
+  background:var(--accent-soft);}
+.pagechips .subtabs button{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line); border-radius:18px;
+  font-size:14.5px; padding:6px 14px; color:var(--ink);}
+.pagechips .subtabs button .k{display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#eef1f4;
+  color:var(--sub); font-size:12px; font-weight:700;}
+.pagechips .subtabs button.cur{background:var(--accent); border-color:var(--accent); color:#fff;}
+.pagechips .subtabs button.cur .k{background:#fff; color:var(--accent);}
+.pagechips .subtabs button:hover:not(.cur){border-color:var(--accent); color:var(--accent);}
+.pagechips .subtabs button .n{margin:0; font-weight:700;}
 /* ==================================================================
    v1.78：広い画面（横1200px以上）では2列にする
      ・文章の確認画面：左に児童の一覧（#stuPane）、右に文章と操作
@@ -1436,9 +1456,10 @@ main.stage:has(#scrDraft.editing) #stuPane{opacity:.35; pointer-events:none;}
 function tipHtml(text){
   return '<span class="uitip" tabindex="0" data-tip="' + String(text).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '">？</span>';
 }
-const APP_VERSION = "v1.78";
+const APP_VERSION = "v1.79";
 const APP_DATE    = "2026-12-14";
 const APP_HISTORY = [
+  {v:"v1.79", d:"2026-12-14", note:"項目の画面のボタンを、先生が考える「学習面」「生活面」の2段にした。(1) 上の段に「学習面」「生活面」の2つ（選んだ件数つき）を置き、押すと下の段にその中の細かいボタンが出る。学習面は「各教科の様子」「学習態度」、生活面は「生活の習慣・きまり」「健康・体力」「係・当番・学級会」「友達との関わり」「学校行事」。(2) 各教科を先頭にし、「次へ」・←→キーもこの順に進む。(3) 学習面の総括は「教科全体のまとめ」として各教科の様子の先頭に置いた。(4) 名前を変えた（学習面→学習態度、生活・行動面→生活の習慣・きまり、健康・体力面→健康・体力、特別活動・係活動→係・当番・学級会、人とのかかわり→友達との関わり、特別活動・学校行事→学校行事）。文例を見る画面のカテゴリも同じ名前・同じ並びにした。中のカテゴリ名・保存データ・成績一覧の取り込み・文章の作り方は変えていない。"},
   {v:"v1.78", d:"2026-12-14", note:"業務アプリのUX設計の基本原則（画面の横幅を活かす・扱う対象を主役にする・操作の結果をすぐ見せる・キーボードで速く操作する）に合わせて6点を直した。(1) 横幅の広い画面（1200px以上）では、文章の確認画面の左に児童の一覧を出し、押すとその児童に移る（↑↓キーでも移れる）。(2) 項目の画面の右に、いまの文章と字数を出し、項目を選ぶたびに変わる。新しく入った文には一瞬色が付く。(3) 一人ずつ作るとき、2人目からは手順の帯に「文字数」を出さない（文字数は1人目で決めてある）。出席番号の欄でもEnterで次へ進む。(4) 文章の確認画面のボタンを役割ごとに分けた。「別の言い方にする・文章を手で直す・項目を選び直す」を「文章を変える」にまとめ、「コピー」は文章のすぐ下、「この児童を削除」は操作の帯から離して画面のいちばん下に置いた。(5) 所見一覧の人数を押すと、未作成・下書き・確認済み・お知らせあり・めやす外の児童だけに絞り込める（左の児童の一覧も同じ）。(6) 項目の画面で↑↓で項目を移り、1 できる・2 伸長中・3 課題・0 選ばない で選べる。Ctrl＋Zで元に戻す。主なボタンにキーの印を付けた。狭い画面では今までどおり1列。"},
   {v:"v1.77", d:"2026-12-14", note:"画面の情報量を減らした（アプリの操作に慣れていない先生でも迷わないことを最優先に、説明は必要なときに見る形にした）。(1) 文章の確認画面と所見一覧のお知らせは、大事なものから1つだけを出し、残りは「ほかのお知らせ n件」を押すと開く。大事な順は、文章の画面：学習内容が未決定（赤字）→課題だけ→固定が長い・固定した文のもとの項目が外れた→確かめる語（委員会など）→同じ文→片方の面だけで約半分→学習内容（すべて決定済み）。所見一覧：学習内容が未決定→固定が長い→同じ文。お知らせの文も短くし、くわしい説明は「？」に移した。(2) 出しっぱなしだった説明文（はじめの画面の学級名・保存の説明、所見一覧の「全員分コピー」などの説明、固定の欄の説明、文章の画面のキー操作の案内、取り込みの確認画面の★や総括の説明など）を「？」に移した。「？」は押すと説明が出て、もう一度押すかほかの所を押すと閉じる。取り込みの確認画面は、人数・読み取れない値・△が2つ以上の児童など確かめてほしいことだけを出し、ほかは「ほかのお知らせ n件」にまとめた。(3) 画面の上のボタンを「保存」「ファイル ▾」「？ 使い方」にした。「ファイル ▾」に、開く・名前を付けて保存・保存先・学級をすべて消すをまとめた（共有のパソコンの注意もここに出す）。未保存の知らせが上と下に2回出ていたので、上の札だけにした。所見一覧の「くわしい設定（作業ファイル・学級の消去）」はメニューと同じなのでなくした。(4) 「この下書きは定型文を組み合わせたもの〜確かめてから転記してください」の注意書きを文章の画面・所見一覧から外し、コピー・全員分コピー・CSVで保存・C4th用Excelに書き込むを押したときに、アプリを開いている間に1回だけ出すようにした。文章の生成・データの形は変えていない。"},
   {v:"v1.76", d:"2026-12-14", note:"v1.75 より前に、面（生活面・学習面）をめやすの半分を超える長さで固定した児童のために、2点を足した。(1) 固定した面の字数が、めやすの約半分の1.15倍（175字なら101字）を超え、もう片方の面を固定していない児童に「固定が長い」の印を付ける（所見一覧の状態の列・文章の画面の「固定」の欄）。所見一覧の上に、その人数を知らせる。(2) 「固定を外して、半分で作り直す」：その面の固定を外し、その面の項目だけでめやすの約半分の文を作り直して、もう一度固定する（★は今までどおり必ず入る）。文章の画面では一人ずつ（元に戻すで戻せる）、所見一覧の知らせからは該当する全員をまとめて作り直せる。もう片方の面の固定・1つずつ固定した文はそのまま残す。その面の項目が選ばれていない児童・文章を手で直してある児童は作り直さない。"},
@@ -3134,6 +3155,12 @@ function sumCore(list, seed){
 /* v1.42：特別活動・学校行事の項目（文末を過去の形にする） */
 const EVENT_IDS = new Set(DB.filter(g=>groupKind(g)==='event').flatMap(g=>g.items.map(i=>i.id)));
 
+/* v1.79：画面に出すカテゴリの名前。中の名前（group.cat）は生成・保存・取り込みで使うので変えない */
+const CAT_LABEL = {
+  '学習面':'学習態度', '学習面の総括':'教科全体のまとめ',
+  '生活・行動面':'生活の習慣・きまり', '健康・体力面':'健康・体力', '特別活動・係活動':'係・当番・学級会', '人とのかかわり':'友達との関わり',
+};
+function catLabel(cat){ return CAT_LABEL[cat] || cat; }
 function gradeLabel(grade){
   return grade === 'mid' ? '中学年' : grade === 'high' ? '高学年' : '低学年';
 }
@@ -3171,7 +3198,7 @@ DB.forEach((group, gidx)=>{
   d.dataset.kind = kind;   // v1.19：全学年共通／教科別の切り替えで使う
   d.dataset.cat = group.cat;   // v1.33：項目の画面のページ分けで使う
   const n = group.items.length;
-  d.innerHTML = `<summary>${group.cat}<span class="count" data-gidx="${gidx}">0/${n}</span></summary>`;
+  d.innerHTML = `<summary>${catLabel(group.cat)}<span class="count" data-gidx="${gidx}">0/${n}</span></summary>`;
   const box = document.createElement('div'); box.className='items';
   // v1.57：このカテゴリの文例を、いまの学年帯で見る
   const exl = document.createElement('div'); exl.className = 'exlink';
@@ -8079,15 +8106,19 @@ function stepOf(scr){
 
 /* 項目の画面の1ページ＝1つのまとまり。学年共通の5つは1ページずつ、
    教科と行事は数が多いので1ページにまとめ、名前を押すと開く形にする。 */
+/* v1.79：先生は「学習面」「生活面」の2つで考えるので、上の段で学習面／生活面を選び、下の段で細かく選ぶ。
+   dom は文章を作るときの領域（ITEM_DOMAIN の learn／life）と同じ。fold は名前を押すと開く形（数が多いページ）。 */
 const PAGES = [
-  {title:'学習面', lead:'学び方や授業への取り組みの様子です。', test:d=>d.dataset.cat==='学習面' || d.dataset.cat==='学習面の総括'},
-  {title:'生活・行動面', lead:'日々の生活の習慣やきまりを守る様子です。', test:d=>d.dataset.cat==='生活・行動面'},
-  {title:'健康・体力面', lead:'運動や健康への気配りの様子です。', test:d=>d.dataset.cat==='健康・体力面'},
-  {title:'特別活動・係活動', lead:'当番・係・学級会などでの様子です。', test:d=>d.dataset.cat==='特別活動・係活動'},
-  {title:'人とのかかわり', lead:'友達との関わり方の様子です。', test:d=>d.dataset.cat==='人とのかかわり'},
-  {title:'各教科', lead:'教科ごとの学習の様子です。教科名を押すと項目が開きます。', test:d=>d.dataset.kind==='subject'},
-  {title:'特別活動・学校行事', lead:'学級活動や行事での様子です。行事名を押すと項目が開きます。', test:d=>d.dataset.kind==='event'},
+  {dom:'learn', title:'各教科の様子', fold:true, lead:'教科ごとの学習の様子です。教科名を押すと項目が開きます。', test:d=>d.dataset.kind==='subject' || d.dataset.cat==='学習面の総括'},
+  {dom:'learn', title:'学習態度', lead:'学び方や授業への取り組みの様子です。', test:d=>d.dataset.cat==='学習面'},
+  {dom:'life', title:'生活の習慣・きまり', lead:'日々の生活の習慣やきまりを守る様子です。', test:d=>d.dataset.cat==='生活・行動面'},
+  {dom:'life', title:'健康・体力', lead:'運動や健康への気配りの様子です。', test:d=>d.dataset.cat==='健康・体力面'},
+  {dom:'life', title:'係・当番・学級会', lead:'当番・係・学級会などでの様子です。', test:d=>d.dataset.cat==='特別活動・係活動'},
+  {dom:'life', title:'友達との関わり', lead:'友達との関わり方の様子です。', test:d=>d.dataset.cat==='人とのかかわり'},
+  {dom:'life', title:'学校行事', fold:true, lead:'学級活動や行事での様子です。行事名を押すと項目が開きます。', test:d=>d.dataset.kind==='event'},
 ];
+const DOM_TABS = [{dom:'learn', title:'学習面'}, {dom:'life', title:'生活面'}];
+const domLastPage = {};   // 学習面・生活面それぞれで最後に開いたページ（上の段を押し直したときに戻る）
 /* applyCatFilters() から呼ばれる。見出し（.cat-divider）は使わない。 */
 function pageFilter(d){
   if(!navReady) return true;   // 起動前（PAGES の初期化前）は絞らない
@@ -8365,17 +8396,15 @@ function renderItems(){
   const w = whoLabel(rec);
   $('itemsWho').innerHTML = `<span><b>${esc(w.nm)}</b>　${esc(w.sub)}</span>` + progText(rec)
     + (lockOn() ? `<span class="itemslock">${[...DOMAIN_ORDER.filter(lockedDom).map(d=>LOCK_NAME[d] + 'の文'), ...(sentLocks().length ? ['文' + sentLocks().length + '件'] : [])].join('・')}を固定しています。固定した文のもとの項目を変えても、その文は変わりません（固定を外すと反映されます）。</span>` : '');   // v1.70・v1.74
-  $('pageChips').innerHTML = PAGES.map((p,i)=>{
-    const n = pageCount(i);
-    return `<button type="button" data-page="${i}" class="${i===nav.page?'cur':''}">${p.title}${n?`<span class="n">${n}</span>`:''}</button>`;
-  }).join('');
-  $('pageChips').querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>openItems(+b.dataset.page, nav.from)));
+  renderPageChips();   // v1.79：学習面／生活面の2段
   const P = PAGES[nav.page];
-  $('pageTitle').textContent = `${P.title}（${nav.page+1}/${PAGES.length}）`;
+  domLastPage[P.dom] = nav.page;
+  const sub = PAGES.filter(p=>p.dom === P.dom);
+  $('pageTitle').textContent = `${DOM_TABS.find(t=>t.dom === P.dom).title}：${P.title}（${sub.indexOf(P)+1}/${sub.length}）`;
   $('pageLead').textContent = P.lead;
   applyCatFilters();
   // 教科・行事は数が多いので、選んであるものだけ開いておく
-  const many = nav.page >= 5;
+  const many = !!P.fold;
   document.querySelectorAll('#cats > .cat').forEach(d=>{
     if(d.style.display === 'none') return;
     d.open = many ? [...d.querySelectorAll('.item')].some(r=>state.sel.has(r.dataset.id)) : true;
@@ -8384,6 +8413,30 @@ function renderItems(){
   $('pageNext').textContent = nav.page === PAGES.length-1 ? '文章を見る →' : '次へ →';
   renderItemsMeter();
   syncUndoBtns();
+}
+/* v1.79：上の段（学習面・生活面。件数つき）と、下の段（いま選んでいる面の細かいボタン） */
+function renderPageChips(){
+  const cur = PAGES[nav.page];
+  const cnt = PAGES.map((p,i)=>pageCount(i));
+  const dn = d=>PAGES.reduce((a,p,i)=>a + (p.dom === d ? cnt[i] : 0), 0);
+  const top = DOM_TABS.map(t=>{
+    const n = dn(t.dom), on = t.dom === cur.dom;
+    return `<button type="button" class="domtab${on ? ' cur' : ''}" data-dom="${t.dom}" aria-pressed="${on}">${t.title}<span class="n">${n}件</span></button>`;
+  }).join('');
+  let k = 0;
+  const low = PAGES.map((p,i)=>{
+    if(p.dom !== cur.dom) return '';
+    k++;
+    return `<button type="button" data-page="${i}" class="${i === nav.page ? 'cur' : ''}"${i === nav.page ? ' aria-current="true"' : ''}><span class="k">${k}</span>${p.title}${cnt[i] ? `<span class="n">${cnt[i]}</span>` : ''}</button>`;
+  }).join('');
+  $('pageChips').innerHTML = `<div class="domtabs" role="group" aria-label="学習面・生活面">${top}</div><div class="subtabs" role="group" aria-label="${cur.dom === 'learn' ? '学習面' : '生活面'}の中">${low}</div>`;
+  $('pageChips').querySelectorAll('.domtab').forEach(b=>b.addEventListener('click', ()=>{
+    const d = b.dataset.dom;
+    if(d === PAGES[nav.page].dom) return;
+    const last = domLastPage[d];
+    openItems(last != null ? last : PAGES.findIndex(p=>p.dom === d), nav.from);
+  }));
+  $('pageChips').querySelectorAll('.subtabs button').forEach(b=>b.addEventListener('click', ()=>openItems(+b.dataset.page, nav.from)));
 }
 function renderItemsMeter(){
   renderPrev();   // v1.78
@@ -8786,11 +8839,17 @@ function renderExamples(){
   // カテゴリの選択肢（学年共通の観点／各教科／特別活動・学校行事 に分ける）
   const ids = exGroups(band);
   if(!ids.includes(exState.gidx)) exState.gidx = ids[0];
-  const KIND = [['common','学年共通の観点'],['subject','各教科'],['event','特別活動・学校行事']];
-  $('exCat').innerHTML = KIND.map(([k,lab])=>{
-    const op = ids.filter(i=>groupKind(DB[i]) === k)
-      .map(i=>`<option value="${i}"${i===exState.gidx?' selected':''}>${esc(DB[i].cat)}</option>`).join('');
-    return op ? `<optgroup label="${lab}">${op}</optgroup>` : '';
+  // v1.79：項目の画面と同じ並び（学習面：教科全体のまとめ・各教科・学習態度／生活面：…・学校行事）と名前にする
+  const pageOfG = g=>{
+    const fake = { dataset:{ kind:groupKind(g), cat:g.cat } };
+    const p = PAGES.findIndex(x=>x.test(fake));
+    return p < 0 ? PAGES.length : p;
+  };
+  const ord = ids.slice().sort((a,b)=>pageOfG(DB[a]) - pageOfG(DB[b]) || a - b);
+  $('exCat').innerHTML = DOM_TABS.map(t=>{
+    const op = ord.filter(i=>{ const p = PAGES[pageOfG(DB[i])]; return p && p.dom === t.dom; })
+      .map(i=>`<option value="${i}"${i===exState.gidx?' selected':''}>${esc(catLabel(DB[i].cat))}</option>`).join('');
+    return op ? `<optgroup label="${t.title}">${op}</optgroup>` : '';
   }).join('');
   // 文例
   const g = DB[exState.gidx];
@@ -8994,12 +9053,7 @@ function afterSelEdit(){
   regenCurrent();
   if(nav.scr === 'scrItems'){
     renderItemsMeter();
-    PAGES.forEach((p,i)=>{
-      const b = $('pageChips').querySelector(`button[data-page="${i}"]`);
-      if(!b) return;
-      const n = pageCount(i);
-      b.innerHTML = p.title + (n ? `<span class="n">${n}</span>` : '');
-    });
+    renderPageChips();   // v1.79
   }
   if(nav.scr === 'scrDraft') renderDraftHead();
   syncUndoBtns();
