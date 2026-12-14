@@ -711,6 +711,49 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   .navrow .btn.primary{min-width:0; flex:1;}
   .uisave{font-size:12.5px; padding:5px 10px;}
 }
+
+/* ==================================================================
+   v1.75：文章の確認画面の操作の帯（画面下に固定）・児童の削除・片方の面だけのときの知らせ
+   ================================================================== */
+#scrDraft > .navrow.opbar{position:sticky; bottom:0; z-index:6; row-gap:8px; box-shadow:0 -4px 14px rgba(30,50,80,.10);}
+#scrDraft .opbar .tools{flex-basis:100%; margin-top:0; align-items:center; gap:6px 8px;}
+#scrDraft .opbar .navleft{display:flex; gap:8px; align-items:center; margin-left:0;}
+#scrDraft .opbar .btn.delbtn{min-width:0; color:var(--warn); border-color:#e7c6a7; background:#fff;}
+#scrDraft .opbar .btn.delbtn:hover:not(:disabled){border-color:var(--warn); color:var(--warn); background:var(--warn-soft);}
+.halfnote{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px; padding:7px 12px; border-radius:8px;
+  background:#eef5ff; border:1px solid #c9dcf3; font-size:13.5px; line-height:1.6;}
+.halfnote span{flex:1 1 420px;}
+.halfnote button{padding:5px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:13px; font-family:inherit; cursor:pointer;}
+.halfnote button:hover{border-color:var(--accent); color:var(--accent);}
+.listtable td.len .halfmark{display:inline-block; margin-left:5px; padding:0 6px; border-radius:6px; background:#eef5ff; color:var(--accent); font-size:11.5px; font-weight:700;}
+.listtable th.ck, .listtable td.ck{width:34px; text-align:center; padding-left:6px; padding-right:2px;}
+.listtable td.ck{cursor:default;}
+.listtable input.rowck, .listtable #ckAll{width:18px; height:18px; cursor:pointer; vertical-align:middle;}
+.listtable tr.lrow.picked td{background:#fff6e5;}
+.listtable td.ops{width:1%;}
+.listtable td.ops button{display:block; width:100%; min-width:64px;}
+.listtable td.ops button + button{margin-top:6px;}
+.listtable td.ops button.del{color:var(--warn); border:1px solid #e7c6a7; background:#fff;}
+.listtable td.tx{min-width:160px;}
+.listtable td.ops button.del:hover{background:var(--warn-soft); border-color:var(--warn);}
+.bulkbar{position:sticky; bottom:0; z-index:6; display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+  margin:10px -30px 0; padding:10px 30px; background:#fff8ec; border-top:2px solid #e7c6a7; box-shadow:0 -4px 14px rgba(30,50,80,.10);}
+.bulkbar b{font-size:15px;}
+.bulkbar button{padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:14px; font-family:inherit; cursor:pointer; min-height:40px;}
+.bulkbar button.bulkdel{color:#fff; background:var(--warn); border-color:var(--warn); font-weight:700;}
+/* v1.76：一覧から開いたとき（ボタンが4つ）も帯を2段に収める */
+#scrDraft .opbar .btn{min-width:0; padding:7px 12px;}
+#scrDraft .opbar .btn.primary{min-width:180px;}
+#scrDraft .opbar .navgrp{gap:8px;}
+/* v1.76：固定が長い */
+.longmark{display:inline-block; margin-left:4px; padding:1px 6px; border-radius:6px; font-size:11.5px; color:#fff; background:var(--warn); white-space:nowrap;}
+.lockbar .lklong{display:flex; gap:8px 12px; align-items:center; flex-wrap:wrap; padding:6px 10px; border-radius:8px; background:var(--warn-soft); border:1px solid #e7c6a7;}
+.lockbar .lklong span{flex:1 1 360px;}
+.lockbar .lklong button, .longsum button{padding:5px 12px; border:1px solid var(--warn); border-radius:8px; background:#fff; color:var(--warn); font-weight:700; font-size:13px; font-family:inherit; cursor:pointer;}
+.longsum{display:flex; gap:8px 12px; align-items:center; flex-wrap:wrap; margin:8px 0; padding:8px 12px; border-radius:8px;
+  background:var(--warn-soft); border:1px solid #e7c6a7; font-size:13.5px; line-height:1.6;}
+.longsum span{flex:1 1 420px;}
+@media (max-width:640px){ #scrDraft > .navrow.opbar{position:static;} .bulkbar{margin-left:-18px; margin-right:-18px; padding:10px 18px;} }
 </style>
 </head>
 <body>
@@ -971,21 +1014,26 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     <span id="lenMeta">— 字</span>
     <span id="tip"></span>
   </div>
+  <div class="halfnote" id="halfNote" style="display:none;"></div>
   <div class="unitnote-box" id="unitNote" style="display:none;"></div>
   <div class="onlyissue" id="onlyIssue" style="display:none;"></div>
   <div class="dupnote" id="checkNote" style="display:none;"></div>
   <div class="dupnote" id="dupNote" style="display:none;"></div>
-  <div class="tools">
-    <button id="copyBtn">コピー</button>
-    <button id="handBtn">文章を手で直す</button>
-    <button id="regenBtn">別の言い方にする</button>
-    <button id="editItems">項目を選び直す</button>
-    <button id="undoDraft" disabled>元に戻す</button>
-    <span class="uitip" tabindex="0" data-tip="「別の言い方にする」は、同じ内容で書き出しや文末を変えます。「文章を手で直す」で直した文章は、聞かずに消えることはありません。">？</span>
-  </div>
   <div class="lockbar" id="lockBar" style="display:none;"></div>
-  <div class="navrow">
-    <button type="button" class="btn ghost" id="draftSub"></button>
+  <!-- v1.75：よく使う操作を、前後の児童へ進むボタンと同じ画面下の帯にまとめる -->
+  <div class="navrow opbar" id="draftBar">
+    <div class="tools">
+      <button id="copyBtn">コピー</button>
+      <button id="handBtn">文章を手で直す</button>
+      <button id="regenBtn">別の言い方にする</button>
+      <button id="editItems">項目を選び直す</button>
+      <button id="undoDraft" disabled>元に戻す</button>
+      <span class="uitip" tabindex="0" data-tip="「別の言い方にする」は、同じ内容で書き出しや文末を変えます。「文章を手で直す」で直した文章は、聞かずに消えることはありません。">？</span>
+    </div>
+    <span class="navgrp navleft">
+      <button type="button" class="btn ghost" id="draftSub"></button>
+      <button type="button" class="btn ghost delbtn" id="delCurBtn" title="いま開いている児童を学級から削除します">この児童を削除</button>
+    </span>
     <span class="navgrp">
       <button type="button" class="btn ghost" id="draftBack" style="display:none;"></button>
       <button type="button" class="btn primary" id="draftMain" data-primary></button>
@@ -1047,7 +1095,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     <button type="button" class="btn ghost" id="expCsvBtn">CSVで保存</button>
     <button type="button" class="btn primary" id="addStuBtn">＋ 児童を追加</button>
   </div>
-  <p class="hint">「全員分コピー」は、番号・名前・所見をタブで区切ってコピーします。Excelに貼り付けると表になります。行を押すと、その児童の文章を開きます。</p>
+  <p class="hint">「全員分コピー」は、番号・名前・所見をタブで区切ってコピーします。Excelに貼り付けると表になります。行を押すと、その児童の文章を開きます。児童を消すときは、行の右の「削除」を押すか、左の□にチェックを入れて下の「選んだ児童を削除」を押します。</p>
   <p class="hint">「C4th用Excelに書き込む」を押すと、C4thに所見を取り込む手順を1つずつ案内します。</p>
   <details class="fold" id="lockFold">
     <summary>所見文の固定（生活面だけ・学習面だけを先に確定する）</summary>
@@ -1059,8 +1107,15 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     </div>
   </details>
   <p class="autosum" id="autoSum" style="display:none;"></p>
+  <div class="longsum" id="longSum" style="display:none;"></div>
   <p class="dupsum" id="dupSum" style="display:none;"></p>
   <div class="listtable" id="listTable"></div>
+  <!-- v1.75：チェックした児童をまとめて削除する帯（選んでいるときだけ出す） -->
+  <div class="bulkbar" id="bulkBar" style="display:none;" role="region" aria-label="選んだ児童の操作">
+    <span id="bulkN"></span>
+    <button type="button" class="bulkdel" id="bulkDel">選んだ児童を削除</button>
+    <button type="button" id="bulkClear">選ぶのをやめる</button>
+  </div>
   <details class="fold">
     <summary>くわしい設定（作業ファイル・学級の消去）</summary>
     <div class="filerow">
@@ -1227,9 +1282,11 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "v1.74";
-const APP_DATE    = "2026-12-08";
+const APP_VERSION = "v1.76";
+const APP_DATE    = "2026-12-14";
 const APP_HISTORY = [
+  {v:"v1.76", d:"2026-12-14", note:"v1.75 より前に、面（生活面・学習面）をめやすの半分を超える長さで固定した児童のために、2点を足した。(1) 固定した面の字数が、めやすの約半分の1.15倍（175字なら101字）を超え、もう片方の面を固定していない児童に「固定が長い」の印を付ける（所見一覧の状態の列・文章の画面の「固定」の欄）。所見一覧の上に、その人数を知らせる。(2) 「固定を外して、半分で作り直す」：その面の固定を外し、その面の項目だけでめやすの約半分の文を作り直して、もう一度固定する（★は今までどおり必ず入る）。文章の画面では一人ずつ（元に戻すで戻せる）、所見一覧の知らせからは該当する全員をまとめて作り直せる。もう片方の面の固定・1つずつ固定した文はそのまま残す。その面の項目が選ばれていない児童・文章を手で直してある児童は作り直さない。"},
+  {v:"v1.75", d:"2026-12-14", note:"先生方の試用の声をもとに3点を直した。(1) 児童を消す操作を分かりやすくした。所見一覧の小さな「×」を「削除」と書いたボタンにした。所見一覧の左のチェックで児童を選び、下に出る帯の「選んだ児童を削除」でまとめて消せるようにした（「全員を選ぶ」のチェックもある）。文章の確認画面の帯にも「この児童を削除」を置いた。(2) 文章の確認画面で、よく使う操作（コピー・文章を手で直す・別の言い方にする・項目を選び直す・元に戻す・この児童を削除）を、前の児童／次の児童へ進むボタンと同じ、画面の下に固定した1本の帯にまとめた。スクロールしても帯は画面の下に残る。(3) 成績一覧が片方の面だけ（生活面＝行動の記録だけ、または学習面＝学習の記録だけ）のとき、その面の文はめやすの約半分（175字なら88字）までにする。あとでもう片方の面の一覧を読み込むと、残りの字数にその面の文が入る（先に面を固定しておくと、固定した面の文は変わらない）。文章の画面にそのことを知らせ、「めやすいっぱいまで作る」で半分にするのをやめられる。一人ずつ作るときや、両方の面がある一覧では今までどおり。データは rec.half（'learn'／'life'／null）。選んである項目が片方の面だけのときにだけ効く（もう片方の面の項目を足すと、半分にしない）。"},
   {v:"v1.74", d:"2026-12-08", note:"面（学習面・生活面）ごとの固定に加えて、1つの文だけを固定できるようにした。(1) 文章の確認画面で文を押すと「この文を固定する」が出る。固定した文には灰色の下線を付け、もう一度押すと「この文の固定を外す」が出る。課題の文（2文）は2文まとめて固定する。(2) 固定した文のもとになった項目は文章づくりに使わず、成績一覧を読み込み直しても文は変わらない。固定した文は同じ面（学習面・生活面）の先頭に置き、そのあとに新しく作った文を続ける。課題の文は最後。(3) 文の頭の「また、」「さらに、」は、置かれた場所に合わせて付け外しする（文章の先頭なら外す。「さらに、」が2回続かないようにする）。「特に」は学習面の総括のすぐあとのときだけ付ける。固定した文のすぐあとの文が同じ教科名（「国語の学習では、」など）で始まるときは、あとの文の教科名を省く。(4) 新しい成績一覧で、固定した文のもとの項目が外れた（評価が変わった）ときも文は残し、文章の画面・読み込みのあとに知らせる。(5) 面を固定すると、その面の中で固定した文は面の固定にまとめる。手で直した文章では文の切れ目が分からないため、文の固定はできない。(6) 所見一覧の印は「固定：生活面・文2」のように出す（もとの項目が外れた文があれば⚠）。(7) 固定しても、ほかの文（文末の言い回しを含む）が変わらないようにした。文末は文の位置で選ぶため、固定した文のもとの項目がいまも同じ評価で選ばれていれば、その項目も入れて組み立ててから、その文だけを抜き取る（slBuild）。項目の並びは最後に固定したときの並び（seq）を保つ。(8) 元に戻す（1回分）で、文の固定・固定を外す操作も戻せる。データは rec.lock.sents（[{t, ids, lvls, d, iss, conn, toku, seq}]）。"},
   {v:"v1.73", d:"2026-12-07", note:"「学級をすべて消す」を画面上の帯（開く・保存・保存先の右）にも置いた。どの画面からでも押せる。消す操作なので、だいだい色の枠で他のボタンと区別した。押したときの確認（2回）と消す処理は従来の wipeAll() のまま。所見一覧の「くわしい設定」の同じボタンも残した。はじめの画面と所見一覧の注意書きを「画面上の『学級をすべて消す』」に直した。"},
   {v:"v1.72", d:"2026-12-07", note:"文章の確認画面（一人ずつ確認）を、スクロールしなくても本文と「コピー」「文章を手で直す」などのボタンの列が見えるようにした。この画面のときだけ、(1) 上の帯（題名・開く／保存・ステップの表示）を小さくして1段にまとめ、(2) 案内（👉）と、下の操作の帯（← 前の児童／OK・次の児童へ）を細くし、(3) 名前の行・本文の囲み・字数の欄・余白を詰めた。ほかの画面と、文章を作る処理は変えていない。showScreen() が body に data-scr（いまの画面のid）を付け、CSS の body[data-scr=\"scrDraft\"] と #scrDraft で調整している。"},
@@ -2879,6 +2936,8 @@ DB.forEach(g=>{
   g.items.forEach(i=>ITEM_DOMAIN.set(i.id, d));
 });
 function domainOf(c){ return ITEM_DOMAIN.get(c.it.id) || 'life'; }
+const HALF_DOMS = ['learn','life'];                     // v1.75（halfOfRec などは lenJudge の前）
+const HALF_NAME = { learn:'学習面', life:'生活面' };
 
 /* ============ 学習面の総括（v1.51） ============
    成績一覧で、学習の記録（観点別評価）の SUM_ALL_RATE 以上がAの児童、または
@@ -4947,7 +5006,10 @@ function normLock(l){
   const o = {};
   ['learn','life'].forEach(d=>{
     const x = l[d];
-    if(x && typeof x === 'object' && (x.body || x.iss)) o[d] = { body:String(x.body||''), iss:String(x.iss||'') };
+    if(x && typeof x === 'object' && (x.body || x.iss)){
+      o[d] = { body:String(x.body||''), iss:String(x.iss||'') };
+      if(x.h) o[d].h = true;   // v1.76：めやすの約半分で作り直した固定
+    }
   });
   // v1.74：1つずつ固定した文。面を固定してある面の文は、面の固定に含まれるので持たない
   if(Array.isArray(l.sents)){
@@ -5162,6 +5224,105 @@ function unlockCurrent(d){
   regenCurrent();
   if(nav.scr === 'scrDraft'){ renderDraftHead(); syncUndoBtns(); }
 }
+/* ==================================================================
+   v1.76：固定が長い面（めやすの約半分を大きく超えて固定してある面）
+   ------------------------------------------------------------------
+   v1.75 より前は、片方の面だけの成績一覧でもめやすいっぱいまで文が入ったため、
+   その面を固定すると、あとで読み込んだもう片方の面の文が少ししか入らない。
+   longLocks(s)：面の固定のうち、字数が halfLen(めやす)×LONG_RATE を超える面
+                 （もう片方の面も固定してあれば、もう読み込みは済んでいるので対象にしない）
+   rebuildLockHalf(d)：その面の固定を外し、その面の項目だけでめやすの約半分の文を作って固定し直す。
+                      作り直した固定には h:true を付け、★の長さなどで少し長くても印を付けない。
+   ================================================================== */
+const LONG_RATE = 1.15;
+function lockDomLen(l, d){ return (l && l[d]) ? [...(l[d].body + l[d].iss)].length : 0; }
+function longLimit(L){ return Math.round(halfLen(L || 175) * LONG_RATE); }
+function longLocks(s){
+  const l = normLock(s && s.lock);
+  if(!l || (l.learn && l.life)) return [];
+  return DOMAIN_ORDER.filter(d=>l[d] && !l[d].h && lockDomLen(l, d) > longLimit(s.len));
+}
+function longLocksNow(){ return longLocks({ lock:state.lock, len:state.len }); }
+/* 1人分（いま開いている児童）。戻り値 'ok'／'none'（その面の項目がない）／'hand'（手直し）／'nolock' */
+function rebuildLockHalf(d, quiet){
+  if(!lockedDom(d)) return 'nolock';
+  if(state.hand && state.handOut){
+    if(!quiet) alert('この児童の文章は手で直してあるため、作り直せません。「手直しを消して作り直す」をしてから押してください。');
+    return 'hand';
+  }
+  const rest = Object.assign({}, state.lock); delete rest[d];
+  const restN = normLock(rest);
+  const issBlocked = !!restN && (DOMAIN_ORDER.some(x=>restN[x] && restN[x].iss) || (restN.sents || []).some(x=>x.iss));
+  const ch = chosenItems().filter(c=>itemDom(c.it.id) === d && !(c.lvl === 'issue' && issBlocked)
+    && !(restN && lockBlocks(restN, c.it.id)));
+  if(!ch.length){
+    if(!quiet) alert(`いまは${LOCK_NAME[d]}の項目が選ばれていないため、作り直せません。\n「項目を選び直す」で${LOCK_NAME[d]}の項目を選んでから押してください。`);
+    return 'none';
+  }
+  const before = { lock:state.lock, adopted:state.adopted, unused:state.unused, manual:state.manual, mIn:new Set(state.mIn) };
+  // その面の項目だけで、めやすの約半分の文を作る（runAdoption の自動判定と同じ考え方）
+  state.lock = null;
+  const sumPri = ch.some(c=>isSum(c) && state.pri.has(c.it.id));
+  const isPri = c => state.pri.has(c.it.id) || (sumPri && isSum(c));
+  const target = halfLen(state.len);
+  const adopted = order(ch.filter(isPri));
+  let best = buildText(adopted, 0);
+  order(ch.filter(c=>!isPri(c))).forEach(c=>{
+    if(c.it.id === TAI_OVERLAP && adopted.some(isTaiSubject)) return;
+    const cand = buildText([...adopted, c], 0);
+    if(adopted.length === 0 || Math.abs(cand.len - target) < Math.abs(best.len - target)){ adopted.push(c); best = cand; }
+  });
+  state.adopted = adopted; state.unused = []; state.manual = false; state.mIn = new Set();
+  const u = nav.undo;
+  const k = lockCurrent(d, true);   // いまの文（この面だけ）を固定する
+  nav.undo = u;
+  if(k !== 'ok'){
+    Object.assign(state, before);
+    regenCurrent();
+    return k;
+  }
+  // もう片方の面の固定・1つずつ固定した文を戻して、全体を作り直す
+  state.lock = normLock(Object.assign({}, rest, { [d]: Object.assign({}, state.lock[d], { h:true }) }));
+  state.manual = false; state.mIn = new Set();
+  regenCurrent();
+  return 'ok';
+}
+function rebuildLockHalfUI(d){
+  const n = lockDomLen(state.lock, d);
+  if(!confirm(`${LOCK_NAME[d]}の固定（${n}字）を外し、${LOCK_NAME[d]}の文をめやすの約半分（${halfLen(state.len)}字）で作り直して、もう一度固定します。\n`
+    + `いま固定している${LOCK_NAME[d]}の文（手で直したところも含む）は、作り直した文に変わります（「元に戻す」で戻せます）。\nよろしいですか。`)) return;
+  snapUndo();
+  const k = rebuildLockHalf(d, false);
+  if(k === 'ok') setSaveState(`${LOCK_NAME[d]}の文を約半分で作り直して固定しました`, true);
+  if(nav.scr === 'scrDraft'){ renderDraftHead(); syncUndoBtns(); }
+}
+/* 所見一覧から、固定が長い児童をまとめて作り直す */
+function rebuildLockHalfAll(){
+  captureCurrent();
+  const targets = sortedStudents().filter(s=>longLocks(s).length);
+  if(!targets.length){ alert('固定が長い児童はいません。'); return; }
+  if(!confirm(`固定が長い ${targets.length}人 について、長い面の固定を外し、その面の文をめやすの約半分で作り直して、もう一度固定します。\n`
+    + `いま固定している文（手で直したところも含む）は、作り直した文に変わります。\nよろしいですか。`)) return;
+  const curId = roster.curId;
+  const r = { ok:0, none:0, hand:0 };
+  targets.forEach(s=>{
+    roster.curId = s.id; applyRecord(s);
+    longLocks(s).forEach(d=>{
+      const k = rebuildLockHalf(d, true);
+      if(k === 'ok') r.ok++; else if(k === 'none') r.none++; else if(k === 'hand') r.hand++;
+    });
+    captureCurrent();
+  });
+  roster.curId = curId; applyRecord(curRec());
+  nav.undo = null;
+  renderRoster(); saveNow();
+  const m = [`${r.ok}人分 を約半分で作り直して固定しました。`];
+  if(r.none) m.push(`${r.none}人分 は、その面の項目が選ばれていないため作り直していません。`);
+  if(r.hand) m.push(`${r.hand}人分 は文章を手で直してあるため作り直していません（一人ずつ「手直しを消して作り直す」をしてから作り直してください）。`);
+  nav.banner = m.join(''); renderList(); nav.banner = '';
+  setSaveState(`${r.ok}人分 を約半分で作り直して固定しました`, true);
+}
+
 /* 文章の確認画面の「固定」の欄 */
 function renderLockBar(){
   const bar = document.getElementById('lockBar');
@@ -5184,6 +5345,13 @@ function renderLockBar(){
     : '固定した面の文は、成績一覧を読み込み直しても変わりません。生活面を先に確定して、あとで学習面を足すときなどに使います。')
     + (state.hand && state.handOut ? '' : '<br>文章の中の文を押すと、その文だけを固定できます。固定した文は、同じ面の先頭に置きます。')
     + '</span>';
+  // v1.76：固定が長い面
+  longLocksNow().forEach(d=>{
+    const od = d === 'life' ? 'learn' : 'life';
+    h += `<span class="lkwarn lklong"><span><b>${LOCK_NAME[d]}の固定が長いです（${lockDomLen(state.lock, d)}字）。</b>`
+      + `このまま${LOCK_NAME[od]}を足すと、${LOCK_NAME[od]}の文が少ししか入らなかったり、全体がめやす（${state.len}字）を大きく超えたりします。</span>`
+      + `<button type="button" data-halflock="${d}">固定を外して、半分で作り直す</button></span>`;
+  });
   const miss = sentLockMissing();
   if(miss.length) h += `<span class="lkwarn">固定した文のもとの項目が、いまは選ばれていない（または評価が変わっている）ものがあります：${esc(miss.map(slItemName).join('／'))}。文はそのまま残しています。いらないときは、その文を押して固定を外してください。</span>`;
   bar.innerHTML = h;
@@ -5191,6 +5359,7 @@ function renderLockBar(){
   bar.querySelectorAll('[data-lock]').forEach(b=>b.addEventListener('click', ()=>lockCurrent(b.dataset.lock, false)));
   bar.querySelectorAll('[data-unlock]').forEach(b=>b.addEventListener('click', ()=>unlockCurrent(b.dataset.unlock)));
   bar.querySelectorAll('[data-unlocksents]').forEach(b=>b.addEventListener('click', ()=>unlockSentAll()));
+  bar.querySelectorAll('[data-halflock]').forEach(b=>b.addEventListener('click', ()=>rebuildLockHalfUI(b.dataset.halflock)));   // v1.76
 }
 function lockMark(s){
   const l = normLock(s.lock);
@@ -5198,7 +5367,9 @@ function lockMark(s){
   const ds = DOMAIN_ORDER.filter(d=>l[d]).map(d=>LOCK_NAME[d]);
   if(l.sents) ds.push('文' + l.sents.length);   // v1.74
   const miss = sentLockMissing(s).length ? '（もとの項目が外れた文があります）' : '';
-  return `<span class="lockmark" title="${esc(ds.join('・') + 'を固定しています。成績一覧を読み込み直しても変わりません。' + miss)}">固定：${ds.join('・')}${miss ? '⚠' : ''}</span>`;
+  const lg = longLocks(s);   // v1.76
+  return `<span class="lockmark" title="${esc(ds.join('・') + 'を固定しています。成績一覧を読み込み直しても変わりません。' + miss)}">固定：${ds.join('・')}${miss ? '⚠' : ''}</span>`
+    + (lg.length ? `<span class="longmark" title="${esc(lg.map(d=>LOCK_NAME[d] + 'の固定が ' + lockDomLen(l, d) + '字 あり、めやすの約半分（' + halfLen(s.len || 175) + '字）を大きく超えています。').join('\n') + '\n文章を開いて「固定を外して、半分で作り直す」を押すか、上の知らせからまとめて作り直せます。')}">固定が長い</span>` : '');
 }
 /* 所見一覧からまとめて固定する。開き直して文章が変わる児童は固定しない（担任が見た文章だけを固定する） */
 function lockAll(d){
@@ -5291,7 +5462,9 @@ function runAdoption(){
     //（「ことができました。」9字と「様子が見られました。」10字）で字数計算がずれ、
     // 境目にある観点が入れ替わる。言い回しを変えたつもりが中身まで変わってしまう。
     // v1.70：固定した部分があるときは、固定していない面にも字数を回す（めやすを超えてよい）
-    const target = lockOn() ? Math.max(state.len, [...lockText()].length + Math.round(state.len / 2)) : state.len;
+    // v1.75：成績一覧が片方の面だけのときは、その面の文をめやすの約半分までにする
+    const target = halfNow() ? halfLen(state.len)
+      : lockOn() ? Math.max(state.len, [...lockText()].length + Math.round(state.len / 2)) : state.len;
     adopted = order(chosen.filter(isPri));
     let best = buildText(adopted, 0);
     order(chosen.filter(c=>!isPri(c))).forEach(c=>{
@@ -5330,7 +5503,7 @@ function render(){
   setOut(b.text, false, b.parts.filter((p,i)=>b.owners[i].some(autoUnitKey)),   // v1.63：自動の学習内容の文を赤字に
          b.locks ? b.parts.filter((p,i)=>b.locks[i]) : [], b);                   // v1.70：固定した文（v1.74：文ごとに押せるように b を渡す）
   renderUnitNote();
-  updateMeta(b.text, state.len);
+  updateMeta(b.text, effLen());   // v1.75
   if(lockOn()){ const oi = document.getElementById('onlyIssue'); if(oi){ oi.style.display='none'; oi.innerHTML=''; } }
   else showOnlyIssueWarning(state.adopted);
   renderPicker(b);
@@ -5647,7 +5820,7 @@ function needMoreItems(){
   const unused = (state.unused || []).length;
   if(o.classList.contains('empty')) return !(state.adopted || []).length && !unused;
   if(unused) return false;
-  return lenJudge([...o.textContent].length, state.len).cls === 'meter-short';
+  return lenJudge([...o.textContent].length, effLen()).cls === 'meter-short';   // v1.75
 }
 function syncEditBlink(){
   const b = document.getElementById('editItems');
@@ -5659,7 +5832,8 @@ function syncEditBlink(){
 function updateMeta(text, target){
   const n=[...text].length;
   const meta=document.getElementById('lenMeta');
-  meta.textContent = n+'字（めやす '+target+'字）';
+  meta.textContent = n+'字（めやす '+target+'字' + (target !== state.len && halfNow() ? '：' + state.len + '字の約半分' : '') + '）';   // v1.75
+  renderHalfNote();
   // v1.33：めやすの±15%を範囲内とし、足りない／多い字数を示す（lenJudge）
   const tip=document.getElementById('tip');
   const j = lenJudge(n, target);
@@ -5697,7 +5871,7 @@ function showHand(){
   // 「入っていない観点」の一覧は、手直しの文章とは合わないので隠す（clearPicker は言い回し seed を消すので使わない）
   const pk = document.getElementById('picker'); if(pk){ pk.style.display='none'; pk.innerHTML=''; }
   setOut(state.handOut, false);
-  updateMeta(state.handOut, state.len);
+  updateMeta(state.handOut, effLen());
   const oi = document.getElementById('onlyIssue'); if(oi){ oi.style.display='none'; oi.innerHTML=''; }
   handBar();
 }
@@ -5960,7 +6134,8 @@ function blankStudent(){
            hand:false, handSig:"",        // v1.59：手で直した文章か（文章は out）
            autoSent:[],                   // v1.63：自動で選んだ学習内容の文（赤字）
            units:{}, unitOk:{},           // v1.66：選んだ学習内容と、決定した教科
-           lock:null };                   // v1.70：固定した部分 {learn:{body,iss}, life:{body,iss}}
+           lock:null,                     // v1.70：固定した部分 {learn:{body,iss}, life:{body,iss}}
+           half:null };                   // v1.75：成績一覧が片方の面だけのとき、その面（'learn'／'life'）
 }
 
 /* ---- 画面 ⇄ レコード ---- */
@@ -5989,6 +6164,7 @@ function captureCurrent(){
   rec.units   = Object.assign({}, state.units || {});   // v1.49
   rec.unitOk  = Object.assign({}, state.unitOk || {});  // v1.66：決定した教科
   rec.lock    = normLock(state.lock);                    // v1.70：固定した部分
+  rec.half    = HALF_DOMS.includes(state.half) ? state.half : null;   // v1.75
   rec.updated = new Date().toISOString();
 }
 
@@ -6016,6 +6192,7 @@ function applyRecord(rec){
   state.handOut = state.hand ? rec.out : "";
   state.handSig = state.hand ? String(rec.handSig || "") : "";
   state.lock = normLock(rec.lock);   // v1.70
+  state.half = HALF_DOMS.includes(rec.half) ? rec.half : null;   // v1.75
 
   document.getElementById('lenInput').value = state.len;
   document.querySelectorAll('#lenSeg button').forEach(b=>{
@@ -6040,7 +6217,7 @@ function applyRecord(rec){
   if(oi){ oi.style.display='none'; oi.innerHTML=''; }
   if(rec.out){
     setOut(rec.out, false, rec.hand ? null : rec.autoSent);   // v1.63
-    updateMeta(rec.out, state.len);
+    updateMeta(rec.out, effLen());   // v1.75
     handBar();   // v1.59
   }else{
     setOut("ここに所見文の下書きが表示されます。", true);
@@ -6111,21 +6288,34 @@ function addStudent(){
   saveNow();
 }
 
-function delStudent(id){
-  const rec = roster.students.find(s=>s.id===id);
-  if(!rec) return;
-  const nm = (rec.name||'').trim() || '（名前未入力）';
-  if(!confirm(nm + " の入力（選択・下書き）をすべて削除します。よろしいですか。")) return;
-  const i = roster.students.indexOf(rec);
-  roster.students.splice(i,1);
+function delStudent(id){ return delStudents([id]); }
+/* v1.75：児童を学級から削除する（1人でも、まとめてでも）。消したら true を返す。 */
+function delStudents(ids){
+  captureCurrent();
+  const recs = ids.map(id=>roster.students.find(s=>s.id===id)).filter(Boolean);
+  if(!recs.length) return false;
+  const nm = r => ((r.no||'').trim() ? r.no.trim() + '番 ' : '') + ((r.name||'').trim() || '（名前未入力）');
+  const names = recs.slice(0, 8).map(nm).join('\n') + (recs.length > 8 ? `\nほか ${recs.length - 8}人` : '');
+  const nOut = recs.filter(r=>r.out).length;
+  if(!confirm((recs.length === 1 ? `次の児童を学級から削除します。` : `次の ${recs.length}人を学級から削除します。`)
+      + `\n\n${names}\n\n`
+      + (nOut ? `所見文ができている児童が ${nOut}人 います。` : '')
+      + `選んだ項目・所見文も消え、元に戻せません。よろしいですか。`)) return false;
+  const cur = curRec(), curIdx = roster.students.indexOf(cur);
+  const del = new Set(recs.map(r=>r.id));
+  roster.students = roster.students.filter(s=>!del.has(s.id));
+  recs.forEach(r=>listSel.delete(r.id));
   if(!roster.students.length) roster.students.push(blankStudent());
-  if(roster.curId === id){
-    const next = roster.students[Math.min(i, roster.students.length-1)];
+  if(del.has(roster.curId)){
+    const next = roster.students[Math.min(Math.max(curIdx, 0), roster.students.length-1)];
     roster.curId = next.id;
     applyRecord(next);
   }
+  nav.undo = null; syncUndoBtns();
   renderRoster();
   saveNow();
+  setSaveState(recs.length === 1 ? `${nm(recs[0])} を削除しました` : `${recs.length}人を削除しました`, true);
+  return true;
 }
 
 /* ---- 自動保存（このパソコンのブラウザ内） ---- */
@@ -6189,6 +6379,7 @@ function normalizeStudent(s){
            autoSent: (!s.hand && Array.isArray(s.autoSent))   // v1.63
              ? s.autoSent.filter(x=>typeof x === 'string' && x && String(s.out||"").includes(x)) : [],
            lock: normLock(s.lock),      // v1.70
+           half: HALF_DOMS.includes(s.half) ? s.half : null,   // v1.75
            units: normUnits(s.units),   // v1.62：3→GT_MAX
            unitOk: (s.unitOk && typeof s.unitOk === 'object')   // v1.66：v1.65 以前は選んだ教科を決定済みとみなす
              ? Object.fromEntries(Object.keys(normUnits(s.units)).filter(k=>s.unitOk[k]).map(k=>[k, true]))
@@ -7504,6 +7695,12 @@ function evalRenderPreview(){
   }
   if(nSum) msgs.push(`学習面の総括（学習の記録の${Math.round(SUM_ALL_RATE*100)}％以上がA、または主要教科の同じ観点の${Math.round(SUM_KANTEN_RATE*100)}％以上がA）に当たる児童が <b>${nSum}人</b> います。所見の学習面の最初に、学習全体をまとめた文を入れます`
     + (o.star==='on' ? '（★を付けます）。' : '。'));
+  const sDoms = evalSheetDoms(ana);   // v1.75
+  if(sDoms.size === 1){
+    const d = [...sDoms][0], od = d === 'life' ? 'learn' : 'life';
+    msgs.push(`この一覧は<b>${HALF_NAME[d]}（${d === 'life' ? '行動の記録' : '学習の記録'}）だけ</b>です。${HALF_NAME[d]}の文は、めやすの<b>約半分まで</b>にします。`
+      + `あとで${HALF_NAME[od]}の一覧を「いまの学級に取り込む」で読み込むと、残りの字数に${HALF_NAME[od]}の文が入ります（${HALF_NAME[d]}を先に固定しておくと、${HALF_NAME[d]}の文は変わりません）。`);
+  }
   if(o.mode !== 'create'){   // v1.70
     const nLock = ana.students.filter(st=>{ const t = evalTarget(st.no); return t && normLock(t.lock); }).length;
     if(nLock) msgs.push(`文を固定してある児童が <b>${nLock}人</b> います。固定した面・文は変えず、固定していない文だけを作り直します。固定した文のもとの項目が一覧で外れても、文は残します。`);
@@ -7544,7 +7741,8 @@ function closeEvalModal(){
 function evalApply(){
   const ana = evalState.ana, o = evalOpts();
   if(!ana) return;
-  let changed = 0, skipIss = 0, starred = 0;
+  let changed = 0, skipIss = 0, starred = 0, halved = 0;
+  const sheetDoms = evalSheetDoms(ana);   // v1.75
 
   if(o.mode === 'create'){
     const cur = roster.students.filter(s=>s.out).length;
@@ -7564,6 +7762,8 @@ function evalApply(){
       rec.grade = r.band;
       if(st.year) rec.year = st.year;
       rec.sel = Object.fromEntries(r.marks);
+      rec.half = evalHalf(sheetDoms, rec.sel);   // v1.75
+      if(rec.half) halved++;
       if(r.marks.size) changed++;
       const lk = oldLock.get(parseInt(st.no,10)) || null;   // v1.70
       if(lk) rec.lock = lk;
@@ -7590,6 +7790,10 @@ function evalApply(){
       const sel = m.sel;
       if(m.skipIss) skipIss++;
       rec.sel = sel;
+      const hb = rec.half || null;
+      rec.half = evalHalf(sheetDoms, sel);   // v1.75
+      if(rec.half) halved++;
+      if(rec.half !== hb){ rec.manual = false; rec.mIn = []; }
       rec.grade = r.band;
       if(st.year) rec.year = st.year;
       rec.pri = (rec.pri||[]).filter(id=>sel[id]);
@@ -7616,6 +7820,7 @@ function evalApply(){
   setSaveState(`評価一覧から観点を選びました（${changed}人分）`
     + (skipIss ? `。すでに課題がある ${skipIss}人 には△の課題を付けていません` : '')
     + (starred ? `。${starred}人におすすめの★を付けました` : '')
+    + (halved ? `。一覧が${HALF_NAME[[...sheetDoms][0]]}だけなので、${halved}人の${HALF_NAME[[...sheetDoms][0]]}の文はめやすの約半分までにします` : '')   // v1.75
     + (nMiss ? `。固定した文のもとの項目が外れた児童が ${nMiss}人 います（文は残しています。所見一覧の「固定」の印に⚠が付きます）` : ''), true);
   evalAfterApply();
 }
@@ -8016,8 +8221,8 @@ function renderItemsMeter(){
   if(!n){ el.innerHTML = '<span>まだ項目が選ばれていません。</span>'; return; }
   const o = $('out');
   const len = o.classList.contains('empty') ? 0 : [...o.textContent].length;
-  const j = lenJudge(len, state.len);
-  el.innerHTML = `<span>選んだ項目 <b>${n}件</b>　いまの文章 <b>${len}字</b>（めやす ${state.len}字）</span>`
+  const j = lenJudge(len, effLen());   // v1.75
+  el.innerHTML = `<span>選んだ項目 <b>${n}件</b>　いまの文章 <b>${len}字</b>（めやす ${effLen()}字）</span>`
     + `<span class="${j.cls}">${j.msg}</span>`
     + `<button type="button" class="linkbtn strong" id="toDraft">文章を見る →</button>`;
   $('toDraft').addEventListener('click', ()=>openDraft(roster.curId, nav.mode));
@@ -8075,7 +8280,7 @@ function renderDraftHead(){
   $('draftWho').innerHTML = `<span><b>${esc(w.nm)}</b>　${esc(w.sub)}</span>` + progText(rec);
   const empty = $('out').classList.contains('empty');
   const main = $('draftMain'), sub = $('draftSub'), back = $('draftBack');
-  main.disabled = false; sub.disabled = false;
+  main.disabled = false; sub.disabled = false; sub.title = '';
   back.style.display = 'none';
   if(nav.mode === 'seq'){
     const list = sortedStudents(), i = list.indexOf(rec);
@@ -8099,7 +8304,8 @@ function renderDraftHead(){
     back.textContent = '確認して一覧へ戻る';
     back.style.display = '';
     back.disabled = empty;
-    sub.textContent = '← 一覧へ戻る（あとで確認）';
+    sub.textContent = '← 一覧へ戻る';   // v1.76：帯を2段に収めるため短く（確認はしない）
+    sub.title = 'この児童はまだ確認しないで、所見一覧へ戻ります（あとで確認）';
     $('draftKeys').textContent = last ? 'Enterキー：OK・一覧へ' : 'Enterキー：OK・次の児童へ';
   }
 }
@@ -8146,6 +8352,19 @@ $('draftBack').addEventListener('click', ()=>{
 $('draftSub').addEventListener('click', ()=>{
   if(nav.mode === 'seq') seqMove(-1);
   else showScreen('scrList');
+});
+/* v1.75：文章の確認画面から、いま開いている児童を削除する。
+   順に確認している流れ（seq）では次の児童（いなければ前の児童）を開き、それ以外は所見一覧へ戻る。 */
+$('delCurBtn').addEventListener('click', ()=>{
+  if(handEditing()) return;
+  const rec = curRec(); if(!rec) return;
+  const list = sortedStudents(), i = list.indexOf(rec);
+  const next = list[i + 1] || list[i - 1] || null;
+  const mode = nav.mode;
+  if(!delStudents([rec.id])) return;
+  nav.undo = null;
+  if(mode === 'seq' && next && roster.students.some(s=>s.id === next.id)){ openDraft(next.id, 'seq'); return; }
+  showScreen('scrList');
 });
 $('editItems').addEventListener('click', ()=>{
   // 選んである項目がある最初のページから開く
@@ -8211,10 +8430,21 @@ function renderDupNote(text){
   el.style.display = '';
 }
 
+const listSel = new Set();   // v1.75：所見一覧でチェックした児童（保存しない）
+function renderBulkBar(){
+  const bar = $('bulkBar'); if(!bar) return;
+  const n = listSel.size;
+  bar.style.display = n ? '' : 'none';
+  $('bulkN').innerHTML = `<b>${n}人</b>を選んでいます`;
+  $('bulkDel').textContent = `選んだ ${n}人を削除`;
+  const all = $('ckAll');
+  if(all){ all.checked = n > 0 && n === roster.students.length; all.indeterminate = n > 0 && n < roster.students.length; }
+}
 function renderList(){
   const box = $('listTable');
   if(!box) return;
   const list = sortedStudents();
+  [...listSel].forEach(id=>{ if(!list.some(s=>s.id === id)) listSel.delete(id); });   // v1.75
   const c = { none:0, draft:0, ok:0 };
   list.forEach(s=>c[statusOf(s)]++);
   $('rosterCount').innerHTML = `<b>${list.length}人</b>　確認済み <b>${c.ok}</b>・下書き <b>${c.draft}</b>・未作成 <b>${c.none}</b>`;
@@ -8231,6 +8461,17 @@ function renderList(){
       : '';
     ds.style.display = kinds.size ? '' : 'none';
   }
+  // v1.76：固定が長い児童の人数
+  const nLong = list.filter(s=>longLocks(s).length).length;
+  const ls = $('longSum');
+  if(ls){
+    ls.innerHTML = nLong
+      ? `<span><b>固定が長い児童が ${nLong} 人います。</b>片方の面がめやすの約半分を大きく超えて固定してあるため、もう片方の面の文が少ししか入らないか、全体がめやすを大きく超えます。</span>`
+        + `<button type="button" id="longFixAll">${nLong}人とも、半分で作り直して固定し直す</button>`
+      : '';
+    ls.style.display = nLong ? '' : 'none';
+    const fb = $('longFixAll'); if(fb) fb.addEventListener('click', rebuildLockHalfAll);
+  }
   // v1.63：自動で選んだ学習内容が残っている児童の人数
   const nAutoU = list.filter(s=>autoOf(s).length).length;
   const us = $('autoSum');
@@ -8238,7 +8479,7 @@ function renderList(){
     us.innerHTML = nAutoU ? `<b>学習内容が自動のままの児童が ${nAutoU} 人います。</b>「学習内容 未決定」の印がある児童を開き、赤字の文の学習内容を決めてください。` : '';
     us.style.display = nAutoU ? '' : 'none';
   }
-  let html = '<table><thead><tr><th>番号</th><th>名前</th><th>所見（書き出し）</th><th>字数</th><th>状態</th><th></th></tr></thead><tbody>';
+  let html = '<table><thead><tr><th class="ck"><input type="checkbox" id="ckAll" title="全員を選ぶ／選ぶのをやめる" aria-label="全員を選ぶ"></th><th>番号</th><th>名前</th><th>所見（書き出し）</th><th>字数</th><th>状態</th><th></th></tr></thead><tbody>';
   list.forEach(s=>{
     const dl = dups.get(s.id) || [];
     const dmark = dl.length
@@ -8248,15 +8489,18 @@ function renderList(){
     const au = autoOf(s);   // v1.63：自動で選んだ学習内容が残っている
     const umark = au.length ? `<span class="automark" title="${esc('出席番号で自動に選んだ学習内容の文：\n' + au.join('\n'))}">学習内容 未決定</span>` : '';
     const n = s.out ? [...s.out].length : 0;
-    const bad = s.out && lenJudge(n, s.len || 175).cls !== 'meter-ok';
+    const eL = recEffLen(s);   // v1.75：片方の面だけのときは半分で見る
+    const bad = s.out && lenJudge(n, eL).cls !== 'meter-ok';
     const st = statusOf(s);
     const head = s.out ? ([...s.out].slice(0, 36).join('') + (n > 36 ? '…' : '')) : '';
-    html += `<tr class="lrow" data-id="${esc(s.id)}"><td class="no">${esc((s.no||'').trim() || '—')}</td>`
+    html += `<tr class="lrow${listSel.has(s.id) ? ' picked' : ''}" data-id="${esc(s.id)}">`
+      + `<td class="ck"><input type="checkbox" class="rowck" aria-label="この児童を選ぶ"${listSel.has(s.id) ? ' checked' : ''}></td>`
+      + `<td class="no">${esc((s.no||'').trim() || '—')}</td>`
       + `<td class="nm">${esc((s.name||'').trim() || '（名前なし）')}</td>`
       + `<td class="tx">${esc(head)}</td>`
-      + `<td class="len${bad?' bad':''}" title="${bad?'めやす（'+(s.len||175)+'字）から離れています':''}">${n ? n + '字' : ''}</td>`
+      + `<td class="len${bad?' bad':''}" title="${bad?'めやす（'+eL+'字）から離れています':(eL !== (s.len||175) && n ? HALF_NAME[halfOfRec(s)]+'だけの成績一覧なので、めやすの約半分（'+eL+'字）で作っています':'')}">${n ? n + '字' : ''}${n && eL !== (s.len||175) ? '<span class="halfmark">半分</span>' : ''}</td>`
       + `<td><span class="badge ${st}">${STATUS_LABEL[st]}</span>${s.hand && s.out ? '<span class="handmark" title="手で直した文章です">✎手直し</span>' : ''}${lockMark(s)}${umark}${dmark}${cmark}</td>`
-      + `<td class="ops">${s.out ? '<button type="button" class="cp">コピー</button>' : ''}<button type="button" class="del" title="この児童を削除">×</button></td></tr>`;
+      + `<td class="ops">${s.out ? '<button type="button" class="cp">コピー</button>' : ''}<button type="button" class="del" title="この児童を学級から削除します">削除</button></td></tr>`;
   });
   html += '</tbody></table>';
   box.innerHTML = html;
@@ -8264,6 +8508,16 @@ function renderList(){
     const id = tr.dataset.id;
     tr.addEventListener('click', e=>{
       if(e.target.closest('button')) return;
+      // v1.75：左のチェックの欄は、行を開かずに選ぶ・外す
+      const ckc = e.target.closest('td.ck');
+      if(ckc){
+        const ck = ckc.querySelector('input');
+        if(e.target !== ck) ck.checked = !ck.checked;
+        if(ck.checked) listSel.add(id); else listSel.delete(id);
+        tr.classList.toggle('picked', ck.checked);
+        renderBulkBar();
+        return;
+      }
       openFromList(id);
     });
     const cp = tr.querySelector('.cp');
@@ -8273,6 +8527,16 @@ function renderList(){
     });
     tr.querySelector('.del').addEventListener('click', ()=>delStudent(id));
   });
+  const all = $('ckAll');   // v1.75
+  if(all) all.addEventListener('change', ()=>{
+    if(all.checked) roster.students.forEach(s=>listSel.add(s.id)); else listSel.clear();
+    box.querySelectorAll('tr.lrow').forEach(tr=>{
+      const on = listSel.has(tr.dataset.id);
+      tr.classList.toggle('picked', on); tr.querySelector('.rowck').checked = on;
+    });
+    renderBulkBar();
+  });
+  renderBulkBar();
 }
 function autoOf(s){ return (s && s.out && !s.hand && Array.isArray(s.autoSent)) ? s.autoSent.filter(x=>s.out.includes(x)) : []; }   // v1.63
 function openFromList(id){
@@ -8438,6 +8702,58 @@ $('addStuBtn').addEventListener('click', ()=>{
 
 /* ---- 文字数の判定（文章の画面・項目の画面・一覧で共通） ----
    めやすの ±15% を範囲内とする（175字なら149〜201字）。 */
+/* ==================================================================
+   v1.75：成績一覧が片方の面だけのとき、その面の文はめやすの約半分まで
+   ------------------------------------------------------------------
+   生活面（行動の記録）だけの一覧で作ると、生活面の文がめやすいっぱい（5文ほど）まで入り、
+   あとで学習面の一覧を読み込んでも学習面の文が1つしか入らず、つり合いが悪くなる。
+   そこで、片方の面だけの一覧から取り込んだ児童（rec.half）は、その面の文をめやすの約半分までにする。
+   効くのは、選んである項目がその面だけのとき（halfOfRec）。もう片方の面の項目が入れば、ふつうに戻る。
+   一人ずつ作るとき・両方の面がある一覧では rec.half は付かない。
+   文章の画面の知らせの「めやすいっぱいまで作る」で rec.half を外せる。
+   ================================================================== */
+function selDoms(sel){ return new Set(Object.keys(sel || {}).filter(id=>sel[id]).map(itemDom)); }
+function halfOfRec(s){
+  if(!s || !HALF_DOMS.includes(s.half)) return null;
+  const ds = selDoms(s.sel);
+  return (ds.size === 1 && ds.has(s.half)) ? s.half : null;
+}
+function halfNow(){ return halfOfRec({ half:state.half, sel:Object.fromEntries(state.sel || []) }); }
+function halfLen(L){ return Math.round(L / 2); }
+function effLen(){ return halfNow() ? halfLen(state.len) : state.len; }
+function recEffLen(s){ const L = (s && s.len) || 175; return halfOfRec(s) ? halfLen(L) : L; }
+/* 一覧が取り上げている面（学習の記録→学習面、行動の記録→その項目の面） */
+function evalSheetDoms(ana){
+  const ds = new Set();
+  ana.cols.forEach(k=>{ if(k.kind === 'gaku') ds.add('learn'); else k.ids.forEach(id=>ds.add(itemDom(id))); });
+  return ds;
+}
+/* 取り込んだあとの選択から rec.half を決める */
+function evalHalf(sheetDoms, sel){
+  if(sheetDoms.size !== 1) return null;
+  const d = [...sheetDoms][0], ds = selDoms(sel);
+  return (ds.size === 1 && ds.has(d)) ? d : null;
+}
+function renderHalfNote(){
+  const el = document.getElementById('halfNote');
+  if(!el) return;
+  const d = (state.hand && state.handOut) ? null : halfNow();
+  if(!d){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  const o = d === 'life' ? 'learn' : 'life';
+  el.innerHTML = `<span><b>成績一覧が${HALF_NAME[d]}だけなので、${HALF_NAME[d]}の文はめやすの約半分（${halfLen(state.len)}字）までにしています。</b>`
+    + `あとで${HALF_NAME[o]}の成績一覧を「いまの学級に取り込む」で読み込むと、残りの字数に${HALF_NAME[o]}の文が入ります。`
+    + `${HALF_NAME[d]}を固定しておくと、${HALF_NAME[d]}の文は変わりません。</span>`
+    + `<button type="button" id="halfOff" title="${HALF_NAME[d]}の文だけで、めやす（${state.len}字）いっぱいまで作ります">${HALF_NAME[d]}だけでめやすいっぱいまで作る</button>`;
+  el.style.display = '';
+  el.querySelector('#halfOff').addEventListener('click', ()=>{
+    snapUndo();
+    state.half = null;
+    resetManual();
+    runAdoption();
+    if(nav.scr === 'scrDraft'){ renderDraftHead(); syncUndoBtns(); }
+  });
+}
+
 function lenJudge(n, target){
   const lo = Math.round(target * 0.85), hi = Math.round(target * 1.15);
   if(n >= lo && n <= hi) return { cls:'meter-ok', msg:'めやすの範囲内です' };
@@ -8454,7 +8770,8 @@ function snapUndo(){
                draft: !$('out').classList.contains('empty'),
                hand: !!(state.hand && state.handOut), handOut: state.handOut, handSig: state.handSig,   // v1.59
                units: Object.assign({}, state.units || {}), unitOk: Object.assign({}, state.unitOk || {}),   // v1.66
-               lock: state.lock ? JSON.parse(JSON.stringify(state.lock)) : null };   // v1.74：文の固定も戻せるように
+               lock: state.lock ? JSON.parse(JSON.stringify(state.lock)) : null,   // v1.74：文の固定も戻せるように
+               half: state.half };   // v1.75
   syncUndoBtns();
 }
 function syncUndoBtns(){
@@ -8469,7 +8786,8 @@ function doUndo(){
   applyRecord(Object.assign({}, rec, { sel:Object.fromEntries(u.sel), pri:u.pri, manual:u.manual,
     mIn:u.mIn, len:u.len, grade:u.grade, out: u.hand ? u.handOut : '', hand:u.hand, handSig:u.handSig,
     units: u.units || rec.units, unitOk: u.unitOk || rec.unitOk,   // v1.66
-    lock: ('lock' in u) ? u.lock : rec.lock }));   // v1.74
+    lock: ('lock' in u) ? u.lock : rec.lock,   // v1.74
+    half: ('half' in u) ? u.half : rec.half }));   // v1.75
   if(u.hand){ showHand(); renderRoster(); saveNow(); }   // v1.59：手直しした文章に戻す
   else if(u.draft && (state.sel.size || lockOn())){ state.seed = u.seed; runAdoption(); }
   else{ clearPicker(); setOut(EMPTY_DRAFT, true); renderRoster(); saveNow(); }
@@ -8478,6 +8796,8 @@ function doUndo(){
 }
 $('undoItems').addEventListener('click', doUndo);
 $('lockAllLife').addEventListener('click', ()=>lockAll('life'));     // v1.70
+$('bulkDel').addEventListener('click', ()=>{ if(listSel.size) delStudents([...listSel]); });   // v1.75
+$('bulkClear').addEventListener('click', ()=>{ listSel.clear(); renderList(); });
 $('lockAllLearn').addEventListener('click', ()=>lockAll('learn'));
 $('unlockAll').addEventListener('click', unlockAll);
 $('undoDraft').addEventListener('click', doUndo);
