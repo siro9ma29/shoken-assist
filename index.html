@@ -345,6 +345,17 @@ details.fold.mini>summary{font-size:13px; font-weight:600;}
 .lockbar button.on{background:#5b6b80; border-color:#5b6b80; color:#fff;}
 .lockbar .lknote{flex-basis:100%; color:var(--muted, #666); font-size:12px;}
 #scrDraft.editing .lockbar{opacity:.35; pointer-events:none;}
+/* v1.74：1つの文の固定。文を押すと固定・外すの小窓を出す */
+#out .sent{cursor:pointer; border-radius:3px;}
+#out .sent:hover{background:#fff3c4;}
+#out .sent.lockt:hover{background:#dde3ec;}
+#out .sent.sel{outline:2px solid #e0a800; background:#fff3c4;}
+.sentpop{position:absolute; z-index:60; background:#fff; border:1px solid var(--line); border-radius:10px;
+  box-shadow:0 6px 20px rgba(0,0,0,.18); padding:10px 12px; font-size:13px; line-height:1.6; max-width:340px;}
+.sentpop .sp-btns{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+.sentpop button{padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); font-size:13px; cursor:pointer; font-family:inherit;}
+.sentpop button.pri{background:#5b6b80; border-color:#5b6b80; color:#fff; font-weight:700;}
+.lockbar .lkwarn{flex-basis:100%; color:var(--warn); font-size:12.5px;}
 .lockmark{display:inline-block; margin-left:4px; padding:1px 6px; border-radius:6px; font-size:11.5px; color:#fff; background:#5b6b80; white-space:nowrap;}
 .lockall{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;}
 .lockall button{padding:7px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); font-size:13px; cursor:pointer; font-family:inherit;}
@@ -1040,7 +1051,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   <p class="hint">「C4th用Excelに書き込む」を押すと、C4thに所見を取り込む手順を1つずつ案内します。</p>
   <details class="fold" id="lockFold">
     <summary>所見文の固定（生活面だけ・学習面だけを先に確定する）</summary>
-    <p class="hint">固定した部分の文は、成績一覧を読み込み直しても変わりません。固定していない面の文だけを作り直します。たとえば、生活面の評価だけの成績一覧で作って生活面を固定し、あとで学習面も入った成績一覧を読み込むと、生活面の文はそのままで学習面の文が前に入ります。字数はめやすを超えることがあるので、最後に整えてください。一人ずつ固定するときは、文章の確認画面の「固定」の欄を使います。</p>
+    <p class="hint">固定した部分の文は、成績一覧を読み込み直しても変わりません。固定していない面の文だけを作り直します。たとえば、生活面の評価だけの成績一覧で作って生活面を固定し、あとで学習面も入った成績一覧を読み込むと、生活面の文はそのままで学習面の文が前に入ります。字数はめやすを超えることがあるので、最後に整えてください。一人ずつ固定するときは、文章の確認画面の「固定」の欄を使います。1つの文だけを固定するときは、文章の確認画面でその文を押します。</p>
     <div class="lockall">
       <button type="button" id="lockAllLife">文章のある全員の生活面を固定</button>
       <button type="button" id="lockAllLearn">文章のある全員の学習面を固定</button>
@@ -1216,9 +1227,10 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "v1.73";
-const APP_DATE    = "2026-12-07";
+const APP_VERSION = "v1.74";
+const APP_DATE    = "2026-12-08";
 const APP_HISTORY = [
+  {v:"v1.74", d:"2026-12-08", note:"面（学習面・生活面）ごとの固定に加えて、1つの文だけを固定できるようにした。(1) 文章の確認画面で文を押すと「この文を固定する」が出る。固定した文には灰色の下線を付け、もう一度押すと「この文の固定を外す」が出る。課題の文（2文）は2文まとめて固定する。(2) 固定した文のもとになった項目は文章づくりに使わず、成績一覧を読み込み直しても文は変わらない。固定した文は同じ面（学習面・生活面）の先頭に置き、そのあとに新しく作った文を続ける。課題の文は最後。(3) 文の頭の「また、」「さらに、」は、置かれた場所に合わせて付け外しする（文章の先頭なら外す。「さらに、」が2回続かないようにする）。「特に」は学習面の総括のすぐあとのときだけ付ける。固定した文のすぐあとの文が同じ教科名（「国語の学習では、」など）で始まるときは、あとの文の教科名を省く。(4) 新しい成績一覧で、固定した文のもとの項目が外れた（評価が変わった）ときも文は残し、文章の画面・読み込みのあとに知らせる。(5) 面を固定すると、その面の中で固定した文は面の固定にまとめる。手で直した文章では文の切れ目が分からないため、文の固定はできない。(6) 所見一覧の印は「固定：生活面・文2」のように出す（もとの項目が外れた文があれば⚠）。(7) 固定しても、ほかの文（文末の言い回しを含む）が変わらないようにした。文末は文の位置で選ぶため、固定した文のもとの項目がいまも同じ評価で選ばれていれば、その項目も入れて組み立ててから、その文だけを抜き取る（slBuild）。項目の並びは最後に固定したときの並び（seq）を保つ。(8) 元に戻す（1回分）で、文の固定・固定を外す操作も戻せる。データは rec.lock.sents（[{t, ids, lvls, d, iss, conn, toku, seq}]）。"},
   {v:"v1.73", d:"2026-12-07", note:"「学級をすべて消す」を画面上の帯（開く・保存・保存先の右）にも置いた。どの画面からでも押せる。消す操作なので、だいだい色の枠で他のボタンと区別した。押したときの確認（2回）と消す処理は従来の wipeAll() のまま。所見一覧の「くわしい設定」の同じボタンも残した。はじめの画面と所見一覧の注意書きを「画面上の『学級をすべて消す』」に直した。"},
   {v:"v1.72", d:"2026-12-07", note:"文章の確認画面（一人ずつ確認）を、スクロールしなくても本文と「コピー」「文章を手で直す」などのボタンの列が見えるようにした。この画面のときだけ、(1) 上の帯（題名・開く／保存・ステップの表示）を小さくして1段にまとめ、(2) 案内（👉）と、下の操作の帯（← 前の児童／OK・次の児童へ）を細くし、(3) 名前の行・本文の囲み・字数の欄・余白を詰めた。ほかの画面と、文章を作る処理は変えていない。showScreen() が body に data-scr（いまの画面のid）を付け、CSS の body[data-scr=\"scrDraft\"] と #scrDraft で調整している。"},
   {v:"v1.71", d:"2026-11-21", note:"ネットで一度開いた端末なら、あとでネットがつながらなくても開けるようにした（オフライン対応）。(1) リポジトリの先頭に sw.js（Service Worker）を置いた。ネットで開くと、標準版・外国語活動版・特別支援学級版の3つの画面をまとめてブラウザの中に保存する。(2) 画面を開くときはネットの最新版を優先し、取れたら保存し直す。ネットがない・4秒待っても返事がないときは保存した版を出す（HTMLを更新しても sw.js を書き換える必要はない）。(3) 見出しの横に「オフライン可」（緑）の札を出す。ネットが切れると「オフラインで使用中」（だいだい）に変わる。札を押すと説明が出る。ファイルをダブルクリックで開いたとき・対応していないブラウザでは何もしない。(4) 扱うのはアプリの画面だけで、入力内容（児童名・所見）は扱わない。自動保存はネットで開いたときと同じ場所（localStorage）を使うので、オフラインで開いても続きから使える。処理は最後の「オフライン対応」の囲みと sw.js。"},
@@ -4775,7 +4787,7 @@ function addHeads(parts, owners, seed){
    採用判定にもこの関数を使うため、字数の見積もりと実際の出力が必ず一致する。
    v1.7までは断片の長さを足し算していたため、呼称・接続語・文末表現が
    字数に数えられず、常に実際より短く見積もっていた。 */
-function buildCore(list, seed, connStart){
+function buildCore(list, seed, connStart, raw){
   seed = seed || 0;
   if(!list.length) return { text:"", len:0, parts:[], owners:[] };
   const ordered = pairUp(groupSubj(order(list)));
@@ -4894,15 +4906,21 @@ function buildCore(list, seed, connStart){
   // 観点を1件足した完成形を作り、その観点が持つ文だけを取り出す用途に使う（v1.12）。
   // 断片を単独で組み立てる方式にしないのは、文頭の呼称や「また、」・因果接続の有無が
   // 前後の文に左右され、単独では実際の出力と一致しないため。
+  if(raw) return { parts, owners };   // v1.74：文頭の教科名などは、固定した文を抜き取ってから付ける（finishCore）
+  return finishCore(parts, owners, seed);
+}
+function finishCore(parts, owners, seed, lead){
   addHeads(parts, owners, seed);   // v1.44：教科名・行事名を文頭に付ける
   // v1.51：総括の文のすぐ後ろが教科の「できる」の文なら、「特に国語の学習では、」の形でつなぐ
-  if(parts.length > 1 && owners[0].some(isSum)){
-    const nx = owners[1][0], ng = ITEM_GROUP.get(nx.it.id);
+  // v1.74：lead … 固定して抜き取った総括の文の持ち主（その文のすぐ後ろだった parts[0] に「特に」を付ける）
+  const so = lead || owners[0], ni = lead ? 0 : 1;
+  if(parts.length > ni && so && so.some(isSum)){
+    const nx = owners[ni][0], ng = ITEM_GROUP.get(nx.it.id);
     // 主要教科の観点の総括のあとは、主要教科の文のときだけ（「特に図画工作の〜」は総括とつながらないため。v1.52）
-    const mainOk = owners[0].some(c=>c.it.id==='sm0') || (ng && sumSubjects(state.grade).includes(ng.cat));
+    const mainOk = so.some(c=>c.it.id==='sm0') || (ng && sumSubjects(state.grade).includes(ng.cat));
     if(nx.lvl==='can' && ng && groupKind(ng)==='subject' && mainOk
-       && /^[^、。]+の学習では、|^[^、。]+(活動|時間)では、/.test(parts[1])){
-      parts[1] = "特に" + parts[1];
+       && /^[^、。]+の学習では、|^[^、。]+(活動|時間)では、/.test(parts[ni])){
+      parts[ni] = "特に" + parts[ni];
     }
   }
   const text = parts.join("");
@@ -4931,31 +4949,155 @@ function normLock(l){
     const x = l[d];
     if(x && typeof x === 'object' && (x.body || x.iss)) o[d] = { body:String(x.body||''), iss:String(x.iss||'') };
   });
+  // v1.74：1つずつ固定した文。面を固定してある面の文は、面の固定に含まれるので持たない
+  if(Array.isArray(l.sents)){
+    const ss = l.sents.filter(x=>x && typeof x === 'object' && x.t && ['learn','life'].includes(x.d) && !o[x.d])
+      .map(x=>{
+        const ids = Array.isArray(x.ids) ? x.ids.map(String) : [];
+        const lvls = Array.isArray(x.lvls) ? x.lvls.map(String) : [];
+        return { t:String(x.t), ids, lvls:ids.map((_,i)=>lvls[i]||''), d:x.d, iss:!!x.iss, conn:!!x.conn, toku:!!x.toku,
+                 seq: Array.isArray(x.seq) ? x.seq.map(String) : [] };
+      });
+    if(ss.length) o.sents = ss;
+  }
   return Object.keys(o).length ? o : null;
 }
-function lockOn(){ return !!(state.lock && (state.lock.learn || state.lock.life)); }
+function lockOn(){ return !!(state.lock && (state.lock.learn || state.lock.life || (state.lock.sents||[]).length)); }
+function sentLocks(){ return (state.lock && state.lock.sents) || []; }
+function sentLockIds(){ return new Set(sentLocks().flatMap(x=>x.ids)); }
+/* 固定（面・文）で使わない項目か。lk は normLock したもの */
+function lockBlocks(lk, id){ return !!(lk && (lk[itemDom(id)] || (lk.sents||[]).some(x=>x.ids.includes(id)))); }
+/* 固定した文のもとの項目のうち、いま選ばれていない（評価が変わった）もの */
+function sentLockMissing(rec){
+  const lk = normLock(rec ? rec.lock : state.lock);
+  if(!lk || !lk.sents) return [];
+  const sel = rec ? (rec.sel || {}) : Object.fromEntries(state.sel);
+  const out = [];
+  lk.sents.forEach(x=>x.ids.forEach((id,i)=>{ if(sel[id] !== (x.lvls[i] || sel[id]) || !sel[id]) out.push(id); }));
+  return [...new Set(out)];
+}
+const SL_ITEM = new Map(DB.flatMap(g=>g.items).map(i=>[i.id, i]));
+function slItemName(id){ const it = SL_ITEM.get(id); return it ? it.txt : id; }
 function lockedDom(d){ return !!(state.lock && state.lock[d]); }
 function itemDom(id){ return ITEM_DOMAIN.get(id) || 'life'; }
 function lockText(){
   if(!lockOn()) return '';
-  return DOMAIN_ORDER.map(d=>state.lock[d] ? state.lock[d].body + state.lock[d].iss : '').join('');
+  return DOMAIN_ORDER.map(d=>state.lock[d] ? state.lock[d].body + state.lock[d].iss : '').join('')
+    + sentLocks().map(x=>x.t).join('');
 }
-function lockHasIss(){ return lockOn() && DOMAIN_ORDER.some(d=>state.lock[d] && state.lock[d].iss); }
+function lockHasIss(){ return lockOn() && (DOMAIN_ORDER.some(d=>state.lock[d] && state.lock[d].iss) || sentLocks().some(x=>x.iss)); }
 function buildText(list, seed){
-  if(!lockOn()) return buildCore(list, seed, 0);
-  const lk = state.lock;
-  const b = buildCore(list, seed, /また、/.test(lockText()) ? 1 : 0);
+  if(!lockOn()) return Object.assign(buildCore(list, seed, 0), { list });
+  const lk = state.lock, ss = lk.sents || [];
+  const blobText = DOMAIN_ORDER.map(d=>lk[d] ? lk[d].body + lk[d].iss : '').join('');
+  const b = slBuild(list, seed, /また、/.test(blobText) ? 1 : 0, ss);
   const segs = b.parts.map((t,i)=>({ t, o:b.owners[i], d:domainOf(b.owners[i][0]), iss:b.owners[i][0].lvl==='issue', lock:false }));
-  const parts = [], owners = [], doms = [], locks = [];
-  const put = x=>{ if(!x.t) return; parts.push(x.t); owners.push(x.o); doms.push(x.d); locks.push(x.lock); };
+  const sx = ss.map((x,k)=>({ t:x.t, o:[], d:x.d, iss:x.iss, lock:'s', k, conn:x.conn, toku:x.toku }));
+  const items = [];
+  const put = x=>{ if(x.t) items.push(x); };
+  // v1.74：並びは 学習面 → 生活面 → 課題。面の中では、固定した文を先に、新しく作った文をあとに置く
   DOMAIN_ORDER.forEach(d=>{
-    if(lk[d]) put({ t:lk[d].body, o:[], d, lock:true });
-    else segs.filter(x=>x.d===d && !x.iss).forEach(put);
+    if(lk[d]) put({ t:lk[d].body, o:[], d, lock:'dom' });
+    else{ sx.filter(x=>x.d===d && !x.iss).forEach(put); segs.filter(x=>x.d===d && !x.iss).forEach(put); }
   });
+  sx.filter(x=>x.iss).forEach(put);
   segs.filter(x=>x.iss).forEach(put);
-  DOMAIN_ORDER.forEach(d=>{ if(lk[d]) put({ t:lk[d].iss, o:[], d, lock:true }); });
+  DOMAIN_ORDER.forEach(d=>{ if(lk[d]) put({ t:lk[d].iss, o:[], d, lock:'dom' }); });
+  if(ss.length) slFixJoints(items);
+  const parts = items.map(x=>x.t), owners = items.map(x=>x.o), doms = items.map(x=>x.d),
+        locks = items.map(x=>x.lock || false), sidx = items.map(x=>x.lock==='s' ? x.k : -1);
   const text = parts.join("");
-  return { text, len:[...text].length, parts, owners, doms, locks };
+  return { text, len:[...text].length, parts, owners, doms, locks, sidx, list:b.list };
+}
+/* v1.74：固定した文のもとの項目が、いまも同じ評価で選ばれていれば、その項目も入れて組み立て、
+   できた文章からその項目の文だけを抜き取る。文末や言い回しは文の位置で選ぶため、
+   こうすると固定した文の前後の文が、固定する前と同じになる。
+   抜き取れない形（固定した項目と固定していない項目が1文にまとまった）になったときは、入れずに組み立てる */
+function slBuild(list, seed, connStart, ss){
+  // 最後に固定したときの項目の並びを保つ（★の有無などで並びが変わり、ほかの文が入れ替わらないように）。
+  // そのあとに増えた項目は、もとの並びのまま後ろに置く（order() で面・評価ごとに並べ直される）
+  const S = ss.length ? ss[ss.length - 1].seq : [];
+  if(S.length){
+    const pos = id => { const k = S.indexOf(id); return k < 0 ? S.length : k; };
+    list = list.map((c,i)=>({ c, i })).sort((a,b)=>(pos(a.c.it.id) - pos(b.c.it.id)) || (a.i - b.i)).map(x=>x.c);
+  }
+  const gid = new Map(), gl = [];
+  ss.forEach((x,k)=>{
+    if(!x.ids.length) return;
+    const cs = x.ids.map((id,i)=>{
+      const it = SL_ITEM.get(id), lv = state.sel.get(id);
+      return (it && lv && lv === x.lvls[i] && itemInBand(it, state.grade)
+        && DB.some(g=>g.items.includes(it) && ((g.grade||'all')==='all' || g.grade===state.grade))) ? { it, lvl:lv } : null;
+    });
+    if(cs.some(c=>!c) || cs.some(c=>gid.has(c.it.id))) return;
+    cs.forEach(c=>{ gid.set(c.it.id, k); gl.push(c); });
+  });
+  if(gl.length){
+    // 固定したときの並び（seq）の位置に戻す。並びの中で、すぐあとにあった項目の前に入れる
+    const all = list.filter(c=>!gid.has(c.it.id));
+    ss.forEach((x,k)=>{
+      x.ids.forEach(id=>{
+        if(gid.get(id) !== k) return;
+        const c = gl.find(g=>g.it.id === id);
+        const p = x.seq.indexOf(id), after = new Set(p >= 0 ? x.seq.slice(p + 1) : []);
+        const j = p >= 0 ? all.findIndex(a=>after.has(a.it.id)) : -1;
+        if(j < 0) all.push(c); else all.splice(j, 0, c);
+      });
+    });
+    const r = buildCore(all, seed, connStart, true);
+    const ok = r.owners.every(o=>{ const g = o.filter(c=>gid.has(c.it.id)).length; return g === 0 || g === o.length; });
+    if(ok){
+      const parts = [], owners = [];
+      r.parts.forEach((t,i)=>{ if(!r.owners[i].some(c=>gid.has(c.it.id))){ parts.push(t); owners.push(r.owners[i]); } });
+      // 先頭の総括を抜き取ったときは、そのすぐ後ろの文に「特に」を付けられるように持ち主を渡す
+      const lead = (r.owners.length && r.owners[0].some(c=>gid.has(c.it.id)) && r.owners[0].some(isSum)
+        && r.owners[1] && !r.owners[1].some(c=>gid.has(c.it.id))) ? r.owners[0] : null;
+      return Object.assign(finishCore(parts, owners, seed, lead), { list:all });
+    }
+  }
+  return Object.assign(buildCore(list, seed, connStart), { list });
+}
+/* v1.74：固定した文を置いたあとの、文のつなぎ目を整える
+   ・固定した文の頭のつなぎ言葉（保存するときに外してある）を、置いた場所に合わせて付ける
+     「また、」「さらに、」は文章の先頭なら付けない。「特に」は学習面の総括のすぐあとのときだけ
+   ・文章全体で「また、」→「さらに、」の順にし、「さらに、」が2回続かないようにする（固定した文は3つ目以降なら付けない）
+   ・固定した文のすぐあとに作った文が、同じ教科名・場面で始まるときは、あとの文の教科名・場面を省く */
+const SL_CONN = /^(また、|さらに、)/;
+const SL_HEAD = /^([^、。]{1,24}?(?:の学習|活動|時間|場面|行事)(?:で|に)は、)/;
+function slHeadOf(t){ const m = t.replace(SL_CONN,'').replace(/^特に/,'').match(SL_HEAD); return m ? m[1] : ''; }
+function slFixJoints(items){
+  const sumLock = x => x.lock === 's' && (sentLocks()[x.k] || { ids:[] }).ids.some(id=>SUM_IDS.includes(id));
+  items.forEach((x,i)=>{
+    if(x.lock !== 's') return;
+    let t = x.t;
+    if(x.toku){
+      const pv = items[i-1];
+      if(pv && (pv.o.some(isSum) || sumLock(pv))) t = '特に' + t;
+    }else if(x.conn && i > 0) t = 'また、' + t;
+    x.t = t;
+  });
+  let k = 0;
+  items.forEach(x=>{
+    if(x.lock === 'dom'){ k += (x.t.match(/(また|さらに)、/g) || []).length; return; }
+    if(!SL_CONN.test(x.t)) return;
+    const core = x.t.replace(SL_CONN, '');
+    if(k === 0) x.t = 'また、' + core;
+    else if(k === 1) x.t = 'さらに、' + core;
+    else { x.t = core; return; }   // 3つ目からは付けない（「さらに、」が2回続かないように）
+    k++;
+  });
+  // 生成した文の頭の「特に」は、すぐ前が総括の文（固定した総括を含む）のときだけ残す
+  items.forEach((x,i)=>{
+    if(x.lock || !/^特に/.test(x.t)) return;
+    const pv = items[i-1];
+    if(!pv || !(pv.o.some(isSum) || sumLock(pv))) x.t = x.t.replace(/^特に/, '');
+  });
+  for(let i=1; i<items.length; i++){
+    const x = items[i], pv = items[i-1];
+    if(x.lock || pv.lock !== 's' || x.iss) continue;
+    const h = slHeadOf(x.t);
+    if(h && h === slHeadOf(pv.t)) x.t = x.t.replace(h, '');
+  }
 }
 /* 選ばれている項目（学年帯に合うもの）。固定の有無は見ない */
 function chosenItems(){
@@ -4984,10 +5126,13 @@ function lockCurrent(d, quiet){
     const b = buildText(state.adopted || [], state.seed);
     b.parts.forEach((t,i)=>{
       const lk = b.locks ? b.locks[i] : false;
-      if(lk) return;
+      if(lk === 'dom') return;
       const c = b.owners[i][0];
-      if(domainOf(c) !== d) return;
-      if(c.lvl === 'issue') iss += t; else body += t;
+      // v1.74：1つずつ固定した文も、面の固定に含める
+      const sx = (lk === 's') ? sentLocks()[b.sidx[i]] : null;
+      const dd = sx ? sx.d : domainOf(c), isIss = sx ? sx.iss : c.lvl === 'issue';
+      if(dd !== d) return;
+      if(isIss) iss += t; else body += t;
     });
   }
   if(!body && !iss){
@@ -4997,6 +5142,7 @@ function lockCurrent(d, quiet){
   // 固定しても文章が変わらないよう、もう一方の面の顔ぶれをいまのまま保つ
   const keep = state.hand ? [] : (state.adopted || []).filter(c=>itemDom(c.it.id) !== d).map(c=>c.it.id);
   state.lock = Object.assign({}, state.lock || {}, { [d]:{ body, iss } });
+  state.lock = normLock(state.lock);   // v1.74：この面の「1つずつ固定した文」は面の固定にまとめる
   if(state.hand){ state.hand = false; state.handOut = ''; state.handSig = ''; }
   else if(keep.length){ state.manual = true; state.mIn = new Set(keep); }
   nav.undo = null;
@@ -5031,20 +5177,28 @@ function renderLockBar(){
       h += `<button type="button" data-lock="${d}">${LOCK_NAME[d]}を固定する</button>`;
     }
   });
+  const ns = sentLocks().length;   // v1.74
+  if(ns) h += `<button type="button" class="on" data-unlocksents title="押すと、1つずつ固定した文の固定をすべて外します">固定した文 ${ns}件・すべて外す</button>`;
   h += '<span class="lknote">' + (lockOn()
-    ? '灰色の下線の部分が固定した文です。成績一覧を読み込み直しても変わりません。固定していない面の文だけを作り直します（字数はめやすを超えることがあります）。'
+    ? '灰色の下線の部分が固定した文です。成績一覧を読み込み直しても変わりません。固定していない文だけを作り直します（字数はめやすを超えることがあります）。'
     : '固定した面の文は、成績一覧を読み込み直しても変わりません。生活面を先に確定して、あとで学習面を足すときなどに使います。')
+    + (state.hand && state.handOut ? '' : '<br>文章の中の文を押すと、その文だけを固定できます。固定した文は、同じ面の先頭に置きます。')
     + '</span>';
+  const miss = sentLockMissing();
+  if(miss.length) h += `<span class="lkwarn">固定した文のもとの項目が、いまは選ばれていない（または評価が変わっている）ものがあります：${esc(miss.map(slItemName).join('／'))}。文はそのまま残しています。いらないときは、その文を押して固定を外してください。</span>`;
   bar.innerHTML = h;
   bar.style.display = 'flex';
   bar.querySelectorAll('[data-lock]').forEach(b=>b.addEventListener('click', ()=>lockCurrent(b.dataset.lock, false)));
   bar.querySelectorAll('[data-unlock]').forEach(b=>b.addEventListener('click', ()=>unlockCurrent(b.dataset.unlock)));
+  bar.querySelectorAll('[data-unlocksents]').forEach(b=>b.addEventListener('click', ()=>unlockSentAll()));
 }
 function lockMark(s){
   const l = normLock(s.lock);
   if(!l) return '';
   const ds = DOMAIN_ORDER.filter(d=>l[d]).map(d=>LOCK_NAME[d]);
-  return `<span class="lockmark" title="${esc(ds.join('・') + 'の文を固定しています。成績一覧を読み込み直しても変わりません。')}">固定：${ds.join('・')}</span>`;
+  if(l.sents) ds.push('文' + l.sents.length);   // v1.74
+  const miss = sentLockMissing(s).length ? '（もとの項目が外れた文があります）' : '';
+  return `<span class="lockmark" title="${esc(ds.join('・') + 'を固定しています。成績一覧を読み込み直しても変わりません。' + miss)}">固定：${ds.join('・')}${miss ? '⚠' : ''}</span>`;
 }
 /* 所見一覧からまとめて固定する。開き直して文章が変わる児童は固定しない（担任が見た文章だけを固定する） */
 function lockAll(d){
@@ -5109,7 +5263,8 @@ function runAdoption(){
   // 学年共通＝grade:"all"）の観点だけを対象にする。他学年で選んだままの観点が
   // 残っていても、学年帯を切り替えている間は所見文に反映されない。
   // v1.70：固定した面の項目は使わない。固定した部分に課題があれば、ほかの課題も入れない
-  const chosen = chosenItems().filter(c=>!lockedDom(domainOf(c)) && !(c.lvl==='issue' && lockHasIss()));
+  const slIds = sentLockIds();   // v1.74：1つずつ固定した文のもとの項目も使わない
+  const chosen = chosenItems().filter(c=>!lockedDom(domainOf(c)) && !slIds.has(c.it.id) && !(c.lvl==='issue' && lockHasIss()));
   if(chosen.length===0 && lockOn()){
     state.adopted = []; state.unused = [];
     render(); renderRoster(); saveNow();
@@ -5171,8 +5326,9 @@ function render(){
     return;
   }
   const b = buildText(state.adopted, state.seed);
+  state.lastBuild = b;   // v1.74：文を押して固定するときに使う
   setOut(b.text, false, b.parts.filter((p,i)=>b.owners[i].some(autoUnitKey)),   // v1.63：自動の学習内容の文を赤字に
-         b.locks ? b.parts.filter((p,i)=>b.locks[i]) : []);                      // v1.70：固定した文
+         b.locks ? b.parts.filter((p,i)=>b.locks[i]) : [], b);                   // v1.70：固定した文（v1.74：文ごとに押せるように b を渡す）
   renderUnitNote();
   updateMeta(b.text, state.len);
   if(lockOn()){ const oi = document.getElementById('onlyIssue'); if(oi){ oi.style.display='none'; oi.innerHTML=''; } }
@@ -5418,9 +5574,25 @@ function showOnlyIssueWarning(adopted){
   }
 }
 
-function setOut(t, empty, marks, locks){
+function setOut(t, empty, marks, locks, b){
   const o=document.getElementById('out');
   o.textContent=t; o.classList.toggle('empty', !!empty);
+  sentPopClose();
+  if(!b) state.lastBuild = null;
+  if(!empty && b && b.parts.join('') === t){
+    // v1.74：文（parts）ごとに span にして、押すと固定・外すの小窓を出す
+    o.textContent = '';
+    b.parts.forEach((p,i)=>{
+      const sp = document.createElement('span');
+      sp.className = 'sent'; sp.dataset.i = i; sp.textContent = p;
+      const lk = b.locks ? b.locks[i] : false;
+      if(lk){ sp.classList.add('lockt'); sp.title = lk === 'dom' ? '面を固定した文です。成績一覧を読み込み直しても変わりません。' : '固定した文です（押すと固定を外せます）。成績一覧を読み込み直しても変わりません。'; }
+      else if(b.owners[i].some(autoUnitKey)){ sp.classList.add('autou'); sp.title = '学習内容がまだ決定していない文です。下の欄で学習内容を選び、「決定する」を押してください。（押すとこの文を固定できます）'; }
+      else sp.title = '押すと、この文だけを固定できます';
+      o.appendChild(sp);
+    });
+    marks = null; locks = null;
+  }
   // v1.63：marks（自動で選んだ学習内容の文）を赤字にする。o.textContent は文章そのままになる（コピー・保存はこれを使う）
   // v1.70：locks（固定した文）に灰色の下線を付ける
   const rg = [];
@@ -5433,7 +5605,7 @@ function setOut(t, empty, marks, locks){
       rg.push({ i, m, cls, title }); pos = i + m.length;
     });
   };
-  if(!empty){
+  if(!empty && (marks || locks)){
     find(marks, 'autou', '学習内容がまだ決定していない文です。下の欄で学習内容を選び、「決定する」を押してください。');
     find(locks, 'lockt', '固定した文です。成績一覧を読み込み直しても変わりません。');
   }
@@ -5591,6 +5763,124 @@ function handDrop(){
   if(nav.scr === 'scrDraft'){ renderDraftHead(); syncUndoBtns(); }
 }
 document.getElementById('handBtn').addEventListener('click', handEditStart);
+
+/* ==================================================================
+   1つの文の固定（v1.74）
+   ------------------------------------------------------------------
+   文章の確認画面で文を押すと小窓を出し、その文だけを固定する（固定した文は押すと外せる）。
+   データ：state.lock.sents = [{ t, ids, lvls, d, iss, conn, toku }]
+     t … 文（頭の「また、」「さらに、」「特に」は外して持つ。置く場所で付け直す。slFixJoints）
+     ids／lvls … もとの項目とその評価（runAdoption で使わない項目。外れたかの判定）
+     d … 面、iss … 課題の文（2文まとめて）、conn／toku … 頭につなぎ言葉・「特に」があったか
+   固定しても他の文の顔ぶれが変わらないよう、いまの顔ぶれを「手で決めた顔ぶれ」にする（面の固定と同じ）。
+   ================================================================== */
+function sentPopClose(){
+  const p = document.getElementById('sentPop'); if(p) p.remove();
+  document.querySelectorAll('#out .sent.sel').forEach(x=>x.classList.remove('sel'));
+}
+function sentPopOpen(sp){
+  sentPopClose();
+  const b = state.lastBuild; if(!b) return;
+  const i = +sp.dataset.i, lk = b.locks ? b.locks[i] : false;
+  const pop = document.createElement('div');
+  pop.className = 'sentpop'; pop.id = 'sentPop';
+  let h;
+  if(lk === 'dom'){
+    const d = b.doms[i];
+    h = `${LOCK_NAME[d] || ''}を固定している文です。外すときは下の「固定」の欄の「${LOCK_NAME[d] || ''}を固定中・外す」を押してください。`
+      + `<div class="sp-btns"><button type="button" data-sp="close">閉じる</button></div>`;
+  }else if(lk === 's'){
+    h = '<b>固定した文です。</b>固定を外すと、もとの項目から作り直します（いま選ばれていなければ文は消えます）。'
+      + `<div class="sp-btns"><button type="button" class="pri" data-sp="unlock">この文の固定を外す</button><button type="button" data-sp="close">やめる</button></div>`;
+  }else{
+    const c = b.owners[i][0];
+    h = (c && c.lvl === 'issue' ? '<b>課題の文（2文）をまとめて固定します。</b>' : '<b>この文を固定します。</b>')
+      + '成績一覧を読み込み直しても、この文は変わりません。固定した文は同じ面の先頭に置きます。'
+      + (b.owners[i].some(autoUnitKey) ? '<br><span style="color:var(--warn)">赤字の文は学習内容がまだ決定していません。固定すると、いまの学習内容のまま残ります。</span>' : '')
+      + `<div class="sp-btns"><button type="button" class="pri" data-sp="lock">この文を固定する</button><button type="button" data-sp="close">やめる</button></div>`;
+  }
+  pop.innerHTML = h;
+  document.body.appendChild(pop);
+  const r = sp.getClientRects()[0] || sp.getBoundingClientRect();
+  const w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 8)) + 'px';
+  pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
+  // 課題の文は2文とも選ぶ
+  const own = b.owners[i][0];
+  document.querySelectorAll('#out .sent').forEach(x=>{
+    const j = +x.dataset.i;
+    if(j === i || (own && own.lvl === 'issue' && b.owners[j][0] === own)) x.classList.add('sel');
+  });
+  pop.addEventListener('click', e=>{
+    const a = e.target.closest('[data-sp]'); if(!a) return;
+    const k = a.dataset.sp;
+    sentPopClose();
+    if(k === 'lock') lockSentence(i);
+    else if(k === 'unlock') unlockSentence(b.sidx[i]);
+  });
+}
+function lockSentence(i){
+  const b = state.lastBuild;
+  if(!b || (state.hand && state.handOut)) return;
+  const c = b.owners[i][0];
+  if(!c) return;
+  let t, os;
+  if(c.lvl === 'issue'){
+    const ix = b.parts.map((_,j)=>j).filter(j=>b.owners[j][0] === c && !b.locks?.[j]);
+    t = ix.map(j=>b.parts[j]).join(''); os = [c];
+  }else{ t = b.parts[i]; os = b.owners[i]; }
+  let conn = false, toku = false;
+  if(SL_CONN.test(t)){ conn = true; t = t.replace(SL_CONN, ''); }
+  else if(/^特に/.test(t) && c.lvl !== 'issue'){ toku = true; t = t.replace(/^特に/, ''); }
+  const ids = [...new Set(os.map(x=>x.it.id))];
+  const lvls = ids.map(id=>(os.find(x=>x.it.id===id) || {}).lvl || '');
+  snapUndo();
+  // 固定しても他の文が変わらないよう、いまの顔ぶれ（固定した文の項目を除く）を保つ
+  const keep = (state.adopted || []).map(x=>x.it.id).filter(id=>!ids.includes(id));
+  const l = Object.assign({}, state.lock || {});
+  const seq = (b.list || []).map(x=>x.it.id);   // 組み立てに使った項目の並び（作り直すとき、同じ位置に戻すため）
+  l.sents = [...(l.sents || []), { t, ids, lvls, d:domainOf(c), iss:c.lvl === 'issue', conn, toku, seq }];
+  state.lock = normLock(l);
+  if(keep.length){ state.manual = true; state.mIn = new Set(keep); }
+  regenCurrent();
+  if(nav.scr === 'scrDraft'){ renderDraftHead(); syncUndoBtns(); }
+}
+function unlockSentence(k){
+  const ss = sentLocks();
+  if(k < 0 || k >= ss.length) return;
+  snapUndo();
+  const x = ss[k];
+  const l = Object.assign({}, state.lock);
+  l.sents = ss.filter((_,j)=>j !== k);
+  state.lock = normLock(l);
+  // 手で決めた顔ぶれのときは、外した文のもとの項目を顔ぶれに戻す
+  if(state.manual) x.ids.forEach(id=>state.mIn.add(id));
+  regenCurrent();
+  if(nav.scr === 'scrDraft'){ renderDraftHead(); syncUndoBtns(); }
+}
+function unlockSentAll(){
+  const ss = sentLocks();
+  if(!ss.length) return;
+  if(!confirm(`1つずつ固定した文（${ss.length}件）の固定をすべて外します。\nもとの項目から作り直します（いま選ばれていない項目の文は消えます）。\nよろしいですか。`)) return;
+  snapUndo();
+  const l = Object.assign({}, state.lock);
+  delete l.sents;
+  state.lock = normLock(l);
+  if(state.manual) ss.forEach(x=>x.ids.forEach(id=>state.mIn.add(id)));
+  regenCurrent();
+  if(nav.scr === 'scrDraft'){ renderDraftHead(); syncUndoBtns(); }
+}
+document.getElementById('out').addEventListener('click', e=>{
+  const sp = e.target.closest('.sent');
+  if(!sp || document.getElementById('scrDraft').classList.contains('editing')) return;
+  e.stopPropagation();
+  if(sp.classList.contains('sel')){ sentPopClose(); return; }
+  sentPopOpen(sp);
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#sentPop') && !e.target.closest('#out .sent')) sentPopClose();
+});
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') sentPopClose(); });
 document.getElementById('outEdit').addEventListener('input', handBar);
 document.getElementById('handBar').addEventListener('click', e=>{
   if(e.target.closest('#handSave')) handEditEnd(true);
@@ -7179,7 +7469,7 @@ function evalRenderPreview(){
       const sc = tr.children[7];
       const t = o.mode==='create' ? null : evalTarget(st.no);
       if(o.mode!=='create' && !t){ /* 取り込まない児童 */ }
-      else if(t && (t.pri||[]).filter(id=>!(normLock(t.lock) || {})[itemDom(id)]).length){ sc.textContent = '★あり：変えません'; sc.classList.add('dim'); keepStar++; }
+      else if(t && (t.pri||[]).filter(id=>!lockBlocks(normLock(t.lock), id)).length){ sc.textContent = '★あり：変えません'; sc.classList.add('dim'); keepStar++; }
       else{
         const sel = t ? evalMergeSel(t, r, o).sel : Object.fromEntries(r.marks);
         const rc = evalRecommend(sel, r.band, st.no);
@@ -7216,7 +7506,7 @@ function evalRenderPreview(){
     + (o.star==='on' ? '（★を付けます）。' : '。'));
   if(o.mode !== 'create'){   // v1.70
     const nLock = ana.students.filter(st=>{ const t = evalTarget(st.no); return t && normLock(t.lock); }).length;
-    if(nLock) msgs.push(`文を固定してある児童が <b>${nLock}人</b> います。固定した面の文は変えず、固定していない面の文だけを作り直します。`);
+    if(nLock) msgs.push(`文を固定してある児童が <b>${nLock}人</b> います。固定した面・文は変えず、固定していない文だけを作り直します。固定した文のもとの項目が一覧で外れても、文は残します。`);
   }
   if(gaiji) msgs.push(`外字を含む氏名が ${gaiji}人 います。「名前に使う部分」を「名だけ」にすると避けられる場合があります。`);
   document.getElementById('evalWarn').innerHTML = msgs.join('<br>');
@@ -7278,7 +7568,7 @@ function evalApply(){
       const lk = oldLock.get(parseInt(st.no,10)) || null;   // v1.70
       if(lk) rec.lock = lk;
       if(o.star === 'on'){
-        rec.pri = evalRecommend(rec.sel, r.band, st.no).ids.filter(id=>!(lk && lk[itemDom(id)]));
+        rec.pri = evalRecommend(rec.sel, r.band, st.no).ids.filter(id=>!lockBlocks(lk, id));
         if(rec.pri.length) starred++;
       }
       return rec;
@@ -7305,10 +7595,10 @@ function evalApply(){
       rec.pri = (rec.pri||[]).filter(id=>sel[id]);
       // v1.70：固定した面の★は使わない（固定していない面に★がなければ、その面にだけおすすめを付ける）
       const lk = normLock(rec.lock);
-      if(lk) rec.pri = rec.pri.filter(id=>!lk[itemDom(id)]);
+      if(lk) rec.pri = rec.pri.filter(id=>!lockBlocks(lk, id));
       // おすすめ★（v1.27）。担任がすでに★を付けている児童は変えない。
       if(o.star === 'on' && !rec.pri.length){
-        rec.pri = evalRecommend(sel, r.band, st.no).ids.filter(id=>!(lk && lk[itemDom(id)]));
+        rec.pri = evalRecommend(sel, r.band, st.no).ids.filter(id=>!lockBlocks(lk, id));
         if(rec.pri.length){ starred++; rec.manual = false; rec.mIn = []; }
       }
       if(JSON.stringify(sel) !== before){
@@ -7322,9 +7612,11 @@ function evalApply(){
   renderRoster();
   saveNow();
   closeEvalModal();
+  const nMiss = roster.students.filter(x=>sentLockMissing(x).length).length;   // v1.74
   setSaveState(`評価一覧から観点を選びました（${changed}人分）`
     + (skipIss ? `。すでに課題がある ${skipIss}人 には△の課題を付けていません` : '')
-    + (starred ? `。${starred}人におすすめの★を付けました` : ''), true);
+    + (starred ? `。${starred}人におすすめの★を付けました` : '')
+    + (nMiss ? `。固定した文のもとの項目が外れた児童が ${nMiss}人 います（文は残しています。所見一覧の「固定」の印に⚠が付きます）` : ''), true);
   evalAfterApply();
 }
 
@@ -7696,7 +7988,7 @@ function renderItems(){
   const rec = curRec(); if(!rec) return;
   const w = whoLabel(rec);
   $('itemsWho').innerHTML = `<span><b>${esc(w.nm)}</b>　${esc(w.sub)}</span>` + progText(rec)
-    + (lockOn() ? `<span class="itemslock">${DOMAIN_ORDER.filter(lockedDom).map(d=>LOCK_NAME[d]).join('・')}の文を固定しています。その面の項目を変えても文章は変わりません（固定を外すと反映されます）。</span>` : '');   // v1.70
+    + (lockOn() ? `<span class="itemslock">${[...DOMAIN_ORDER.filter(lockedDom).map(d=>LOCK_NAME[d] + 'の文'), ...(sentLocks().length ? ['文' + sentLocks().length + '件'] : [])].join('・')}を固定しています。固定した文のもとの項目を変えても、その文は変わりません（固定を外すと反映されます）。</span>` : '');   // v1.70・v1.74
   $('pageChips').innerHTML = PAGES.map((p,i)=>{
     const n = pageCount(i);
     return `<button type="button" data-page="${i}" class="${i===nav.page?'cur':''}">${p.title}${n?`<span class="n">${n}</span>`:''}</button>`;
@@ -8161,7 +8453,8 @@ function snapUndo(){
                mIn:[...state.mIn], seed:state.seed, len:state.len, grade:state.grade,
                draft: !$('out').classList.contains('empty'),
                hand: !!(state.hand && state.handOut), handOut: state.handOut, handSig: state.handSig,   // v1.59
-               units: Object.assign({}, state.units || {}), unitOk: Object.assign({}, state.unitOk || {}) };   // v1.66
+               units: Object.assign({}, state.units || {}), unitOk: Object.assign({}, state.unitOk || {}),   // v1.66
+               lock: state.lock ? JSON.parse(JSON.stringify(state.lock)) : null };   // v1.74：文の固定も戻せるように
   syncUndoBtns();
 }
 function syncUndoBtns(){
@@ -8175,9 +8468,10 @@ function doUndo(){
   const rec = curRec();
   applyRecord(Object.assign({}, rec, { sel:Object.fromEntries(u.sel), pri:u.pri, manual:u.manual,
     mIn:u.mIn, len:u.len, grade:u.grade, out: u.hand ? u.handOut : '', hand:u.hand, handSig:u.handSig,
-    units: u.units || rec.units, unitOk: u.unitOk || rec.unitOk }));   // v1.66
+    units: u.units || rec.units, unitOk: u.unitOk || rec.unitOk,   // v1.66
+    lock: ('lock' in u) ? u.lock : rec.lock }));   // v1.74
   if(u.hand){ showHand(); renderRoster(); saveNow(); }   // v1.59：手直しした文章に戻す
-  else if(u.draft && state.sel.size){ state.seed = u.seed; runAdoption(); }
+  else if(u.draft && (state.sel.size || lockOn())){ state.seed = u.seed; runAdoption(); }
   else{ clearPicker(); setOut(EMPTY_DRAFT, true); renderRoster(); saveNow(); }
   if(nav.scr === 'scrItems') renderItems();
   if(nav.scr === 'scrDraft'){ renderDraftHead(); syncUndoBtns(); }
