@@ -572,6 +572,128 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
 #cats .count.has{font-weight:700; color:var(--accent);}
 #cats .exnone{padding:14px; color:#666;}
 .shortnote{margin:8px 0; padding:8px 12px; border-radius:8px; background:var(--accent-soft); font-size:14px;}
+
+/* ==================================================================
+   FL v2.3：通常版 v1.77 と同じ（画面の情報量を減らす）
+   ================================================================== */
+.uitip{cursor:pointer; flex:none;}
+.uitip::after{white-space:pre-line; max-width:320px; font-size:13.5px;}
+.uitip.tip-l::after{left:-6px; transform:none;}
+.uitip.tip-r::after{left:auto; right:-6px; transform:none;}
+.uitip.tip-b::after{bottom:auto; top:calc(100% + 10px);}
+.uitip:hover:not(:focus)::after{opacity:0;}   /* 指を乗せただけでは出さない（押したときだけ） */
+.uitip:focus{outline:none; background:var(--accent); color:#fff;}
+.nt-off{display:none !important;}
+.ntmore{display:block; margin:6px 0 0 auto; padding:4px 12px; border:1px solid var(--line); border-radius:999px; background:#fff;
+  color:var(--accent); font:inherit; font-size:13px; font-weight:700; cursor:pointer;}
+.ntmore:hover{border-color:var(--accent);}
+#scrDraft #draftKeys{display:none;}
+.verline{margin:10px 0 0; text-align:right;}
+.appfoot .filestate{display:none;}
+.appfoot .savestate.ok{display:none;}
+.fmenuwrap{position:relative; display:inline-block;}
+.fmenu{position:absolute; top:calc(100% + 6px); right:0; z-index:120; width:300px; padding:6px; border-radius:12px;
+  background:#fff; border:1px solid var(--line); box-shadow:0 10px 30px rgba(30,50,80,.18);}
+.fmenu[hidden]{display:none;}
+.fmenu button{display:block; width:100%; text-align:left; padding:9px 12px; border:none; border-radius:8px; background:none;
+  font:inherit; font-size:15px; font-weight:700; color:var(--ink); cursor:pointer;}
+.fmenu button small{display:block; font-size:12px; font-weight:400; color:var(--sub); margin-top:2px;}
+.fmenu button:hover, .fmenu button:focus-visible{background:var(--accent-soft); outline:none;}
+.fmenu button.wipe{color:var(--warn);}
+.fmenu button.wipe:hover{background:var(--warn-soft);}
+.fmenu hr{border:none; border-top:1px solid var(--line); margin:6px 4px;}
+.fmenu .fmnote{margin:6px 8px 4px; font-size:12px; line-height:1.6; color:var(--sub);}
+#fileMenuBtn[aria-expanded="true"]{border-color:var(--accent); color:var(--accent);}
+.listtable td.ops button.del{color:var(--warn); border:1px solid #e7c6a7; background:#fff;}
+/* ==================================================================
+   FL v2.3：通常版 v1.78 と同じ（広い画面の2列・絞り込み・キー操作）
+   ================================================================== */
+#stuPane, #prevPane{display:none;}
+.sidepane{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:12px 12px 10px;
+  box-shadow:0 2px 10px rgba(31,41,51,.04); font-size:14px;}
+.sphead{display:flex; align-items:baseline; gap:8px; margin:0 2px 8px;}
+.sphead b{font-size:15.5px;}
+.sphead .spsub{color:var(--sub); font-size:13px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.sphead .linkbtn{font-size:13px; padding:2px 6px;}
+.splist{list-style:none; margin:0; padding:0; overflow:auto; max-height:calc(100vh - var(--headh, 60px) - 190px);}
+.splist li + li{border-top:1px solid #eef1f4;}
+.sprow{display:grid; grid-template-columns:2.2em minmax(0,1fr) auto auto; gap:6px; align-items:center; width:100%;
+  padding:7px 6px; border:none; background:none; font:inherit; font-size:14px; color:var(--ink); text-align:left; cursor:pointer; border-radius:8px;}
+.sprow:hover{background:var(--accent-soft);}
+.sprow.cur{background:var(--accent); color:#fff;}
+.sprow.cur .badge{background:#fff;}
+.sprow .no{color:var(--sub); text-align:right; font-variant-numeric:tabular-nums;}
+.sprow.cur .no{color:#fff;}
+.sprow .nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.sprow .nm .ntc{color:var(--warn); font-weight:700; margin-left:3px;}
+.sprow.cur .nm .ntc{color:#ffe1b8;}
+.sprow .ln{font-size:12.5px; color:var(--sub); font-variant-numeric:tabular-nums;}
+.sprow .ln.bad{color:var(--warn); font-weight:700;}
+.sprow.cur .ln{color:#fff;}
+.sprow .badge{font-size:11.5px; padding:1px 7px;}
+.spempty{color:var(--sub); font-size:13px; padding:10px 6px; margin:0;}
+.spkeys{margin:8px 2px 0; font-size:12.5px; color:var(--sub);}
+.spsecs{display:flex; flex-wrap:wrap; gap:4px; margin:0 0 10px; padding:0 0 10px; border-bottom:1px solid var(--line);}
+.spsecs:empty{display:none;}
+.spsecs .sptl{width:100%; font-size:12.5px; color:var(--sub); font-weight:700; margin:0 2px 2px;}
+.spsecs button{font:inherit; font-size:13px; padding:3px 9px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; color:var(--ink);}
+.spsecs button.ok{border-color:#9fc9ad; background:#eef7f1;}
+.spsecs button.draft{border-color:#c9d6e6;}
+.spsecs button.none{color:var(--sub); border-style:dashed;}
+.spsecs button.cur{background:var(--accent); border-color:var(--accent); color:#fff;}
+#stuPane .fchips{gap:4px;}
+#stuPane .fchips button{font-size:12.5px; padding:2px 8px;}
+main.stage:has(#scrDraft.editing) #stuPane{opacity:.35; pointer-events:none;}
+.fchips{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px;}
+.fchips button{font:inherit; font-size:13px; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:#fff;
+  color:var(--ink); cursor:pointer; white-space:nowrap;}
+.fchips button b{margin-left:4px; font-variant-numeric:tabular-nums;}
+.fchips button:hover{border-color:var(--accent); color:var(--accent);}
+.fchips button.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+.fchips button.zero:not(.on){color:var(--sub); border-style:dashed;}
+.listcount .fchips{margin:0; justify-content:flex-end;}
+.listcount{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end;}
+.listtable .nofit{padding:14px; color:var(--sub); text-align:center;}
+.pvtext{border:1px solid var(--line); border-radius:10px; padding:10px 14px; line-height:1.85; font-size:15px; min-height:120px;
+  max-height:calc(100vh - var(--headh, 80px) - 260px); overflow:auto; background:#fff;}
+.pvtext.empty{color:var(--sub);}
+.pvtext .pvnew{background:#fff1b8; border-radius:3px; transition:background 1.2s ease;}
+.pvtext .pvnew.fade{background:transparent;}
+.pvmeta{display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:8px 2px 0; font-size:13.5px;}
+#pvGo{width:100%; margin-top:10px; min-height:44px; font-size:16px; border-color:var(--accent); color:var(--accent); font-weight:700;}
+[data-kbd]::after{content:attr(data-kbd); display:inline-block; margin-left:8px; padding:0 5px; border:1px solid currentColor;
+  border-radius:4px; font-size:11px; font-weight:400; line-height:1.5; vertical-align:2px;}
+#cats .item.kbcur{outline:3px solid #e8a800; outline-offset:2px; border-radius:8px;}
+#cats .item:focus{outline:none;}
+/* 文章の確認画面のボタン：役割ごとにまとめる */
+#scrDraft .tools .tgrp{display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 6px 4px 10px;
+  border:1px solid var(--line); border-radius:12px; background:#f6f9fc;}
+#scrDraft .tools .tgrp .tglabel{font-size:13px; color:var(--sub); font-weight:700;}
+#scrDraft .tools .tgrp button{min-height:38px; padding:5px 12px; background:#fff;}
+#scrDraft .tools > #undoDraft{min-height:38px; padding:5px 12px;}
+/* コピーは文章のすぐ下（字数の行）に置く */
+#scrDraft .meterbar #copyBtn{margin-left:auto; font:inherit; font-size:14.5px; padding:4px 14px; min-height:34px; border:2px solid var(--accent);
+  border-radius:8px; background:#fff; cursor:pointer; color:var(--accent); font-weight:700;}
+#scrDraft .meterbar #copyBtn:hover{background:var(--accent-soft);}
+#scrDraft .meterbar #copyBtn.ui-copied{background:var(--ok) !important; border-color:var(--ok) !important; color:#fff !important;}
+#scrDraft.editing .meterbar #copyBtn{opacity:.35; pointer-events:none;}
+/* 削除は操作のボタンから離して、画面のいちばん下に置く */
+.verline.delline{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px;}
+.verline .delbtn{font:inherit; font-size:13.5px; padding:5px 12px; border:1px solid #e7c6a7; border-radius:8px; background:#fff;
+  color:var(--warn); cursor:pointer;}
+.verline .delbtn:hover{border-color:var(--warn); background:var(--warn-soft);}
+#scrDraft.editing .verline .delbtn{opacity:.35; pointer-events:none;}
+@media (min-width:1200px){
+  .headrow, body[data-scr="scrDraft"] .headrow{max-width:1240px;}
+  body[data-scr="scrDraft"] .stage, body[data-scr="scrItems"] .stage{max-width:1240px; display:grid; gap:18px; align-items:start;}
+  body[data-scr="scrDraft"] .stage{grid-template-columns:300px minmax(0,1fr);}
+  body[data-scr="scrItems"] .stage{grid-template-columns:minmax(0,1fr) 400px;}
+  body[data-scr="scrList"] .stage{max-width:1100px;}
+  body[data-scr="scrDraft"] #stuPane{display:block; position:sticky; top:calc(var(--headh, 60px) + 10px);}
+  body[data-scr="scrItems"] #prevPane{display:block; position:sticky; top:calc(var(--headh, 80px) + 12px);}
+  body[data-scr="scrItems"] #itemsMeter{display:none;}
+  body[data-scr="scrDraft"] .appfoot, body[data-scr="scrItems"] .appfoot{max-width:1240px;}
+}
 </style>
 </head>
 <body>
@@ -584,11 +706,20 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
       <button type="button" class="linkbtn" id="navHome">はじめの画面</button>
       <button type="button" class="linkbtn" id="navList">所見一覧</button>
       <span class="filebox">
-        <button type="button" class="filebtn" id="fileOpenBtn" title="作業ファイル（.json）を開いて続きをする">開く</button>
         <button type="button" class="filebtn save" id="fileSaveBtn" title="作業ファイルに保存する（Ctrl＋S）">保存</button>
-        <button type="button" class="filebtn" id="fileWhereBtn" title="作業ファイルをどこに保存するかを確かめる・変える">保存先</button>
+        <!-- FL v2.3：開く・名前を付けて保存・保存先・学級をすべて消すは「ファイル ▾」の中にまとめる（通常版 v1.77） -->
+        <span class="fmenuwrap">
+          <button type="button" class="filebtn" id="fileMenuBtn" aria-haspopup="true" aria-expanded="false">ファイル ▾</button>
+          <div class="fmenu" id="fileMenu" hidden role="menu">
+            <button type="button" role="menuitem" id="fileOpenBtn">開く<small>作業ファイル（.json）を開いて続きをする</small></button>
+            <button type="button" role="menuitem" id="fileSaveAsBtn">名前を付けて保存<small>別のファイルに分けて保存する</small></button>
+            <button type="button" role="menuitem" id="fileWhereBtn">保存先<small>どこに保存しているかを確かめる・変える</small></button>
+            <hr>
+            <button type="button" role="menuitem" class="wipe" id="wipeTopBtn">学級をすべて消す<small>共有のパソコンでは、作業のあとに押してください</small></button>
+            <p class="fmnote">入力した内容は、このパソコンのブラウザの中に自動で保存されます（通信はしません）。「保存」を押すと、作業ファイル（.json）にも保存でき、そのあとの変更も自動で上書きされます。</p>
+          </div>
+        </span>
       </span>
-      <button type="button" class="filebtn wipe" id="wipeTopBtn" title="このパソコンに残っている学級の入力（児童名・所見）をすべて消す。共有のパソコンでは作業のあとに押す">学級をすべて消す</button>
       <button type="button" class="uihelp" id="uiHelp" title="使い方の案内を開きます">？ 使い方</button>
     </nav>
   </div>
@@ -596,6 +727,14 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
 </header>
 
 <main class="stage">
+<!-- FL v2.3：文章の確認画面の左に出す児童の一覧（広い画面だけ。通常版 v1.78 と同じ） -->
+<aside class="sidepane" id="stuPane" aria-label="児童の一覧">
+  <div class="spsecs" id="spSecs"></div>
+  <div class="sphead"><b>児童</b><span class="spsub" id="spSub"></span><button type="button" class="linkbtn" id="spToList">所見一覧へ</button></div>
+  <div class="fchips" id="spChips" role="group" aria-label="絞り込み"></div>
+  <ol class="splist" id="spList"></ol>
+  <p class="spkeys">↑ ↓ キーでも児童を移れます</p>
+</aside>
 
 <!-- ===== スタート ===== -->
 <section class="screen" id="scrStart">
@@ -617,9 +756,6 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
     <button type="button" class="linkbtn" id="goOpenFile">作業ファイルを開く</button>
     <button type="button" class="linkbtn" id="goTour">使い方を見る</button>
     <button type="button" class="linkbtn" id="goExamples">文例を見る</button>
-  </div>
-  <div class="note small">
-    入力した内容は、このパソコンのブラウザの中に自動で保存されます（通信はしません）。上の「保存」を押すと、保存する場所（フォルダ）とファイル名を選んで作業ファイル（.json）にも保存でき、一度保存したファイルには、そのあとの変更も自動で上書きされます。どこに保存しているかは、上の「保存先」で確かめたり変えたりできます。<b>共有のパソコンでは、作業のあと画面上の「学級をすべて消す」を押してください。</b>
   </div>
 </section>
 
@@ -734,7 +870,7 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
   <div class="meterbar" id="itemsMeter"></div>
   <div class="navrow">
     <button type="button" class="btn ghost" id="pagePrev">← 前へ</button>
-    <button type="button" class="btn ghost" id="undoItems" disabled>元に戻す</button>
+    <button type="button" class="btn ghost" id="undoItems" disabled data-kbd="Ctrl＋Z">元に戻す</button>
     <button type="button" class="btn primary" id="pageNext" data-primary>次へ →</button>
   </div>
 </section>
@@ -748,26 +884,28 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
   <div class="meterbar">
     <span id="lenMeta">— 字</span>
     <span id="tip"></span>
+    <button id="copyBtn">コピー</button>
   </div>
   <div class="shortnote" id="shortNote" style="display:none;"></div>
   <div class="tools">
-    <button id="copyBtn">コピー</button>
-    <button id="handBtn">文章を手で直す</button>
-    <button id="editItems">文例を選び直す</button>
-    <button id="undoDraft" disabled>元に戻す</button>
+    <span class="tgrp" role="group" aria-label="文章を変える"><span class="tglabel">文章を変える</span>
+      <button id="handBtn">文章を手で直す</button>
+      <button id="editItems">文例を選び直す</button>
+    </span>
+    <button id="undoDraft" disabled data-kbd="Ctrl＋Z">元に戻す</button>
     <span class="uitip" tabindex="0" data-tip="「文章を手で直す」で、その児童に合わせて文章を直接書き換えられます。「文例を選び直す」で文例を足したり外したりできます。「元に戻す」で、ひとつ前の文章に戻せます。">？</span>
   </div>
   <div class="navrow">
     <button type="button" class="btn ghost" id="draftSub"></button>
-    <button type="button" class="btn primary" id="draftMain" data-primary></button>
+    <button type="button" class="btn primary" id="draftMain" data-primary data-kbd="Enter"></button>
   </div>
   <p class="hint center" id="draftKeys"></p>
   <details class="fold">
     <summary>くわしい設定（選んだ文例を外す）</summary>
     <button type="button" class="btn ghost" id="clearBtn">選んだ文例をすべて外す</button>
   </details>
-  <div class="note small">
-    この下書きは文例をつないだものです。外国語活動は数値による評定ではなく、顕著な事項を端的に文章で記述する評価です。その児童の具体的な姿（エピソード・振り返りカードの記述など）に合わせて手直しし、事実と異なる表現がないか必ず確認してから通知表に転記してください。
+  <div class="verline delline">
+    <button type="button" class="delbtn" id="delCurBtn" title="いま開いている児童を学級から削除します">この児童を削除</button>
     <span class="notever" id="noteVer"></span>
   </div>
 </section>
@@ -789,25 +927,27 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
     <button type="button" class="btn ghost" id="copyAllBtn">全員分コピー</button>
     <button type="button" class="btn ghost" id="expCsvBtn">CSVで保存</button>
     <button type="button" class="btn primary" id="addStuBtn">＋ 児童を追加</button>
+    <span class="uitip" tabindex="0" data-tip="行を押すと、その児童の文章を開きます。&#10;「C4th用Excelに書き込む」は、C4thに所見を取り込む手順を1つずつ案内します。&#10;「全員分コピー」は、番号・名前・所見をタブで区切ってコピーします（Excelに貼り付けると表になります）。&#10;児童を消すときは、行の右の「削除」を押します。">？</span>
   </div>
-  <p class="hint">「全員分コピー」は、番号・名前・所見をタブで区切ってコピーします。Excelに貼り付けると表になります。行を押すと、その児童の文章を開きます。</p>
   <div class="listtable" id="listTable"></div>
-  <details class="fold">
-    <summary>くわしい設定（作業ファイル・学級の消去）</summary>
-    <div class="filerow">
-      <button id="expWorkBtn">名前を付けて保存</button>
-      <button id="impWorkBtn">作業ファイルを開く</button>
-      <button id="wipeBtn2" class="danger">学級をすべて消す</button>
-    </div>
-    <p class="hint">別のパソコンで続けるとき、控えを残すときは作業ファイルを使います。ふだんは画面上の「保存」で、決めたファイルに上書き保存できます。「名前を付けて保存」は、別のファイルに分けて保存したいときに使います。保存先は画面上の「保存先」でも確かめたり変えたりできます。</p>
-  </details>
-  <div class="note small">
-    <b>共有のパソコンでは、作業が終わったら画面上（またはここの「くわしい設定」）の「学級をすべて消す」を押してください。</b>転記の前に、必ず担任が一人一人の文章を確かめてください。
+  <!-- FL v2.3：作業ファイル・学級の消去は、画面上の「ファイル ▾」にまとめた（ここのボタンは処理が参照するので隠して残す） -->
+  <div hidden>
+    <button id="expWorkBtn">名前を付けて保存</button>
+    <button id="impWorkBtn">作業ファイルを開く</button>
+    <button id="wipeBtn2" class="danger">学級をすべて消す</button>
   </div>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
   <input type="file" id="c4thFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
 </section>
 
+<!-- FL v2.3：項目の画面の右に出す、いまの文章（広い画面だけ） -->
+<aside class="sidepane" id="prevPane" aria-label="いまの文章">
+  <div class="sphead"><b>いまの文章</b><span class="spsub" id="pvWho"></span></div>
+  <div class="pvtext empty" id="pvText"></div>
+  <div class="pvmeta"><span id="pvLen"></span><span id="pvJudge"></span></div>
+  <button type="button" class="btn ghost" id="pvGo">文章を確認する →</button>
+  <p class="spkeys">キー：↑ ↓ 文例を移る／1 選ぶ・0 外す／Ctrl＋Z 元に戻す</p>
+</aside>
 </main>
 
 <footer class="appfoot"><span class="filestate" id="fileState"></span><span class="savestate ok" id="saveState">自動保存：オン</span></footer>
@@ -906,9 +1046,13 @@ details.cat>summary{font-size:16px; padding:12px 14px; background:#f6f9fc;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "FL v2.2";
-const APP_DATE    = "2026-12-08";
+function tipHtml(text){   // FL v2.3：押すと説明が出る「？」の HTML（通常版 v1.77 と同じ）
+  return '<span class="uitip" tabindex="0" data-tip="' + String(text).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '">？</span>';
+}
+const APP_VERSION = "FL v2.3";
+const APP_DATE    = "2026-12-14";
 const APP_HISTORY = [
+  {v:"FL v2.3", d:"2026-12-14", note:"通常学級版 v1.77・v1.78 の画面の改善を入れた（文章の作り方・データの形は変えていない）。(1) 画面の上のボタンを「保存」「ファイル ▾」「？ 使い方」にし、開く・名前を付けて保存・保存先・学級をすべて消すを「ファイル ▾」にまとめた。所見一覧の「くわしい設定（作業ファイル・学級の消去）」と、はじめの画面の保存の説明はなくした（メニューの中に出す）。(2) 所見一覧の操作の説明は「？」を押すと出る形にした。「？」は押すと開き、もう一度押すかほかの所を押すと閉じる。(3) 「この下書きは文例をつないだもの〜」の注意書きを画面から外し、コピー・全員分コピー・CSVで保存・C4th用Excelに書き込むを押したときに、アプリを開いている間に1回だけ出す。(4) 横幅の広い画面（1200px以上）では、文章の画面の左に児童の一覧を出す（押すと移る。↑↓キーでも移れる）。文例の画面の右には、いまの文章と字数を出し、文例を選ぶたびに変わる（新しく入った文に一瞬色が付く）。(5) 文章の画面のボタンを役割ごとに分けた（「文章を手で直す・文例を選び直す」を「文章を変える」にまとめ、「コピー」は文章のすぐ下へ）。「この児童を削除」を文章の画面のいちばん下に置き、所見一覧の「×」を「削除」にした。(6) 所見一覧の人数を押すと、未作成・下書き・確認済み・150字超えの児童だけに絞り込める（左の児童の一覧も同じ）。(7) 文例の画面で ↑↓ で文例を移り、1 選ぶ・0 外す。Ctrl＋Zで元に戻す。出席番号の欄でもEnterで次へ進む。狭い画面では今までどおり1列。"},
   {v:"FL v2.2", d:"2026-12-08", note:"通常版にあった3つの機能を付けた。(1) 文章を手で直す（通常版 v1.59 と同じ）：文章の画面の「文章を手で直す」で下書きを直接書き換え、「この文章にする」でその児童の文章にする（改行は消える。字数と150字を超えた分を出す）。手で直した文章は、文例を変えても作り直さない。直したあとに文例・学年を変えて文章の画面を開くと、作り直すか聞く。「手直しを消して作り直す」「元に戻す」「選んだ文例をすべて外す」で手直しを消せる。保存・作業ファイルにも入る。(2) C4th用Excelに書き込む（通常版 v1.38・v1.41 と同じ）：所見一覧のボタンから、①C4thで通知表入力用のExcelを出す→②そのExcelを選ぶ→③C4thで読み取らせる、の手順で進む。番号で照合し、見出しに「外国語」がある列（なければ「所見」の列）に書き込んだ新しいファイルを保存する。下書きのまま・所見がない・番号が合わない・氏名が違う児童は書き込む前に知らせる。(3) 文例を見る：はじめの画面から、学年とUnitを選んで、観点ごとの文例と短い版（字数付き）を見られる。コピーもできる（見るだけで、選んだ文例は変わらない）。"},
   {v:"FL v2.1", d:"2026-12-08", note:"保存・消去などの基本の機能を通常版（v1.73）と同じにした。(1) 上の帯に「開く」「保存」「保存先」を置いた。「保存」は保存する場所（フォルダ）とファイル名を選んで作業ファイル（.json）に保存し、そのあとの変更は同じファイルに自動で上書きする（Chrome／Edge）。Ctrl＋S でも保存できる。保存先を選ぶ画面を出せないときは「ダウンロード」フォルダに保存し、最初の1回にどこへ保存されるかを知らせる。(2) 画面を開き直したあとの最初の保存では、どのファイルに保存するかを見せ、別のパソコンでファイルが保存されていないかも確かめる。(3) 保存していない変更があると「保存」と上の札に印を付け、10分たつと知らせ、画面を閉じるときにも確かめる。(4) 上の帯に「学級をすべて消す」を置いた（所見一覧の「くわしい設定」にも残した）。消すと保存先も外す。(5) 所見一覧の「作業ファイルを書き出す／読み込む」を「名前を付けて保存」「作業ファイルを開く」にし、はじめの画面にも「作業ファイルを開く」を置いた。保存先の記憶は通常版・特別支援学級版と別にした。"},
   {v:"FL v2.0", d:"2026-12-07", note:"文例を、担任が用意した文例集（3年・4年：各 Unit1〜9×3観点×2文例＝54文、計108文）にすべて入れ替え、作りを変えた。(1) 文例は完成した文で、学年→Unit→観点ごとに並ぶ。Unitを1ページずつ見て、使う文例をいくつでも選ぶ。(2) 選んだ文例は単元の順・観点の順につなぐ。同じ単元が続くときは2つ目から「Unit○「…」では、」を外して「また、」でつなぐ。所見は150字まで（文字数の選択はなくした）。150字を超えるときは、文例を短い版（各文例に用意した見出し込み75字以内の文。どの2つを選んでも150字に収まる）に差し替えて収める。元の文例をできるだけ多く残す組み合わせを選ぶ。文例は落とさず、短い版にしても超えるときは「文例を減らしてください」と知らせる。(3) 学年は学級で共通。学級名（「3年1組」など）から読み取り、文例の画面の上で切り替えられる。(4) 文例集の言い回しのうち、一人の所見に合わないもの（「生徒は」「彼らの」「全員が」「クラス内の〜が深まりました」「I’m (Hinata)」「〜たようです」「観察されました」など、3年14か所・4年2か所）だけ直し、見出しを「Unit○「英語の単元名」では、」にそろえた。(5) 外した機能：伸長中、★重点、活動場面、結びの一文、文のまとめ方、文末のばらつき・別の言い方、観察メモの読み取り、文頭の呼び方、避けたい表現のチェック。(6) FL v1.x で選んだ項目は引き継がない（名前・番号は残る）。"},
@@ -1899,7 +2043,7 @@ const APP = {
   },
   tour: [
     ['2つの作り方があります', '<p><b>名簿から作る</b>：C4thから出した学級名簿を読み込み、出席番号の順に一人ずつ作ります。</p><p><b>一人ずつ作る</b>：名前を入れて、一人分ずつ作ります。</p>'],
-    ['Unitごとに文例を選びます', '<p>Unitを1ページずつ見て、その児童に合う文例を選びます。選んだ文例が単元の順につながって所見になります。</p><p>所見は150字までです。超えるときは、自動で文例を短い版に差し替えて収めます。</p><p>学年は学級名から自動で決まります。違うときは文例の画面の上で切り替えてください。</p>'],
+    ['Unitごとに文例を選びます', '<p>Unitを1ページずつ見て、その児童に合う文例を選びます。選んだ文例が単元の順につながって所見になります。</p><p>所見は150字までです。超えるときは、自動で文例を短い版に差し替えて収めます。</p><p>学年は学級名から自動で決まります。違うときは文例の画面の上で切り替えてください。</p><p>説明は <b>？</b> を押すと出ます。</p>'],
     ['保存と確認', '<p>入力は自動で保存されます。途中で閉じても「続きから」で再開できます。</p><p>別のパソコンで続けるとき・控えを残すときは、画面上の「保存」で作業ファイルに保存し、「開く」で続きをします。共有のパソコンでは、作業のあと「学級をすべて消す」を押してください。</p><p>下書きは文例をつないだものです。<b>その児童の具体的な姿に合わせて「文章を手で直す」で手直しし、必ず担任が確かめてから通知表に転記してください。</b></p>'],
   ],
 };
@@ -2529,6 +2673,7 @@ function show(id, opt){
   if(APP.beforeShow) APP.beforeShow(id);   // FL v2.2：手直しの途中で画面が変わるときは、直しをやめる
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id === id));
   SH.scr = id;
+  document.body.setAttribute('data-scr', id);   // FL v2.3：広い画面の2列（画面ごとの見た目）に使う
   if(id !== 'scrList') SH.banner = '';
   const fn = RENDER[id] || (APP.render && APP.render[id]);
   if(fn) fn();
@@ -2789,6 +2934,7 @@ RENDER.scrItems = ()=>{
   itemsMeter(); syncUndo();
 };
 function itemsMeter(){
+  renderPrev();   // FL v2.3
   const n = document.querySelectorAll('#cats .item.sel').length;
   const el = $('itemsMeter');
   if(!n){ el.innerHTML = '<span>まだ項目が選ばれていません。</span>'; return; }
@@ -2842,6 +2988,7 @@ function draftHead(){
     main.disabled = empty; keys = 'Enterキー：' + main.textContent;
   }
   $('draftKeys').textContent = keys;
+  renderSide();   // FL v2.3
 }
 function confirmSec(){
   capture();
@@ -2912,32 +3059,38 @@ RENDER.scrList = ()=>{
   const list = sorted();
   const c = { none:0, draft:0, ok:0 };
   list.forEach(s=>c[recStatus(s)]++);
-  $('rosterCount').innerHTML = `<b>${list.length}人</b>　確認済み <b>${c.ok}</b>・下書き <b>${c.draft}</b>・未作成 <b>${c.none}</b>`;
+  // FL v2.3：数を押すと、その児童だけに絞り込む（左の児童の一覧と共通。通常版 v1.78 と同じ）
+  const fx = filterCtx(list);
+  $('rosterCount').innerHTML = `<b>${list.length}人</b>` + fchipsHtml(fx);
+  $('rosterCount').querySelectorAll('.fchips button').forEach(b=>b.addEventListener('click', ()=>setFilter(b.dataset.f)));
   $('listBanner').textContent = SH.banner; $('listBanner').style.display = SH.banner ? '' : 'none';
+  const shown = list.filter(s=>fx.test(s));   // FL v2.3
   let html;
   if(APP.multi){
     html = '<table><thead><tr><th>番号</th><th>名前</th><th>欄</th><th>状態</th><th></th></tr></thead><tbody>';
-    list.forEach(s=>{
+    shown.forEach(s=>{
       const ks = secsOf(s);
       const chips = ks.map(k=>`<span class="sechip ${secStatus(s,k)}" title="${esc(APP.secName(k))}：${ST_LABEL[secStatus(s,k)]}">${esc(APP.secShort ? APP.secShort(k) : APP.secName(k))}</span>`).join('');
       const st = recStatus(s);
       html += `<tr class="lrow" data-id="${esc(s.id)}"><td class="no">${esc((s.no||'').trim()||'—')}</td><td class="nm">${esc((s.name||'').trim()||'（名前なし）')}</td>`
         + `<td class="tx">${chips}</td><td><span class="badge ${st}">${ST_LABEL[st]}</span></td>`
-        + `<td class="ops">${st!=='none'?'<button type="button" class="cp">コピー</button>':''}<button type="button" class="del" title="この児童を削除">×</button></td></tr>`;
+        + `<td class="ops">${st!=='none'?'<button type="button" class="cp">コピー</button>':''}<button type="button" class="del" title="この児童を削除">削除</button></td></tr>`;
     });
   }else{
     html = '<table><thead><tr><th>番号</th><th>名前</th><th>所見（書き出し）</th><th>字数</th><th>状態</th><th></th></tr></thead><tbody>';
-    list.forEach(s=>{
+    shown.forEach(s=>{
       const k = secsOf(s)[0], o = sec(s,k).out || '', n = [...o].length;
       const bad = o && lenJudge(n, sec(s,k).len || APP.defLen).cls !== 'meter-ok';
       const st = recStatus(s);
       html += `<tr class="lrow" data-id="${esc(s.id)}"><td class="no">${esc((s.no||'').trim()||'—')}</td><td class="nm">${esc((s.name||'').trim()||'（名前なし）')}</td>`
         + `<td class="tx">${esc(o ? [...o].slice(0,36).join('') + (n>36?'…':'') : '')}</td>`
         + `<td class="len${bad?' bad':''}">${n ? n+'字' : ''}</td><td><span class="badge ${st}">${ST_LABEL[st]}</span></td>`
-        + `<td class="ops">${o?'<button type="button" class="cp">コピー</button>':''}<button type="button" class="del" title="この児童を削除">×</button></td></tr>`;
+        + `<td class="ops">${o?'<button type="button" class="cp">コピー</button>':''}<button type="button" class="del" title="この児童を削除">削除</button></td></tr>`;
     });
   }
+  if(!shown.length) html += `<tr><td colspan="${APP.multi ? 5 : 6}" class="nofit">「${FILTERS[listFilter]}」に当てはまる児童はいません。<button type="button" class="linkbtn" data-fall>すべて表示する</button></td></tr>`;
   $('listTable').innerHTML = html + '</tbody></table>';
+  const fab = $('listTable').querySelector('[data-fall]'); if(fab) fab.addEventListener('click', ()=>setFilter('all'));
   $('listTable').querySelectorAll('tr.lrow').forEach(tr=>{
     const id = tr.dataset.id;
     tr.addEventListener('click', e=>{ if(e.target.closest('button')) return; openFromList(id); });
@@ -2945,6 +3098,7 @@ RENDER.scrList = ()=>{
     if(cp) cp.addEventListener('click', ()=>copyText(recText(R.students.find(x=>x.id===id)), cp, 'コピー'));
     tr.querySelector('.del').addEventListener('click', ()=>delStudent(id));
   });
+  renderSide();   // FL v2.3：左の児童の一覧も同じ内容で描き直す
 };
 function recText(s){
   if(!APP.multi){ return sec(s, secsOf(s)[0]).out || ''; }
@@ -3051,7 +3205,7 @@ document.addEventListener('keydown', e=>{
   if([...document.querySelectorAll('.modal')].some(m=>m.style.display !== 'none')) return;
   const a = document.activeElement, tag = a ? a.tagName : '';
   if(e.key === 'Enter'){
-    if(a && a.id === 'nameIn'){ e.preventDefault(); nameNext(); return; }
+    if(a && (a.id === 'nameIn' || a.id === 'noIn')){ e.preventDefault(); nameNext(); return; }   // FL v2.3：番号の欄でも
     if(['INPUT','TEXTAREA','SELECT','BUTTON','SUMMARY','A'].includes(tag)) return;
     const p = document.querySelector('.screen.on [data-primary]');
     if(p && !p.disabled){ e.preventDefault(); p.click(); }
@@ -3788,6 +3942,258 @@ document.addEventListener('keydown', e=>{
 });
 $('goExamples').addEventListener('click', ()=>{ inferGrade(); openExamples(state.grade); });
 
+
+/* ==================================================================
+   FL v2.3：広い画面の2列・絞り込み・キー操作（通常版 v1.78 と同じ考え方）
+   ================================================================== */
+/* ---- 絞り込み（所見一覧と、左の児童の一覧で共通。保存しない） ---- */
+let listFilter = 'all';
+const FILTERS = (()=>{
+  const f = { all:'すべて', none:'未作成', draft:'下書き', ok:'確認済み' };
+  if(APP.secFlag) f.note = '要確認あり';           // 特別支援学級版：個別の指導計画の要確認の文が残っている
+  f.len = APP.lenJudge ? `${APP.defLen}字超え` : 'めやす外';
+  return f;
+})();
+/* 欄のどれかがめやすの外（外国語活動版は150字を超える） */
+function lenBadRec(s){
+  return secsOf(s).some(k=>{ const o = sec(s,k).out || ''; return !!o && lenJudge([...o].length, sec(s,k).len || APP.defLen).cls !== 'meter-ok'; });
+}
+function flagOf(s){ return APP.secFlag ? secsOf(s).reduce((t,k)=>t + (APP.secFlag(s,k) || 0), 0) : 0; }
+function filterCtx(list){
+  const n = {}; Object.keys(FILTERS).forEach(k=>{ n[k] = 0; }); n.all = list.length;
+  const flag = new Map(), bad = new Map();
+  list.forEach(s=>{
+    n[recStatus(s)]++;
+    const f = flagOf(s); flag.set(s.id, f); if(f && 'note' in n) n.note++;
+    const b = lenBadRec(s); bad.set(s.id, b); if(b) n.len++;
+  });
+  if(!FILTERS[listFilter]) listFilter = 'all';
+  const test = s=>listFilter === 'all' ? true
+    : listFilter === 'note' ? flag.get(s.id) > 0
+    : listFilter === 'len' ? !!bad.get(s.id)
+    : recStatus(s) === listFilter;
+  return { n, flag, bad, test };
+}
+function fchipsHtml(fx){
+  return `<span class="fchips" role="group" aria-label="絞り込み">` + Object.keys(FILTERS).map(k=>
+    `<button type="button" data-f="${k}" class="${k === listFilter ? 'on' : ''}${fx.n[k] ? '' : ' zero'}" aria-pressed="${k === listFilter}">${FILTERS[k]}<b>${fx.n[k]}</b></button>`
+  ).join('') + `</span>`;
+}
+function setFilter(f){
+  listFilter = FILTERS[f] ? f : 'all';
+  if(SH.scr === 'scrList') RENDER.scrList(); else renderSide();
+}
+function editingNow(){ return typeof handEditing === 'function' && handEditing(); }
+
+/* ---- 左：児童の一覧（特別支援学級版は、上にこの児童の欄も出す） ---- */
+function renderSide(){
+  const ul = $('spList'); if(!ul) return;
+  const list = sorted(), fx = filterCtx(list);
+  $('spSub').textContent = `${(R.cls || $('clsInput').value || '').trim() || '学級'}・${list.length}人`;
+  const ch = $('spChips');
+  ch.innerHTML = fchipsHtml(fx).replace(/^<span[^>]*>|<\/span>$/g, '').replace('要確認あり<b>', '要確認<b>');
+  ch.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>setFilter(b.dataset.f)));
+  const ss = $('spSecs');
+  if(ss){
+    const r = curRec();
+    if(APP.multi && r){
+      ss.innerHTML = `<span class="sptl">${esc((r.name||'').trim() || '（名前なし）')} の欄</span>` + secsOf(r).map(k=>{
+        const st = secStatus(r,k), cur = SH.scr === 'scrDraft' && k === SH.sec;
+        return `<button type="button" data-sec="${esc(k)}" class="${st}${cur ? ' cur' : ''}" title="${esc(APP.secName(k))}：${ST_LABEL[st]}">${esc(APP.secShort ? APP.secShort(k) : APP.secName(k))}</button>`;
+      }).join('');
+      ss.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>sideSec(b.dataset.sec)));
+    }else ss.innerHTML = '';
+  }
+  const shown = list.filter(s=>fx.test(s) || s.id === R.curId);
+  if(!shown.length){ ul.innerHTML = `<li><p class="spempty">「${FILTERS[listFilter]}」に当てはまる児童はいません。</p></li>`; return; }
+  ul.innerHTML = shown.map(s=>{
+    const st = recStatus(s), nt = fx.flag.get(s.id) > 0;
+    let ln;
+    if(APP.multi){ const ks = secsOf(s); ln = ks.length ? `${ks.filter(k=>secOk(s,k)).length}/${ks.length}欄` : ''; }
+    else{ const o = sec(s, secsOf(s)[0]).out || ''; ln = o ? [...o].length + '字' : ''; }
+    const nm = (s.name||'').trim() || '（名前なし）';
+    return `<li><button type="button" class="sprow${s.id === R.curId ? ' cur' : ''}" data-id="${esc(s.id)}"`
+      + `${s.id === R.curId ? ' aria-current="true"' : ''} title="${esc(((s.no||'').trim() ? s.no + '番 ' : '') + (s.grade ? s.grade + '年 ' : '') + nm)}${nt ? '（要確認あり）' : ''}">`
+      + `<span class="no">${esc((s.no||'').trim() || '—')}</span>`
+      + `<span class="nm">${esc(nm)}${nt ? '<span class="ntc" aria-label="要確認あり">！</span>' : ''}</span>`
+      + `<span class="ln${fx.bad.get(s.id) ? ' bad' : ''}">${ln}</span>`
+      + `<span class="badge ${st}">${ST_LABEL[st]}</span></button></li>`;
+  }).join('');
+  ul.querySelectorAll('.sprow').forEach(b=>b.addEventListener('click', ()=>sideOpen(b.dataset.id)));
+  const cur = ul.querySelector('.sprow.cur');
+  if(cur && ['scrDraft','scrChild'].includes(SH.scr)){
+    const r = cur.getBoundingClientRect(), u = ul.getBoundingClientRect();
+    if(r.top < u.top || r.bottom > u.bottom) cur.scrollIntoView({block:'nearest'});
+  }
+}
+/* その欄を開く：作れる文章があれば文章の画面、なければ項目の画面 */
+function canDraft(r, k){ return (sec(r,k).sel||[]).length > 0 || !!sec(r,k).out || !!(APP.hasSrc && APP.hasSrc(r, k)); }
+function openSecFor(k, from){
+  if(canDraft(curRec(), k)) show('scrDraft'); else openItems(0, from);
+}
+/* この児童の欄を押したとき（特別支援学級版） */
+function sideSec(k){
+  if(editingNow() || !secsOf(curRec()).includes(k)) return;
+  if(SH.scr === 'scrDraft' && k === SH.sec) return;
+  setSec(k);
+  if(SH.mode !== 'seq') SH.ret = 'child';
+  openSecFor(k, '');
+}
+/* 左の一覧で児童を押したとき。順に作っている流れ（seq）はそのまま、それ以外は一覧から開いたときと同じ。
+   特別支援学級版の文章の画面からは、相手の児童の同じ欄を開く（その欄を使っていなければ、まとめ） */
+function sideOpen(id){
+  if(editingNow() || id === R.curId || !R.students.some(s=>s.id === id)) return;
+  const k0 = SH.scr === 'scrDraft' ? SH.sec : '';
+  if(APP.multi){
+    switchStudent(id);
+    if(SH.mode !== 'seq') SH.mode = 'one';
+    SH.ret = '';
+    if(k0 && secsOf(curRec()).includes(k0)){ setSec(k0); if(SH.mode !== 'seq') SH.ret = 'child'; openSecFor(k0, ''); }
+    else show('scrChild');
+    return;
+  }
+  if(SH.mode === 'seq'){
+    switchStudent(id);
+    const k = secsOf(curRec())[0]; setSec(k);
+    openSecFor(k, 'draft');
+    return;
+  }
+  openFromList(id);
+}
+/* ↑ ↓：左の一覧の並び（絞り込んでいればその中）で前後の児童へ */
+function sideMove(d){
+  const list = sorted(), fx = filterCtx(list);
+  const shown = list.filter(s=>fx.test(s) || s.id === R.curId);
+  const i = shown.findIndex(s=>s.id === R.curId);
+  const t = shown[i + d];
+  if(t){ sideOpen(t.id); return true; }
+  return false;
+}
+$('spToList').addEventListener('click', ()=>show('scrList'));
+/* 上の帯（固定）の高さを、2つの欄の止まる位置に使う */
+(function(){
+  const h = document.querySelector('header.apphead'); if(!h) return;
+  const set = ()=>document.documentElement.style.setProperty('--headh', h.offsetHeight + 'px');
+  set();
+  if(window.ResizeObserver) new ResizeObserver(set).observe(h); else window.addEventListener('resize', set);
+})();
+/* 画面のいちばん下の「この児童を削除」 */
+$('delCurBtn').addEventListener('click', ()=>{ if(!editingNow()) delStudent(R.curId); });
+
+/* ---- 項目の画面の右：いまの文章（選ぶたびに変わり、新しく入った文に一瞬色を付ける） ---- */
+let pvLast = { at:null, sents:null };
+/* 新しく入った文か：前の文章に、その文の6字のかたまりの半分以上が無ければ新しい文とみなす
+   （この版は文の位置で文末・つなぎの言葉・まとめ方が変わるので、文どうしの一致では見ない） */
+function pvIsNew(x, prev){
+  const t = x.replace(/。$/, ''), N = 6;
+  if([...t].length <= N) return !prev.includes(t);
+  const a = [...t]; let hit = 0, all = 0;
+  for(let i = 0; i + N <= a.length; i++){ all++; if(prev.includes(a.slice(i, i + N).join(''))) hit++; }
+  return hit * 2 < all;
+}
+function renderPrev(){
+  const box = $('pvText'); if(!box) return;
+  const r = curRec(); if(!r) return;
+  $('pvWho').textContent = ((r.name||'').trim() || '（名前なし）') + (APP.multi && SH.sec ? '・' + APP.secName(SH.sec) : '');
+  const o = $('out');
+  const text = o.classList.contains('empty') ? '' : o.textContent;
+  const sents = text ? text.split(/(?<=。)/).filter(x=>x.trim()) : [];
+  const at = r.id + '/' + SH.sec;
+  const before = pvLast.at === at && pvLast.sents ? pvLast.sents.join('') : null;
+  const cnt = document.querySelectorAll('#cats .item.sel').length;
+  if(!sents.length){
+    box.className = 'pvtext empty';
+    box.textContent = cnt ? '選んだ項目では文章ができません。' : '左の文例を選ぶと、ここに文章ができます。';
+  }else{
+    box.className = 'pvtext';
+    box.innerHTML = sents.map(x=>(before !== null && pvIsNew(x, before)) ? `<span class="pvnew">${esc(x)}</span>` : esc(x)).join('');
+    const nw = box.querySelectorAll('.pvnew');
+    if(nw.length){
+      const b = box.getBoundingClientRect(), t = nw[0].getBoundingClientRect();
+      if(t.top < b.top || t.bottom > b.bottom) box.scrollTop += t.top - b.top - 8;
+      setTimeout(()=>nw.forEach(x=>x.classList.add('fade')), 900);
+    }
+  }
+  pvLast = { at, sents };
+  const n = [...text].length, L = APP.curLen();
+  $('pvLen').innerHTML = `選んだ文例 <b>${cnt}件</b>　<b>${n}字</b>（${APP.lenWord && APP.lenJudge ? APP.lenWord(L) : 'めやす ' + L + '字'}）`;
+  const j = lenJudge(n, L, APP.lenWord && !APP.lenJudge && APP.lenWord() === '' ? '' : undefined);
+  const jj = $('pvJudge');
+  jj.textContent = n ? (j.cls === 'meter-ok' ? j.msg : j.cls === 'meter-short' ? `あと${L - n}字ほど` : `${n - L}字多い`) : '';
+  jj.className = n ? j.cls : '';
+}
+$('pvGo').addEventListener('click', ()=>show('scrDraft'));
+
+/* ---- キー操作 ----
+   項目の画面：↑ ↓ で項目を移り、1 選ぶ・0 外す
+   文章の画面（特別支援学級版はまとめの画面も）：↑ ↓ で前後の児童へ
+   項目の画面・文章の画面：Ctrl＋Z で元に戻す */
+function kbRows(){ return [...document.querySelectorAll('#cats .item')].filter(r=>r.offsetParent !== null); }
+function kbCur(){
+  const a = document.activeElement;
+  const r = a && a.closest ? a.closest('#cats .item') : null;
+  if(r && r.offsetParent !== null) return r;
+  const k = document.querySelector('#cats .item.kbcur');
+  return (k && k.offsetParent !== null) ? k : null;
+}
+function kbFocus(r){
+  document.querySelectorAll('#cats .item.kbcur').forEach(x=>x.classList.remove('kbcur'));
+  if(!r) return;
+  r.classList.add('kbcur');
+  if(!r.hasAttribute('tabindex')) r.tabIndex = -1;
+  r.focus({preventScroll:true});
+  r.scrollIntoView({block:'center'});
+}
+document.addEventListener('mousedown', e=>{
+  if(!(e.target.closest && e.target.closest('#cats .item'))) document.querySelectorAll('#cats .item.kbcur').forEach(x=>x.classList.remove('kbcur'));
+});
+document.addEventListener('keydown', e=>{
+  if([...document.querySelectorAll('.modal')].some(m=>m.style.display !== 'none')) return;
+  if(editingNow() || e.altKey) return;
+  const a = document.activeElement, tag = a ? a.tagName : '';
+  const typing = (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && a.type !== 'checkbox' && a.type !== 'radio') || (a && a.isContentEditable));
+  if(typing) return;
+  if((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')){
+    if(SH.scr === 'scrItems' || SH.scr === 'scrDraft'){
+      const b = $(SH.scr === 'scrItems' ? 'undoItems' : 'undoDraft');
+      if(b && !b.disabled){ e.preventDefault(); doUndo(); }
+    }
+    return;
+  }
+  if(e.ctrlKey || e.metaKey) return;
+  if(SH.scr === 'scrItems'){
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      const rows = kbRows(); if(!rows.length) return;
+      e.preventDefault();
+      const cur = kbCur();
+      let i = cur ? rows.indexOf(cur) : -1;
+      i = cur ? i + (e.key === 'ArrowDown' ? 1 : -1) : (e.key === 'ArrowDown' ? 0 : rows.length - 1);
+      kbFocus(rows[Math.max(0, Math.min(rows.length - 1, i))]);
+      return;
+    }
+    if(!/^[0-9]$/.test(e.key)) return;
+    const r = kbCur(); if(!r) return;
+    const picks = [...r.querySelectorAll('.lvlpick input')];
+    if(picks.length){          // 支援の程度など、段階を選ぶ項目
+      const k = +e.key;
+      if(k === 0){ e.preventDefault(); const c = r.querySelector('.clr'); if(c && r.querySelector('.lvlpick input:checked')) c.click(); kbFocus(r); }
+      else if(picks[k - 1]){ e.preventDefault(); if(!picks[k - 1].checked) picks[k - 1].click(); kbFocus(r); }
+      return;
+    }
+    const ck = r.querySelector('input[type="checkbox"]');   // 選ぶ／外すだけの項目（外国語活動版の文例）
+    if(ck && (e.key === '1' || e.key === '0')){
+      e.preventDefault();
+      if((e.key === '1') !== ck.checked) ck.click();
+      kbFocus(r);
+    }
+    return;
+  }
+  if((SH.scr === 'scrDraft' || (APP.multi && SH.scr === 'scrChild')) && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){
+    if(tag === 'INPUT') return;
+    if(sideMove(e.key === 'ArrowDown' ? 1 : -1)) e.preventDefault();
+  }
+});
+
 /* ---------- 起動 ---------- */
 window.SHELL = { R, SH, save, saveNow, capture, curRec, sorted, show, secsOf, sec, recStatus, secStatus,
                  lenJudge, meter, afterEdit, setSec, switchStudent, startNewChild, openItems, readRoster,
@@ -3980,6 +4386,109 @@ window.SHELL = { R, SH, save, saveNow, capture, curRec, sorted, show, secsOf, se
     .then(() => navigator.serviceWorker.ready)
     .then(() => { check(); setTimeout(check, 3000); })   // はじめての日は保存に少し時間がかかる
     .catch(() => {});                                     // 登録できなくても、アプリはふだんどおり動く
+})();
+</script>
+<script>
+/* ==================================================================
+   FL v2.3：画面の情報量を減らす（通常版 v1.77 と同じ）
+   ・お知らせは、大事なものから1つだけを出す（残りは「ほかのお知らせ n件」で開く）
+   ・「？」は押すと説明が出る
+   ・「ファイル ▾」のメニュー
+   ・下書きの注意は、書き出しの前に1回だけ
+   ================================================================== */
+(function(){
+  const $id = id=>document.getElementById(id);
+
+  // ---- お知らせ ----
+  function shown(el){ return !!el && el.style.display !== 'none' && el.innerHTML.trim() !== ''; }
+  const GROUPS = [].map(([more, key, items])=>({ more, key, items, open:false, last:null }));
+  function arrange(g){
+    const btn = $id(g.more); if(!btn) return;
+    let k = null; try{ k = g.key(); }catch(e){}
+    if(k !== g.last){ g.last = k; g.open = false; }
+    const vis = [];
+    g.items.forEach(([id, p])=>{
+      const el = $id(id); if(!el) return;
+      el.classList.remove('nt-off');
+      if(shown(el)) vis.push({ el, p });
+    });
+    vis.sort((a,b)=>a.p - b.p);
+    const rest = vis.slice(1);
+    if(!rest.length){ btn.style.display = 'none'; g.open = false; return; }
+    if(!g.open) rest.forEach(x=>x.el.classList.add('nt-off'));
+    btn.textContent = g.open ? 'お知らせをたたむ ▲' : `ほかのお知らせ ${rest.length}件 ▼`;
+    btn.style.display = '';
+  }
+  GROUPS.forEach(g=>{
+    let queued = false;
+    const run = ()=>{ queued = false; arrange(g); };
+    const mo = new MutationObserver(()=>{ if(!queued){ queued = true; queueMicrotask(run); } });
+    g.items.forEach(([id])=>{ const el = $id(id); if(el) mo.observe(el, { attributes:true, attributeFilter:['style'], childList:true, subtree:true, characterData:true }); });
+    const btn = $id(g.more);
+    if(btn) btn.addEventListener('click', ()=>{ g.open = !g.open; arrange(g); });
+    arrange(g);
+  });
+
+  // ---- 「？」：押すと開く・もう一度押すと閉じる。画面の端では吹き出しを内側に寄せる ----
+  let downOnFocused = null;
+  document.addEventListener('pointerdown', e=>{
+    const t = e.target.closest && e.target.closest('.uitip');
+    downOnFocused = (t && document.activeElement === t) ? t : null;
+  }, true);
+  document.addEventListener('click', e=>{
+    const t = e.target.closest && e.target.closest('.uitip');
+    if(!t) return;
+    e.preventDefault(); e.stopPropagation();   // 見出しの開閉（details）や行を開く操作にしない
+    if(downOnFocused === t){ t.blur(); downOnFocused = null; return; }
+    t.focus();
+  }, true);
+  document.addEventListener('focusin', e=>{
+    const t = e.target;
+    if(!t.classList || !t.classList.contains('uitip')) return;
+    const r = t.getBoundingClientRect(), W = window.innerWidth;
+    t.classList.toggle('tip-l', r.left < 170);
+    t.classList.toggle('tip-r', W - r.right < 170);
+    t.classList.toggle('tip-b', r.top < 200);
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && document.activeElement && document.activeElement.classList.contains('uitip')) document.activeElement.blur();
+  });
+
+  // 文章の画面のキー操作の案内（draftKeys）は、ボタンの横の「？」に入れる
+  const keys = $id('draftKeys'), barTip = document.querySelector('#scrDraft .tools .uitip');
+  if(keys && barTip){
+    const base = barTip.getAttribute('data-tip');
+    const sync = ()=>barTip.setAttribute('data-tip', base + (keys.textContent ? '\n' + keys.textContent : ''));
+    new MutationObserver(sync).observe(keys, { childList:true, characterData:true, subtree:true });
+    sync();
+  }
+
+  // ---- 「ファイル ▾」 ----
+  const mb = $id('fileMenuBtn'), menu = $id('fileMenu');
+  function menuOpen(on){
+    menu.hidden = !on; mb.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if(on){ const f = menu.querySelector('button'); if(f) f.focus(); }
+  }
+  mb.addEventListener('click', e=>{ e.stopPropagation(); menuOpen(menu.hidden); });
+  menu.addEventListener('click', e=>{ if(e.target.closest('button')) menuOpen(false); });   // 項目を押したら閉じる（処理はそれぞれのボタンのまま）
+  document.addEventListener('click', e=>{ if(!menu.hidden && !e.target.closest('.fmenuwrap')) menuOpen(false); });
+  document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !menu.hidden){ menuOpen(false); mb.focus(); } });
+  $id('fileSaveAsBtn').addEventListener('click', ()=>$id('expWorkBtn').click());
+
+  // ---- 書き出しの前の注意（アプリを開いている間に1回だけ） ----
+  let told = false;
+  const EXPORTS = '#copyBtn, #copyAllBtn, #expCsvBtn, #expC4thBtn, #listTable .cp';
+  document.addEventListener('click', e=>{
+    if(told) return;
+    const b = e.target.closest && e.target.closest(EXPORTS);
+    if(!b || b.disabled) return;
+    const ok = confirm('この所見文は、文例をつないだ下書きです。\n'
+      + '外国語活動は数値による評定ではなく、顕著な事項を端的に文章で記述する評価です。'
+      + 'その児童の具体的な姿（エピソード・振り返りカードの記述など）に合わせて手直しし、事実と異なる表現がないか必ず確かめてから通知表に転記してください。\n\n'
+      + '（この確認は、アプリを開いている間に1回だけ出ます）');
+    if(!ok){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+    told = true;
+  }, true);
 })();
 </script>
 </body>
