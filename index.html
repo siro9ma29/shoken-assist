@@ -754,6 +754,52 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   background:var(--warn-soft); border:1px solid #e7c6a7; font-size:13.5px; line-height:1.6;}
 .longsum span{flex:1 1 420px;}
 @media (max-width:640px){ #scrDraft > .navrow.opbar{position:static;} .bulkbar{margin-left:-18px; margin-right:-18px; padding:10px 18px;} }
+/* ==================================================================
+   v1.77：画面の情報量を減らす
+   ================================================================== */
+/* 「？」：押すと説明が出る（もう一度押す・ほかの所を押すと閉じる） */
+.uitip{cursor:pointer; flex:none;}
+.uitip::after{white-space:pre-line; max-width:320px; font-size:13.5px;}
+.uitip.tip-l::after{left:-6px; transform:none;}
+.uitip.tip-r::after{left:auto; right:-6px; transform:none;}
+.uitip.tip-b::after{bottom:auto; top:calc(100% + 10px);}
+.uitip:hover:not(:focus)::after{opacity:0;}   /* 指を乗せただけでは出さない（押したときだけ） */
+.uitip:focus{outline:none; background:var(--accent); color:#fff;}
+/* お知らせ：大事なもの1つだけを出し、残りは「ほかのお知らせ」 */
+.nt-off{display:none !important;}
+.ntmore{display:block; margin:6px 0 0 auto; padding:4px 12px; border:1px solid var(--line); border-radius:999px; background:#fff;
+  color:var(--accent); font:inherit; font-size:13px; font-weight:700; cursor:pointer;}
+.ntmore:hover{border-color:var(--accent);}
+.lockwarn{display:flex; flex-direction:column; gap:6px;}
+.lockwarn .lklong{display:flex; gap:8px 12px; align-items:center; flex-wrap:wrap;}
+.lockwarn .lklong span{flex:1 1 360px;}
+.lockwarn .lklong button{padding:5px 12px; border:1px solid var(--warn); border-radius:8px; background:#fff; color:var(--warn); font-weight:700; font-size:13px; font-family:inherit; cursor:pointer;}
+.lockwarn .lkwarn{color:var(--ink, #333);}
+.lockbar{padding:6px 12px; margin-top:8px;}
+.lockbar button{padding:4px 10px; font-size:13px;}
+/* 文章の画面：キー操作の案内は「？」に入れる */
+#scrDraft #draftKeys{display:none;}
+.verline{margin:10px 0 0; text-align:right;}
+/* 下の帯：未保存の知らせは上の札だけにする（保存の失敗などは出す） */
+.appfoot .filestate{display:none;}
+.appfoot .savestate.ok{display:none;}
+/* 取り込みの確認画面の「ほかのお知らせ」 */
+.evalmore{margin-top:8px !important;}
+.evalmore p{margin:6px 0 0; color:var(--sub); font-size:13.5px; line-height:1.7;}
+/* 上の帯の「ファイル ▾」 */
+.fmenuwrap{position:relative; display:inline-block;}
+.fmenu{position:absolute; top:calc(100% + 6px); right:0; z-index:120; width:300px; padding:6px; border-radius:12px;
+  background:#fff; border:1px solid var(--line); box-shadow:0 10px 30px rgba(30,50,80,.18);}
+.fmenu[hidden]{display:none;}
+.fmenu button{display:block; width:100%; text-align:left; padding:9px 12px; border:none; border-radius:8px; background:none;
+  font:inherit; font-size:15px; font-weight:700; color:var(--ink); cursor:pointer;}
+.fmenu button small{display:block; font-size:12px; font-weight:400; color:var(--sub); margin-top:2px;}
+.fmenu button:hover, .fmenu button:focus-visible{background:var(--accent-soft); outline:none;}
+.fmenu button.wipe{color:var(--warn);}
+.fmenu button.wipe:hover{background:var(--warn-soft);}
+.fmenu hr{border:none; border-top:1px solid var(--line); margin:6px 4px;}
+.fmenu .fmnote{margin:6px 8px 4px; font-size:12px; line-height:1.6; color:var(--sub);}
+#fileMenuBtn[aria-expanded="true"]{border-color:var(--accent); color:var(--accent);}
 </style>
 </head>
 <body>
@@ -766,11 +812,20 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
       <button type="button" class="linkbtn" id="navHome">はじめの画面</button>
       <button type="button" class="linkbtn" id="navList">所見一覧</button>
       <span class="filebox">
-        <button type="button" class="filebtn" id="fileOpenBtn" title="作業ファイル（.json）を開いて続きをする">開く</button>
         <button type="button" class="filebtn save" id="fileSaveBtn" title="作業ファイルに保存する（Ctrl＋S）">保存</button>
-        <button type="button" class="filebtn" id="fileWhereBtn" title="作業ファイルをどこに保存するかを確かめる・変える">保存先</button>
+        <!-- v1.77：開く・名前を付けて保存・保存先・学級をすべて消すは「ファイル ▾」の中にまとめる -->
+        <span class="fmenuwrap">
+          <button type="button" class="filebtn" id="fileMenuBtn" aria-haspopup="true" aria-expanded="false">ファイル ▾</button>
+          <div class="fmenu" id="fileMenu" hidden role="menu">
+            <button type="button" role="menuitem" id="fileOpenBtn">開く<small>作業ファイル（.json）を開いて続きをする</small></button>
+            <button type="button" role="menuitem" id="fileSaveAsBtn">名前を付けて保存<small>別のファイルに分けて保存する</small></button>
+            <button type="button" role="menuitem" id="fileWhereBtn">保存先<small>どこに保存しているかを確かめる・変える</small></button>
+            <hr>
+            <button type="button" role="menuitem" class="wipe" id="wipeTopBtn">学級をすべて消す<small>共有のパソコンでは、作業のあとに押してください</small></button>
+            <p class="fmnote">入力した内容は、このパソコンのブラウザの中に自動で保存されます。「保存」を押すと、作業ファイル（.json）にも保存でき、そのあとの変更も自動で上書きされます。</p>
+          </div>
+        </span>
       </span>
-      <button type="button" class="filebtn wipe" id="wipeTopBtn" title="このパソコンに残っている学級の入力（児童名・所見）をすべて消す。共有のパソコンでは作業のあとに押す">学級をすべて消す</button>
       <button type="button" class="uihelp" id="uiHelp" title="使い方の案内を開きます">？ 使い方</button>
     </nav>
   </div>
@@ -782,9 +837,8 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 <!-- ===== スタート ===== -->
 <section class="screen" id="scrStart" data-title="はじめの画面">
   <div class="field clsstart">
-    <label for="clsStart">学級名</label>
+    <label for="clsStart">学級名<span class="uitip" tabindex="0" data-tip="所見一覧・CSVのファイル名・作業ファイルに使います。あとから「所見一覧」でも変えられます。">？</span></label>
     <input type="text" id="clsStart" class="bigin" placeholder="例）3年2組" autocomplete="off" style="width:220px;">
-    <p class="hint">所見一覧・CSVのファイル名・作業ファイルに使います。あとから「所見一覧」でも変えられます。</p>
   </div>
   <p class="lead">どちらの方法で所見文を作りますか。</p>
   <div class="bigchoice">
@@ -803,9 +857,6 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     <button type="button" class="linkbtn" id="goOpenFile">作業ファイルを開く</button>
     <button type="button" class="linkbtn" id="goTour">使い方を見る</button>
     <button type="button" class="linkbtn" id="goExamples">文例を見る</button>
-  </div>
-  <div class="note small">
-    入力した内容は、このパソコンのブラウザの中に自動で保存されます。上の「保存」を押すと、保存する場所（フォルダ）とファイル名を選んで作業ファイル（.json）にも保存でき、一度保存したファイルには、そのあとの変更も自動で上書きされます。どこに保存しているかは、上の「保存先」で確かめたり変えたりできます。<b>共有のパソコンでは、作業のあと画面上の「学級をすべて消す」を押してください。</b>
   </div>
 </section>
 
@@ -1019,6 +1070,8 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   <div class="onlyissue" id="onlyIssue" style="display:none;"></div>
   <div class="dupnote" id="checkNote" style="display:none;"></div>
   <div class="dupnote" id="dupNote" style="display:none;"></div>
+  <div class="dupnote lockwarn" id="lockWarn" style="display:none;"></div>
+  <button type="button" class="ntmore" id="draftNtMore" style="display:none;"></button>
   <div class="lockbar" id="lockBar" style="display:none;"></div>
   <!-- v1.75：よく使う操作を、前後の児童へ進むボタンと同じ画面下の帯にまとめる -->
   <div class="navrow opbar" id="draftBar">
@@ -1073,10 +1126,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     </div>
     <button type="button" class="btn ghost" id="clearBtn">選んだ項目をすべて外す</button>
   </details>
-  <div class="note small">
-    この下書きは定型文を組み合わせたものです。具体的な場面・エピソードを加え、事実と異なる表現がないか必ず確認してから通知表に転記してください。
-    <span class="notever" id="noteVer"></span>
-  </div>
+  <p class="verline"><span class="notever" id="noteVer"></span></p>
 </section>
 
 <!-- ===== 所見一覧 ===== -->
@@ -1094,9 +1144,8 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     <button type="button" class="btn ghost" id="copyAllBtn">全員分コピー</button>
     <button type="button" class="btn ghost" id="expCsvBtn">CSVで保存</button>
     <button type="button" class="btn primary" id="addStuBtn">＋ 児童を追加</button>
+    <span class="uitip" tabindex="0" data-tip="行を押すと、その児童の文章を開きます。&#10;「C4th用Excelに書き込む」は、C4thに所見を取り込む手順を1つずつ案内します。&#10;「全員分コピー」は、番号・名前・所見をタブで区切ってコピーします（Excelに貼り付けると表になります）。&#10;児童を消すときは、行の右の「削除」を押すか、左の□にチェックを入れて下の「選んだ児童を削除」を押します。">？</span>
   </div>
-  <p class="hint">「全員分コピー」は、番号・名前・所見をタブで区切ってコピーします。Excelに貼り付けると表になります。行を押すと、その児童の文章を開きます。児童を消すときは、行の右の「削除」を押すか、左の□にチェックを入れて下の「選んだ児童を削除」を押します。</p>
-  <p class="hint">「C4th用Excelに書き込む」を押すと、C4thに所見を取り込む手順を1つずつ案内します。</p>
   <details class="fold" id="lockFold">
     <summary>所見文の固定（生活面だけ・学習面だけを先に確定する）</summary>
     <p class="hint">固定した部分の文は、成績一覧を読み込み直しても変わりません。固定していない面の文だけを作り直します。たとえば、生活面の評価だけの成績一覧で作って生活面を固定し、あとで学習面も入った成績一覧を読み込むと、生活面の文はそのままで学習面の文が前に入ります。字数はめやすを超えることがあるので、最後に整えてください。一人ずつ固定するときは、文章の確認画面の「固定」の欄を使います。1つの文だけを固定するときは、文章の確認画面でその文を押します。</p>
@@ -1109,6 +1158,7 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
   <p class="autosum" id="autoSum" style="display:none;"></p>
   <div class="longsum" id="longSum" style="display:none;"></div>
   <p class="dupsum" id="dupSum" style="display:none;"></p>
+  <button type="button" class="ntmore" id="listNtMore" style="display:none;"></button>
   <div class="listtable" id="listTable"></div>
   <!-- v1.75：チェックした児童をまとめて削除する帯（選んでいるときだけ出す） -->
   <div class="bulkbar" id="bulkBar" style="display:none;" role="region" aria-label="選んだ児童の操作">
@@ -1116,17 +1166,11 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
     <button type="button" class="bulkdel" id="bulkDel">選んだ児童を削除</button>
     <button type="button" id="bulkClear">選ぶのをやめる</button>
   </div>
-  <details class="fold">
-    <summary>くわしい設定（作業ファイル・学級の消去）</summary>
-    <div class="filerow">
-      <button id="expWorkBtn">名前を付けて保存</button>
-      <button id="impWorkBtn">作業ファイルを開く</button>
-      <button id="wipeBtn" class="danger">学級をすべて消す</button>
-    </div>
-    <p class="hint">別のパソコンで続けるとき、控えを残すときは作業ファイルを使います。ふだんは画面上の「保存」で、決めたファイルに上書き保存できます。「名前を付けて保存」は、別のファイルに分けて保存したいときに使います。保存先は画面上の「保存先」でも確かめたり変えたりできます。</p>
-  </details>
-  <div class="note small">
-    <b>共有のパソコンでは、作業が終わったら画面上（またはここの「くわしい設定」）の「学級をすべて消す」を押してください。</b>転記の前に、必ず担任が一人一人の文章を確かめてください。
+  <!-- v1.77：作業ファイル・学級の消去は、画面上の「ファイル ▾」にまとめた（ここのボタンは処理が参照するので隠して残す） -->
+  <div hidden>
+    <button id="expWorkBtn">名前を付けて保存</button>
+    <button id="impWorkBtn">作業ファイルを開く</button>
+    <button id="wipeBtn" class="danger">学級をすべて消す</button>
   </div>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
   <input type="file" id="c4thFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
@@ -1282,9 +1326,14 @@ body[data-scr="scrDraft"] .stage{padding-top:10px; padding-bottom:30px;}
 <script>
 /* ============ バージョン情報 ============
    更新するたびに APP_VERSION / APP_DATE を書き換えてください。 */
-const APP_VERSION = "v1.76";
+/* v1.77：押すと説明が出る「？」の HTML */
+function tipHtml(text){
+  return '<span class="uitip" tabindex="0" data-tip="' + String(text).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '">？</span>';
+}
+const APP_VERSION = "v1.77";
 const APP_DATE    = "2026-12-14";
 const APP_HISTORY = [
+  {v:"v1.77", d:"2026-12-14", note:"画面の情報量を減らした（アプリの操作に慣れていない先生でも迷わないことを最優先に、説明は必要なときに見る形にした）。(1) 文章の確認画面と所見一覧のお知らせは、大事なものから1つだけを出し、残りは「ほかのお知らせ n件」を押すと開く。大事な順は、文章の画面：学習内容が未決定（赤字）→課題だけ→固定が長い・固定した文のもとの項目が外れた→確かめる語（委員会など）→同じ文→片方の面だけで約半分→学習内容（すべて決定済み）。所見一覧：学習内容が未決定→固定が長い→同じ文。お知らせの文も短くし、くわしい説明は「？」に移した。(2) 出しっぱなしだった説明文（はじめの画面の学級名・保存の説明、所見一覧の「全員分コピー」などの説明、固定の欄の説明、文章の画面のキー操作の案内、取り込みの確認画面の★や総括の説明など）を「？」に移した。「？」は押すと説明が出て、もう一度押すかほかの所を押すと閉じる。取り込みの確認画面は、人数・読み取れない値・△が2つ以上の児童など確かめてほしいことだけを出し、ほかは「ほかのお知らせ n件」にまとめた。(3) 画面の上のボタンを「保存」「ファイル ▾」「？ 使い方」にした。「ファイル ▾」に、開く・名前を付けて保存・保存先・学級をすべて消すをまとめた（共有のパソコンの注意もここに出す）。未保存の知らせが上と下に2回出ていたので、上の札だけにした。所見一覧の「くわしい設定（作業ファイル・学級の消去）」はメニューと同じなのでなくした。(4) 「この下書きは定型文を組み合わせたもの〜確かめてから転記してください」の注意書きを文章の画面・所見一覧から外し、コピー・全員分コピー・CSVで保存・C4th用Excelに書き込むを押したときに、アプリを開いている間に1回だけ出すようにした。文章の生成・データの形は変えていない。"},
   {v:"v1.76", d:"2026-12-14", note:"v1.75 より前に、面（生活面・学習面）をめやすの半分を超える長さで固定した児童のために、2点を足した。(1) 固定した面の字数が、めやすの約半分の1.15倍（175字なら101字）を超え、もう片方の面を固定していない児童に「固定が長い」の印を付ける（所見一覧の状態の列・文章の画面の「固定」の欄）。所見一覧の上に、その人数を知らせる。(2) 「固定を外して、半分で作り直す」：その面の固定を外し、その面の項目だけでめやすの約半分の文を作り直して、もう一度固定する（★は今までどおり必ず入る）。文章の画面では一人ずつ（元に戻すで戻せる）、所見一覧の知らせからは該当する全員をまとめて作り直せる。もう片方の面の固定・1つずつ固定した文はそのまま残す。その面の項目が選ばれていない児童・文章を手で直してある児童は作り直さない。"},
   {v:"v1.75", d:"2026-12-14", note:"先生方の試用の声をもとに3点を直した。(1) 児童を消す操作を分かりやすくした。所見一覧の小さな「×」を「削除」と書いたボタンにした。所見一覧の左のチェックで児童を選び、下に出る帯の「選んだ児童を削除」でまとめて消せるようにした（「全員を選ぶ」のチェックもある）。文章の確認画面の帯にも「この児童を削除」を置いた。(2) 文章の確認画面で、よく使う操作（コピー・文章を手で直す・別の言い方にする・項目を選び直す・元に戻す・この児童を削除）を、前の児童／次の児童へ進むボタンと同じ、画面の下に固定した1本の帯にまとめた。スクロールしても帯は画面の下に残る。(3) 成績一覧が片方の面だけ（生活面＝行動の記録だけ、または学習面＝学習の記録だけ）のとき、その面の文はめやすの約半分（175字なら88字）までにする。あとでもう片方の面の一覧を読み込むと、残りの字数にその面の文が入る（先に面を固定しておくと、固定した面の文は変わらない）。文章の画面にそのことを知らせ、「めやすいっぱいまで作る」で半分にするのをやめられる。一人ずつ作るときや、両方の面がある一覧では今までどおり。データは rec.half（'learn'／'life'／null）。選んである項目が片方の面だけのときにだけ効く（もう片方の面の項目を足すと、半分にしない）。"},
   {v:"v1.74", d:"2026-12-08", note:"面（学習面・生活面）ごとの固定に加えて、1つの文だけを固定できるようにした。(1) 文章の確認画面で文を押すと「この文を固定する」が出る。固定した文には灰色の下線を付け、もう一度押すと「この文の固定を外す」が出る。課題の文（2文）は2文まとめて固定する。(2) 固定した文のもとになった項目は文章づくりに使わず、成績一覧を読み込み直しても文は変わらない。固定した文は同じ面（学習面・生活面）の先頭に置き、そのあとに新しく作った文を続ける。課題の文は最後。(3) 文の頭の「また、」「さらに、」は、置かれた場所に合わせて付け外しする（文章の先頭なら外す。「さらに、」が2回続かないようにする）。「特に」は学習面の総括のすぐあとのときだけ付ける。固定した文のすぐあとの文が同じ教科名（「国語の学習では、」など）で始まるときは、あとの文の教科名を省く。(4) 新しい成績一覧で、固定した文のもとの項目が外れた（評価が変わった）ときも文は残し、文章の画面・読み込みのあとに知らせる。(5) 面を固定すると、その面の中で固定した文は面の固定にまとめる。手で直した文章では文の切れ目が分からないため、文の固定はできない。(6) 所見一覧の印は「固定：生活面・文2」のように出す（もとの項目が外れた文があれば⚠）。(7) 固定しても、ほかの文（文末の言い回しを含む）が変わらないようにした。文末は文の位置で選ぶため、固定した文のもとの項目がいまも同じ評価で選ばれていれば、その項目も入れて組み立ててから、その文だけを抜き取る（slBuild）。項目の並びは最後に固定したときの並び（seq）を保つ。(8) 元に戻す（1回分）で、文の固定・固定を外す操作も戻せる。データは rec.lock.sents（[{t, ids, lvls, d, iss, conn, toku, seq}]）。"},
@@ -5328,7 +5377,11 @@ function renderLockBar(){
   const bar = document.getElementById('lockBar');
   if(!bar) return;
   const o = document.getElementById('out');
-  if(!lockOn() && (!o || o.classList.contains('empty'))){ bar.style.display = 'none'; bar.innerHTML = ''; return; }
+  if(!lockOn() && (!o || o.classList.contains('empty'))){
+    bar.style.display = 'none'; bar.innerHTML = '';
+    const lw = document.getElementById('lockWarn'); if(lw){ lw.style.display = 'none'; lw.innerHTML = ''; }
+    return;
+  }
   let h = '<span class="lklab">固定</span>';
   DOMAIN_ORDER.forEach(d=>{
     if(lockedDom(d)){
@@ -5340,26 +5393,32 @@ function renderLockBar(){
   });
   const ns = sentLocks().length;   // v1.74
   if(ns) h += `<button type="button" class="on" data-unlocksents title="押すと、1つずつ固定した文の固定をすべて外します">固定した文 ${ns}件・すべて外す</button>`;
-  h += '<span class="lknote">' + (lockOn()
+  // v1.77：説明は「？」に入れる（画面には出しっぱなしにしない）
+  h += tipHtml((lockOn()
     ? '灰色の下線の部分が固定した文です。成績一覧を読み込み直しても変わりません。固定していない文だけを作り直します（字数はめやすを超えることがあります）。'
     : '固定した面の文は、成績一覧を読み込み直しても変わりません。生活面を先に確定して、あとで学習面を足すときなどに使います。')
-    + (state.hand && state.handOut ? '' : '<br>文章の中の文を押すと、その文だけを固定できます。固定した文は、同じ面の先頭に置きます。')
-    + '</span>';
-  // v1.76：固定が長い面
+    + (state.hand && state.handOut ? '' : '\n文章の中の文を押すと、その文だけを固定できます。固定した文は、同じ面の先頭に置きます。'));
+  // v1.76：固定が長い面（v1.77：知らせは固定の欄ではなく、お知らせの1つ lockWarn に出す）
+  let w = '';
   longLocksNow().forEach(d=>{
     const od = d === 'life' ? 'learn' : 'life';
-    h += `<span class="lkwarn lklong"><span><b>${LOCK_NAME[d]}の固定が長いです（${lockDomLen(state.lock, d)}字）。</b>`
-      + `このまま${LOCK_NAME[od]}を足すと、${LOCK_NAME[od]}の文が少ししか入らなかったり、全体がめやす（${state.len}字）を大きく超えたりします。</span>`
+    w += `<span class="lkwarn lklong"><span><b>${LOCK_NAME[d]}の固定が長いです（${lockDomLen(state.lock, d)}字）。</b>`
+      + tipHtml(`このまま${LOCK_NAME[od]}を足すと、${LOCK_NAME[od]}の文が少ししか入らなかったり、全体がめやす（${state.len}字）を大きく超えたりします。`) + `</span>`
       + `<button type="button" data-halflock="${d}">固定を外して、半分で作り直す</button></span>`;
   });
   const miss = sentLockMissing();
-  if(miss.length) h += `<span class="lkwarn">固定した文のもとの項目が、いまは選ばれていない（または評価が変わっている）ものがあります：${esc(miss.map(slItemName).join('／'))}。文はそのまま残しています。いらないときは、その文を押して固定を外してください。</span>`;
+  if(miss.length) w += `<span class="lkwarn"><b>固定した文のもとの項目が外れています：</b>${esc(miss.map(slItemName).join('／'))}`
+    + tipHtml('いまは選ばれていない（または評価が変わっている）項目の文です。文はそのまま残しています。いらないときは、その文を押して固定を外してください。') + `</span>`;
   bar.innerHTML = h;
   bar.style.display = 'flex';
+  const lw = document.getElementById('lockWarn');
+  if(lw){
+    lw.innerHTML = w; lw.style.display = w ? '' : 'none';
+    lw.querySelectorAll('[data-halflock]').forEach(b=>b.addEventListener('click', ()=>rebuildLockHalfUI(b.dataset.halflock)));
+  }
   bar.querySelectorAll('[data-lock]').forEach(b=>b.addEventListener('click', ()=>lockCurrent(b.dataset.lock, false)));
   bar.querySelectorAll('[data-unlock]').forEach(b=>b.addEventListener('click', ()=>unlockCurrent(b.dataset.unlock)));
   bar.querySelectorAll('[data-unlocksents]').forEach(b=>b.addEventListener('click', ()=>unlockSentAll()));
-  bar.querySelectorAll('[data-halflock]').forEach(b=>b.addEventListener('click', ()=>rebuildLockHalfUI(b.dataset.halflock)));   // v1.76
 }
 function lockMark(s){
   const l = normLock(s.lock);
@@ -5544,8 +5603,10 @@ function renderUnitNote(){
       + `</div>`;
   }).join('');
   el.innerHTML = (nAuto
-      ? `<b class="unhead">赤字の文は、学習内容がまだ決定していない文です。</b>児童の学習の様子に合う学習内容を選び、「決定する」を押してください。選ぶだけでは赤字のままです。決定すると黒い字になります。`
-      : `<b>取り上げる学習内容</b>（すべて決定しました。変えるときは選び直して、もう一度「決定する」を押してください）`)
+      ? `<b class="unhead">赤字の文の学習内容を選んで、「決定する」を押してください。</b>`
+        + tipHtml('赤字の文は、学習内容がまだ決定していない文です（出席番号で自動に選んであります）。児童の学習の様子に合う学習内容を選び、「決定する」を押します。選ぶだけでは赤字のままです。決定すると黒い字になります。')
+      : `<b>取り上げる学習内容</b>（すべて決定済み）`
+        + tipHtml('変えるときは選び直して、もう一度「決定する」を押してください。'))
     + rows;
   el.classList.toggle('allok', !nAuto);
   el.style.display = '';
@@ -5738,9 +5799,8 @@ function showOnlyIssueWarning(adopted){
   if(!box) return;
   const hasGood = adopted.some(c=>c.lvl==='can' || c.lvl==='grow');
   if(adopted.length && !hasGood){
-    box.innerHTML = 'この下書きは<b>課題だけ</b>で構成されています。'
-      + '所見は一人一人のよさや進歩を伝えるものです。'
-      + '<b>「できる」または「伸長中」の観点を必ず先に加えてください。</b>';
+    box.innerHTML = '<b>課題だけの下書きです。</b>「項目を選び直す」で「できる」か「伸長中」の項目を加えてください。'
+      + tipHtml('所見は一人一人のよさや進歩を伝えるものです。課題から始まって課題で終わる所見は、そのまま通知表に載せないでください。');
     box.style.display='block';
   }else{
     box.style.display='none';
@@ -7671,42 +7731,44 @@ function evalRenderPreview(){
     }
   });
 
-  const msgs = [];
+  const msgs = [], more = [];   // v1.77：more は「ほかのお知らせ」に入れる（説明・参考の知らせ）
   if(o.mode === 'create'){
     msgs.push(`この一覧の <b>${ana.students.length}人</b> で学級をつくり直します。`);
   }else{
     msgs.push(`照合できた児童：<b>${matched}人</b>／一覧 ${ana.students.length}人`);
     const extra = roster.students.filter(s=>!ana.students.some(x=>parseInt(x.no,10)===parseInt(s.no,10))).length;
-    if(extra) msgs.push(`いまの学級のうち ${extra}人 は一覧に番号がないため、変更しません。`);
+    if(extra) more.push(`いまの学級のうち ${extra}人 は一覧に番号がないため、変更しません。`);
     if(matched < ana.students.length) msgs.push(`番号が合わない児童は取り込みません。名簿がまだなければ「この一覧の名簿で学級をつくり直す」を選んでください。`);
   }
   if(!total) msgs.push(`<b>評価（A・○・△など）が1つも入っていません。</b>評価を入力してから出し直した一覧か確かめてください。`
     + (o.mode==='create' ? '（名簿だけを取り込むこともできます）' : ''));
   if(bad) msgs.push(`<b>読み取れない値が ${bad}か所</b> ありました（A・B・C／3・2・1、○・△以外）。その欄は選びません。`);
-  if(missing.size) msgs.push(`学年帯に対応するカテゴリがない教科：${[...missing].join('・')}（その列は選びません）`);
-  if(multi) msgs.push(`△が2つ以上ある児童が <b>${multi}人</b> います。課題は1人1件までのため自動では付けません。「課題（△）」欄にカーソルを合わせると項目名が出ます。取り込んだあと、担任が1つ選んで「課題」を付けてください。`);
-  if(noIssue) msgs.push(`課題の文例がない観点の△が ${noIssue}人分 あります（選びません）。`);
-  if(hasIss) msgs.push(`すでに課題を付けてある児童が ${hasIss}人 います。その児童には一覧の△による課題を付けません。`);
+  if(missing.size) more.push(`学年帯に対応するカテゴリがない教科：${[...missing].join('・')}（その列は選びません）`);
+  if(multi) msgs.push(`△が2つ以上ある児童が <b>${multi}人</b> います。課題は自動で付けないので、必要なら取り込んだあとに1つ選んでください。`
+    + tipHtml('課題は1人1件までのため、△が2つ以上ある児童には自動で付けません。「児童ごとの内訳を見る」の「課題（△）」欄にカーソルを合わせると項目名が出ます。'));
+  if(noIssue) more.push(`課題の文例がない観点の△が ${noIssue}人分 あります（選びません）。`);
+  if(hasIss) more.push(`すでに課題を付けてある児童が ${hasIss}人 います。その児童には一覧の△による課題を付けません。`);
   if(o.star==='on'){
-    msgs.push(`★は学習面2件・生活面2件をおすすめとして付けます。学習面の2件は、同じ教科の中で1文にまとめられる組み合わせから選びます（別々の教科に★を散らすと、教科ごとの事実を並べた文章になるため）。残りの字数は自動で埋まります。`
+    more.push(`★は学習面2件・生活面2件をおすすめとして付けます。学習面の2件は、同じ教科の中で1文にまとめられる組み合わせから選びます（別々の教科に★を散らすと、教科ごとの事実を並べた文章になるため）。残りの字数は自動で埋まります。`
 );   // v1.34：同じ教科の2件は「文のまとめ方」に関わらず1文になる
-    if(noPair) msgs.push(`同じ教科で「できる」が2つそろわない児童が ${noPair}人 います。その児童の学習面の★は1件だけにします。`);
-    if(keepStar) msgs.push(`すでに★を付けてある児童が ${keepStar}人 います。その児童の★は変えません。`);
+    if(noPair) more.push(`同じ教科で「できる」が2つそろわない児童が ${noPair}人 います。その児童の学習面の★は1件だけにします。`);
+    if(keepStar) more.push(`すでに★を付けてある児童が ${keepStar}人 います。その児童の★は変えません。`);
   }
-  if(nSum) msgs.push(`学習面の総括（学習の記録の${Math.round(SUM_ALL_RATE*100)}％以上がA、または主要教科の同じ観点の${Math.round(SUM_KANTEN_RATE*100)}％以上がA）に当たる児童が <b>${nSum}人</b> います。所見の学習面の最初に、学習全体をまとめた文を入れます`
+  if(nSum) more.push(`学習面の総括（学習の記録の${Math.round(SUM_ALL_RATE*100)}％以上がA、または主要教科の同じ観点の${Math.round(SUM_KANTEN_RATE*100)}％以上がA）に当たる児童が <b>${nSum}人</b> います。所見の学習面の最初に、学習全体をまとめた文を入れます`
     + (o.star==='on' ? '（★を付けます）。' : '。'));
   const sDoms = evalSheetDoms(ana);   // v1.75
   if(sDoms.size === 1){
     const d = [...sDoms][0], od = d === 'life' ? 'learn' : 'life';
-    msgs.push(`この一覧は<b>${HALF_NAME[d]}（${d === 'life' ? '行動の記録' : '学習の記録'}）だけ</b>です。${HALF_NAME[d]}の文は、めやすの<b>約半分まで</b>にします。`
-      + `あとで${HALF_NAME[od]}の一覧を「いまの学級に取り込む」で読み込むと、残りの字数に${HALF_NAME[od]}の文が入ります（${HALF_NAME[d]}を先に固定しておくと、${HALF_NAME[d]}の文は変わりません）。`);
+    msgs.push(`この一覧は<b>${HALF_NAME[d]}（${d === 'life' ? '行動の記録' : '学習の記録'}）だけ</b>なので、${HALF_NAME[d]}の文はめやすの<b>約半分</b>にします。`
+      + tipHtml(`あとで${HALF_NAME[od]}の一覧を「いまの学級に取り込む」で読み込むと、残りの字数に${HALF_NAME[od]}の文が入ります（${HALF_NAME[d]}を先に固定しておくと、${HALF_NAME[d]}の文は変わりません）。`));
   }
   if(o.mode !== 'create'){   // v1.70
     const nLock = ana.students.filter(st=>{ const t = evalTarget(st.no); return t && normLock(t.lock); }).length;
-    if(nLock) msgs.push(`文を固定してある児童が <b>${nLock}人</b> います。固定した面・文は変えず、固定していない文だけを作り直します。固定した文のもとの項目が一覧で外れても、文は残します。`);
+    if(nLock) more.push(`文を固定してある児童が <b>${nLock}人</b> います。固定した面・文は変えず、固定していない文だけを作り直します。固定した文のもとの項目が一覧で外れても、文は残します。`);
   }
-  if(gaiji) msgs.push(`外字を含む氏名が ${gaiji}人 います。「名前に使う部分」を「名だけ」にすると避けられる場合があります。`);
-  document.getElementById('evalWarn').innerHTML = msgs.join('<br>');
+  if(gaiji) more.push(`外字を含む氏名が ${gaiji}人 います。「名前に使う部分」を「名だけ」にすると避けられる場合があります。`);
+  document.getElementById('evalWarn').innerHTML = msgs.join('<br>')
+    + (more.length ? `<details class="fold mini evalmore"><summary>ほかのお知らせ（${more.length}件）</summary><p>${more.join('<br>')}</p></details>` : '');
 
   const can = o.mode==='create' ? ana.students.length>0 : (matched>0 && total>0);
   document.getElementById('evalApply').disabled = !can;
@@ -7909,13 +7971,13 @@ function stepOf(scr){
 /* 項目の画面の1ページ＝1つのまとまり。学年共通の5つは1ページずつ、
    教科と行事は数が多いので1ページにまとめ、名前を押すと開く形にする。 */
 const PAGES = [
-  {title:'学習面', lead:'学び方や授業への取り組みの様子です。「学習面の総括」は、成績一覧で評価の高い児童に自動で選ばれます（手で選ぶこともできます）。', test:d=>d.dataset.cat==='学習面' || d.dataset.cat==='学習面の総括'},
+  {title:'学習面', lead:'学び方や授業への取り組みの様子です。', test:d=>d.dataset.cat==='学習面' || d.dataset.cat==='学習面の総括'},
   {title:'生活・行動面', lead:'日々の生活の習慣やきまりを守る様子です。', test:d=>d.dataset.cat==='生活・行動面'},
   {title:'健康・体力面', lead:'運動や健康への気配りの様子です。', test:d=>d.dataset.cat==='健康・体力面'},
   {title:'特別活動・係活動', lead:'当番・係・学級会などでの様子です。', test:d=>d.dataset.cat==='特別活動・係活動'},
   {title:'人とのかかわり', lead:'友達との関わり方の様子です。', test:d=>d.dataset.cat==='人とのかかわり'},
   {title:'各教科', lead:'教科ごとの学習の様子です。教科名を押すと項目が開きます。', test:d=>d.dataset.kind==='subject'},
-  {title:'特別活動・学校行事', lead:'学級活動や行事での様子です。終わった行事のことなので「できる」だけ選べます。行事名を押すと項目が開きます。', test:d=>d.dataset.kind==='event'},
+  {title:'特別活動・学校行事', lead:'学級活動や行事での様子です。行事名を押すと項目が開きます。', test:d=>d.dataset.kind==='event'},
 ];
 /* applyCatFilters() から呼ばれる。見出し（.cat-divider）は使わない。 */
 function pageFilter(d){
@@ -8424,9 +8486,8 @@ function renderDupNote(text){
   const hits = text ? [...new Set(sentencesOf(text))].map(t=>({ t, g: idx.get(sentCore(t)) }))
     .filter(x=>x.g && x.g.size + 1 >= DUP_MIN) : [];
   if(!hits.length){ el.style.display = 'none'; el.innerHTML = ''; return; }
-  const show = hits.slice(0, 2).map(x=>`「${esc(x.t.length > 28 ? x.t.slice(0, 28) + '…' : x.t)}」（ほかに${x.g.size}人）`).join('、');
-  el.innerHTML = `<b>学級のほかの児童と同じ文があります。</b>${show}${hits.length > 2 ? `ほか${hits.length - 2}文` : ''}。`
-    + `「別の言い回し」を押すと、言い回しが変わります。`;
+  el.innerHTML = `<b>ほかの児童と同じ文があります。</b>「別の言い方にする」で言い回しが変わります。`
+    + tipHtml(`同じ文：${hits.slice(0, 2).map(x=>`「${x.t.length > 28 ? x.t.slice(0, 28) + '…' : x.t}」（ほかに${x.g.size}人）`).join('、')}${hits.length > 2 ? `ほか${hits.length - 2}文` : ''}`);
   el.style.display = '';
 }
 
@@ -8457,7 +8518,7 @@ function renderList(){
   const ds = $('dupSum');
   if(ds){
     ds.innerHTML = kinds.size
-      ? `<b>${DUP_MIN}人以上の所見に入っている同じ文が ${kinds.size} 種類あります。</b>「同じ文」の印がある児童を開き、「別の言い回し」を押すと言い回しが変わります。`
+      ? `<b>${DUP_MIN}人以上の所見に入っている同じ文が ${kinds.size} 種類あります。</b>` + tipHtml('「同じ文」の印がある児童を開き、「別の言い方にする」を押すと言い回しが変わります。')
       : '';
     ds.style.display = kinds.size ? '' : 'none';
   }
@@ -8466,7 +8527,7 @@ function renderList(){
   const ls = $('longSum');
   if(ls){
     ls.innerHTML = nLong
-      ? `<span><b>固定が長い児童が ${nLong} 人います。</b>片方の面がめやすの約半分を大きく超えて固定してあるため、もう片方の面の文が少ししか入らないか、全体がめやすを大きく超えます。</span>`
+      ? `<span><b>固定が長い児童が ${nLong} 人います。</b>` + tipHtml('片方の面がめやすの約半分を大きく超えて固定してあるため、もう片方の面の文が少ししか入らないか、全体がめやすを大きく超えます。') + `</span>`
         + `<button type="button" id="longFixAll">${nLong}人とも、半分で作り直して固定し直す</button>`
       : '';
     ls.style.display = nLong ? '' : 'none';
@@ -8476,7 +8537,7 @@ function renderList(){
   const nAutoU = list.filter(s=>autoOf(s).length).length;
   const us = $('autoSum');
   if(us){
-    us.innerHTML = nAutoU ? `<b>学習内容が自動のままの児童が ${nAutoU} 人います。</b>「学習内容 未決定」の印がある児童を開き、赤字の文の学習内容を決めてください。` : '';
+    us.innerHTML = nAutoU ? `<b>学習内容が自動のままの児童が ${nAutoU} 人います。</b>「学習内容 未決定」の印がある児童を開いて決めてください。` : '';
     us.style.display = nAutoU ? '' : 'none';
   }
   let html = '<table><thead><tr><th class="ck"><input type="checkbox" id="ckAll" title="全員を選ぶ／選ぶのをやめる" aria-label="全員を選ぶ"></th><th>番号</th><th>名前</th><th>所見（書き出し）</th><th>字数</th><th>状態</th><th></th></tr></thead><tbody>';
@@ -8740,9 +8801,8 @@ function renderHalfNote(){
   const d = (state.hand && state.handOut) ? null : halfNow();
   if(!d){ el.style.display = 'none'; el.innerHTML = ''; return; }
   const o = d === 'life' ? 'learn' : 'life';
-  el.innerHTML = `<span><b>成績一覧が${HALF_NAME[d]}だけなので、${HALF_NAME[d]}の文はめやすの約半分（${halfLen(state.len)}字）までにしています。</b>`
-    + `あとで${HALF_NAME[o]}の成績一覧を「いまの学級に取り込む」で読み込むと、残りの字数に${HALF_NAME[o]}の文が入ります。`
-    + `${HALF_NAME[d]}を固定しておくと、${HALF_NAME[d]}の文は変わりません。</span>`
+  el.innerHTML = `<span><b>成績一覧が${HALF_NAME[d]}だけなので、めやすの約半分（${halfLen(state.len)}字）で作っています。</b>`
+    + tipHtml(`あとで${HALF_NAME[o]}の成績一覧を「いまの学級に取り込む」で読み込むと、残りの字数に${HALF_NAME[o]}の文が入ります。${HALF_NAME[d]}を固定しておくと、${HALF_NAME[d]}の文は変わりません。`) + `</span>`
     + `<button type="button" id="halfOff" title="${HALF_NAME[d]}の文だけで、めやす（${state.len}字）いっぱいまで作ります">${HALF_NAME[d]}だけでめやすいっぱいまで作る</button>`;
   el.style.display = '';
   el.querySelector('#halfOff').addEventListener('click', ()=>{
@@ -8871,7 +8931,7 @@ document.addEventListener('keydown', e=>{
 const TOUR_KEY = "shoken_tour_v1";
 const TOUR = [
   ['2つの作り方があります', '<p><b>成績一覧から作る</b>：C4thから出した成績Excelを読み込み、学級全員分をまとめて作ります。</p><p><b>一人ずつ作る</b>：名前を入れて、項目を選びながら一人分ずつ作ります。</p>'],
-  ['1画面ずつ進みます', '<p>画面の上の帯で、いまどこにいるかが分かります。</p><p>「← 戻る」やブラウザの戻るボタンで、1つ前の画面に戻れます。「くわしい設定」は、開かなくても最後まで進めます。</p>'],
+  ['1画面ずつ進みます', '<p>画面の上の帯で、いまどこにいるかが分かります。</p><p>「← 戻る」やブラウザの戻るボタンで、1つ前の画面に戻れます。「くわしい設定」は、開かなくても最後まで進めます。</p><p>説明は <b>？</b> を押すと出ます。お知らせは大事なものから1つずつ出ます。</p>'],
   ['保存と確認', '<p>入力は自動で保存されます。途中で閉じても「続きから」で再開できます。</p><p>下書きは定型文の組み合わせです。<b>必ず担任が読み、加筆してから通知表に転記してください。</b></p>'],
 ];
 let tourAt = 0;
@@ -9435,6 +9495,123 @@ window.addEventListener('beforeunload', e=>{
     .then(() => navigator.serviceWorker.ready)
     .then(() => { check(); setTimeout(check, 3000); })   // はじめての日は保存に少し時間がかかる
     .catch(() => {});                                     // 登録できなくても、アプリはふだんどおり動く
+})();
+</script>
+<script>
+/* ==================================================================
+   v1.77：画面の情報量を減らす
+   ・お知らせは、大事なものから1つだけを出す（残りは「ほかのお知らせ n件」で開く）
+   ・「？」は押すと説明が出る
+   ・「ファイル ▾」のメニュー
+   ・「定型文の組み合わせ〜確かめてから転記」の注意は、書き出しの前に1回だけ
+   各お知らせの中身は今までどおりそれぞれの関数が作る。ここでは出す・隠すだけを決める
+   （中身・表示が変わったら MutationObserver で並べ直す）。
+   ================================================================== */
+(function(){
+  const $id = id=>document.getElementById(id);
+
+  // ---- お知らせ ----
+  function shown(el){ return !!el && el.style.display !== 'none' && el.innerHTML.trim() !== ''; }
+  const GROUPS = [
+    { more:'draftNtMore', key:()=>roster.curId, open:false, last:null,
+      // 小さい数ほど大事
+      items:[
+        ['unitNote',  el=>el.querySelector('.unok') ? 0 : 90],   // 赤字（未決定）がいちばん。すべて決定済みは最後
+        ['onlyIssue', ()=>10],
+        ['lockWarn',  ()=>20],
+        ['checkNote', ()=>30],
+        ['dupNote',   ()=>40],
+        ['halfNote',  ()=>50],
+      ] },
+    { more:'listNtMore', key:()=>'list', open:false, last:null,
+      items:[ ['autoSum', ()=>0], ['longSum', ()=>10], ['dupSum', ()=>20] ] },
+  ];
+  function arrange(g){
+    const btn = $id(g.more); if(!btn) return;
+    const k = g.key();
+    if(k !== g.last){ g.last = k; g.open = false; }
+    const vis = [];
+    g.items.forEach(([id, pr])=>{
+      const el = $id(id); if(!el) return;
+      el.classList.remove('nt-off');
+      if(shown(el)) vis.push({ el, p: pr(el) });
+    });
+    vis.sort((a,b)=>a.p - b.p);
+    const rest = vis.slice(1);
+    if(!rest.length){ btn.style.display = 'none'; g.open = false; return; }
+    if(!g.open) rest.forEach(x=>x.el.classList.add('nt-off'));
+    btn.textContent = g.open ? 'お知らせをたたむ ▲' : `ほかのお知らせ ${rest.length}件 ▼`;
+    btn.style.display = '';
+  }
+  GROUPS.forEach(g=>{
+    let queued = false;
+    const run = ()=>{ queued = false; arrange(g); };
+    const mo = new MutationObserver(()=>{ if(!queued){ queued = true; queueMicrotask(run); } });
+    g.items.forEach(([id])=>{ const el = $id(id); if(el) mo.observe(el, { attributes:true, attributeFilter:['style'], childList:true, subtree:true, characterData:true }); });
+    const btn = $id(g.more);
+    if(btn) btn.addEventListener('click', ()=>{ g.open = !g.open; arrange(g); });
+    arrange(g);
+  });
+
+  // ---- 「？」：押すと開く・もう一度押すと閉じる。画面の端では吹き出しを内側に寄せる ----
+  let downOnFocused = null;
+  document.addEventListener('pointerdown', e=>{
+    const t = e.target.closest && e.target.closest('.uitip');
+    downOnFocused = (t && document.activeElement === t) ? t : null;
+  }, true);
+  document.addEventListener('click', e=>{
+    const t = e.target.closest && e.target.closest('.uitip');
+    if(!t) return;
+    e.preventDefault(); e.stopPropagation();   // 見出しの開閉（details）や行を開く操作にしない
+    if(downOnFocused === t){ t.blur(); downOnFocused = null; return; }
+    t.focus();
+  }, true);
+  document.addEventListener('focusin', e=>{
+    const t = e.target;
+    if(!t.classList || !t.classList.contains('uitip')) return;
+    const r = t.getBoundingClientRect(), W = window.innerWidth;
+    t.classList.toggle('tip-l', r.left < 170);
+    t.classList.toggle('tip-r', W - r.right < 170);
+    t.classList.toggle('tip-b', r.top < 200);
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && document.activeElement && document.activeElement.classList.contains('uitip')) document.activeElement.blur();
+  });
+
+  // 文章の画面のキー操作の案内（draftKeys）は、操作の帯の「？」に入れる
+  const keys = $id('draftKeys'), barTip = document.querySelector('#draftBar .uitip');
+  if(keys && barTip){
+    const base = barTip.getAttribute('data-tip');
+    const sync = ()=>barTip.setAttribute('data-tip', base + (keys.textContent ? '\n' + keys.textContent : ''));
+    new MutationObserver(sync).observe(keys, { childList:true, characterData:true, subtree:true });
+    sync();
+  }
+
+  // ---- 「ファイル ▾」 ----
+  const mb = $id('fileMenuBtn'), menu = $id('fileMenu');
+  function menuOpen(on){
+    menu.hidden = !on; mb.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if(on){ const f = menu.querySelector('button'); if(f) f.focus(); }
+  }
+  mb.addEventListener('click', e=>{ e.stopPropagation(); menuOpen(menu.hidden); });
+  menu.addEventListener('click', e=>{ if(e.target.closest('button')) menuOpen(false); });   // 項目を押したら閉じる（処理はそれぞれのボタンのまま）
+  document.addEventListener('click', e=>{ if(!menu.hidden && !e.target.closest('.fmenuwrap')) menuOpen(false); });
+  document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !menu.hidden){ menuOpen(false); mb.focus(); } });
+  $id('fileSaveAsBtn').addEventListener('click', ()=>$id('expWorkBtn').click());
+
+  // ---- 書き出しの前の注意（アプリを開いている間に1回だけ） ----
+  let told = false;
+  const EXPORTS = '#copyBtn, #copyAllBtn, #expCsvBtn, #expC4thBtn, #listTable .cp';
+  document.addEventListener('click', e=>{
+    if(told) return;
+    const b = e.target.closest && e.target.closest(EXPORTS);
+    if(!b || b.disabled) return;
+    const ok = confirm('この所見文は、定型文を組み合わせた下書きです。\n'
+      + '具体的な場面・エピソードを加え、事実と異なる表現がないか、一人一人の文章を必ず確かめてから通知表に転記してください。\n\n'
+      + '（この確認は、アプリを開いている間に1回だけ出ます）');
+    if(!ok){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+    told = true;
+  }, true);
 })();
 </script>
 </body>
